@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Krillion · Scholar’s Cup Dive</title>
+<style>
+:root{--fg:#eaf7ff;--accent:#ffb199;--panel:rgba(3,18,30,.8);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fg:#eaf7ff}}
+:root[data-theme="dark"]{--fg:#eaf7ff}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;background:#1e9bd1;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:background 1.6s;overflow-x:hidden}
+#bub{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.b{position:absolute;bottom:-30px;border-radius:50%;border:1px solid rgba(255,255,255,.35);animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-115vh)}}
+main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:16px 70px 40px 16px}
+h1{margin:0;font-size:clamp(30px,8vw,42px);letter-spacing:.06em;color:var(--accent)}
+.sub{opacity:.85;font-size:13px}
+.card{background:var(--panel);border-radius:18px;padding:20px;margin-top:14px;animation:in .4s}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+h2{margin:6px 0 14px;font-size:24px}
+p{line-height:1.45;margin:8px 0}
+.sm{font-size:12px;opacity:.75;text-transform:uppercase;letter-spacing:.08em}
+input{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:var(--fg)}
+input:focus{outline:none;border-color:var(--accent)}
+button{font:inherit;font-weight:800;font-size:16px;padding:11px 22px;margin:12px 8px 0 0;border:0;border-radius:999px;background:var(--accent);color:#2a0d02;cursor:pointer}
+button.g{background:rgba(255,255,255,.14);color:var(--fg);font-weight:600}
+.big{font-size:40px;font-weight:800;color:var(--accent);line-height:1.1}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.12);font-size:14px}
+.row span:last-child{text-align:right;white-space:nowrap}
+.gem{color:#ffe082;font-weight:800}
+#g{position:fixed;z-index:2;right:12px;top:calc(env(safe-area-inset-top,0px) + 70px);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);width:38px;background:var(--panel);border-radius:19px}
+#k{position:absolute;left:0;right:0;text-align:center;font-size:22px;top:0;transition:top 1.6s ease-in-out}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+</style></head><body>
+<div id="bub"></div>
+<main><h1>KRILLION</h1><div class="sub">World Scholar’s Cup dive · <b id="dp">0 m</b></div><div id="m"></div></main>
+<div id="g"><div id="k">🦐</div></div>
+<script>
+const $=id=>document.getElementById(id);
+let SETS=[
+{s:'Social Studies',q:'Name a country',a:['United States|USA|US|America','China','India','Brazil','Canada','France','Japan','Germany','United Kingdom|UK|Britain|England','Italy','Australia','Mexico','Spain','Russia','Egypt','Argentina','South Africa','Greece','Turkey','Sweden','Peru','Norway','Kenya','Iceland','Vietnam','Chile','Ghana','Nepal','Mongolia','Bhutan','Laos','Malawi','Eswatini|Swaziland','Liechtenstein','Vanuatu','Comoros','Tuvalu','Nauru']},
+{s:'Science',q:'Name a chemical element',a:['Hydrogen','Oxygen','Carbon','Gold','Iron','Helium','Silver','Nitrogen','Sodium','Calcium','Copper','Neon','Zinc','Lead','Mercury','Uranium','Argon','Cobalt','Boron','Tungsten','Iodine','Cesium|Caesium','Iridium','Osmium','Hafnium','Rhenium','Thulium','Terbium','Praseodymium','Ytterbium','Protactinium']},
+{s:'Science',q:'Name an animal',a:['Dog','Cat','Lion','Elephant','Tiger','Horse','Dolphin','Penguin','Giraffe','Panda','Kangaroo','Octopus','Flamingo','Platypus','Sloth','Narwhal','Pangolin','Okapi','Quokka','Axolotl','Tardigrade','Dugong','Kakapo','Saiga','Fossa','Aye-aye|Ayeaye','Pacarana','Gerenuk']},
+{s:'Arts',q:'Name a painter',a:['Picasso|Pablo Picasso','Van Gogh|Vincent van Gogh','Leonardo da Vinci|Da Vinci|Leonardo','Monet|Claude Monet','Rembrandt','Michelangelo','Dali|Salvador Dali','Frida Kahlo|Kahlo','Andy Warhol|Warhol','Edvard Munch|Munch','Vermeer|Johannes Vermeer','Gustav Klimt|Klimt','Hokusai|Katsushika Hokusai','Caravaggio','Goya|Francisco Goya','Jackson Pollock|Pollock','Hieronymus Bosch|Bosch','Mark Rothko|Rothko','Basquiat|Jean-Michel Basquiat','Artemisia Gentileschi|Gentileschi','Remedios Varo|Varo','Hilma af Klint|af Klint']},
+{s:'Special Area',q:'Name a musical instrument',a:['Piano','Guitar','Violin','Drums|Drum','Flute','Trumpet','Saxophone','Harp','Cello','Clarinet','Accordion','Banjo','Trombone','Oboe','Harmonica','Ukulele','Sitar','Bagpipes','Xylophone','Didgeridoo','Theremin','Ocarina','Hurdy-gurdy','Shakuhachi','Glass harmonica','Hang drum|Hang','Nyckelharpa']},
+{s:'Social Studies',q:'Name a river',a:['Nile','Amazon','Mississippi','Thames','Yangtze','Danube','Rhine','Seine','Ganges','Mekong','Volga','Colorado','Congo','Zambezi','Tigris','Euphrates','Indus','Orinoco','Murray','Limpopo','Irrawaddy','Yenisei','Lena','Amur','Okavango','Chao Phraya']},
+{s:'Literature',q:'Name a Shakespeare play',a:['Hamlet','Macbeth','Romeo and Juliet','Othello','King Lear','Julius Caesar','The Tempest|Tempest','Twelfth Night','A Midsummer Night’s Dream|Midsummer Night’s Dream','Much Ado About Nothing','The Merchant of Venice|Merchant of Venice','As You Like It','Richard III','Henry V','Antony and Cleopatra','The Taming of the Shrew|Taming of the Shrew','Coriolanus','Cymbeline','Pericles','Titus Andronicus','Timon of Athens','Troilus and Cressida']}
+];
+const MAX=4200;
+let scr='intro',idx=0,total=0,res=[],best=0;
+try{best=+localStorage.getItem('krillion-dive-best')||0}catch(e){}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|a|an) /,'');
+function lev(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];}for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+function find(set,txt){const t=norm(txt);if(!t)return null;let b=null;set.a.forEach((e,i)=>e.split('|').forEach(n=>{const m=norm(n),d=m===t?0:lev(m,t);if(!b||d<b.d)b={i,d}}));const lim=t.length<=4?0:t.length<=8?1:2;return b&&b.d<=lim?b:null}
+const dep=(i,L)=>Math.round(8+592*Math.pow(i/(L-1),2));
+const lab=(d,gem)=>gem?'THE KRILLION':d<40?'barely a splash':d<150?'sinking':d<350?'deep':'abyssal';
+const ttl=t=>t>=MAX?'One in a Krillion':t>=3600?'Hadal Legend':t>=2400?'Abyss Diver':t>=1200?'Midnight Scholar':t>=400?'Twilight Wanderer':'Surface Skimmer';
+const nm=(set,i)=>set.a[i].split('|')[0];
+function setDepth(){const t=Math.min(1,total/MAX),c=(a,b)=>Math.round(a+(b-a)*t);document.body.style.background='rgb('+c(30,2)+','+c(155,5)+','+c(209,12)+')';$('k').style.top='calc('+(t*100)+'% - '+(t*30)+'px)';$('dp').textContent=total.toLocaleString()+' m'}
+function render(){const m=$('m');if(mode==='time'&&scr!=='intro'){renderTime();return}
+if(scr==='intro'){m.innerHTML='<div class="card"><h2>One in a krillion</h2><p>Seven prompts. Type an answer. <b>Obvious answers barely count. Rare answers sink you deeper.</b> Somewhere in each list hides the krillion, the rarest answer of all. How far down can you go?</p><p>Or try <b>Time travel</b>: seven moments from history, 25 seconds each. Guess the year. The closer you get, the more points you earn.</p><p class="sm">Best dive: '+best.toLocaleString()+' m</p><button id="go">Rarity dive 🦐</button><button class="g" id="tt">Time travel ⏳</button></div>';$('go').onclick=()=>{mode='dive';scr='play';render()};$('tt').onclick=()=>{mode='time';startTime()}}
+else if(scr==='play'){const s=SETS[idx];m.innerHTML='<div class="card"><div class="sm">'+(idx+1)+' / '+SETS.length+' · '+s.s+'</div><h2>'+s.q+'</h2><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer"><div id="msg" class="sm" style="margin-top:8px;min-height:16px;text-transform:none"></div><button id="go">Dive</button><button class="g" id="sk">Skip</button></div>';
+const inp=$('in');inp.focus();const sub=()=>{const f=find(s,inp.value);if(!f){$('msg').textContent='Not in my sea. Try another answer, or skip.';inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');return}
+const L=s.a.length,d=dep(f.i,L),gem=f.i===L-1;total+=d;res.push({d,said:inp.value.trim(),as:nm(s,f.i),gem});setDepth();
+const pct=Math.round(100*f.i/(L-1));
+m.innerHTML='<div class="card"><div class="sm">'+s.q+'</div><h2>'+nm(s,f.i)+'</h2><div class="big'+(gem?' gem':'')+'">+'+d+' m</div><p>'+lab(d,gem)+' · rarer than '+pct+'% of answers'+(norm(inp.value)!==norm(nm(s,f.i))&&f.d>0?' · read as “'+nm(s,f.i)+'”':'')+'</p>'+(gem?'<p class="gem">You found the krillion! 🦐✨</p>':'')+'<button id="nx">'+(idx<SETS.length-1?'Sink deeper':'See my dive')+'</button></div>';$('nx').onclick=next};
+$('go').onclick=sub;inp.onkeydown=e=>{if(e.key==='Enter')sub()};$('sk').onclick=()=>{res.push({d:0,said:'',as:'',gem:false});next()}}
+else{let nb=total>best;if(nb){best=total;try{localStorage.setItem('krillion-dive-best',total)}catch(e){}}
+m.innerHTML='<div class="card"><div class="sm">Dive complete</div><div class="big">'+total.toLocaleString()+' m</div><h2>'+ttl(total)+'</h2><p class="sm">Best: '+best.toLocaleString()+' m'+(nb?' · new record 🎉':'')+'</p>'+SETS.map((s,i)=>{const r=res[i];return '<div class="row"><span>'+s.q.replace('Name ','')+': '+(r.as?'<b'+(r.gem?' class="gem"':'')+'>'+r.as+'</b>':'<i>skipped</i>')+'<br><span class="sm" style="text-transform:none">krillion: '+nm(s,s.a.length-1)+'</span></span><span>+'+r.d+' m</span></div>'}).join('')+'<button id="sh">Copy result</button><button class="g" id="ag">Dive again</button></div>';
+$('sh').onclick=()=>{const t='Krillion · Scholar’s Cup dive: '+total.toLocaleString()+' m deep ('+ttl(total)+') 🦐 '+res.map(r=>r.gem?'🟡':r.d>=150?'🔵':r.d>0?'⚪':'⚫').join('');try{navigator.clipboard.writeText(t);$('sh').textContent='Copied!'}catch(e){$('sh').textContent='Copy failed'}};
+$('ag').onclick=()=>{scr='intro';idx=0;total=0;res=[];setDepth();render()}}}
+let mode='dive',TE=[],tp=[],tm=null,tbest=0;
+try{tbest=+localStorage.getItem('eraly-best')||0}catch(e){}
+let EV=[[-490,'The Greeks defeat the Persians at the Battle of Marathon'],[-323,'Alexander the Great dies in Babylon'],[-44,'Julius Caesar is assassinated in Rome'],[79,'Mount Vesuvius erupts and buries Pompeii'],[1066,'The Battle of Hastings: William the Conqueror wins England'],[1215,'King John seals the Magna Carta'],[1453,'Constantinople falls to the Ottoman Empire'],[1492,'Columbus reaches the Americas'],[1666,'The Great Fire of London'],[1687,'Newton publishes the Principia'],[1776,'The US Declaration of Independence is adopted'],[1789,'The Bastille is stormed in Paris'],[1859,'Darwin publishes On the Origin of Species'],[1903,'The Wright brothers make the first powered flight'],[1912,'The Titanic sinks on her maiden voyage'],[1928,'Alexander Fleming discovers penicillin'],[1945,'World War II ends'],[1957,'Sputnik 1 becomes the first artificial satellite'],[1969,'Apollo 11 lands humans on the Moon'],[1986,'The Chernobyl nuclear disaster'],[1989,'The Berlin Wall falls']];
+const fy=y=>y<0?(-y)+' BC':y+' AD';
+const py=s=>{const m=s.trim().match(/^(-?\d{1,4})\s*(bc|bce|ad|ce)?$/i);if(!m)return null;let y=+m[1];if(m[2]&&/^b/i.test(m[2]))y=-Math.abs(y);return y===0||y>2100?null:y};
+const yerr=(a,g)=>Math.abs(a-g)-(a*g<0?1:0);
+const tsc=e=>Math.round(100*Math.max(0,1-Math.log10(1+e)/3));
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function startTime(){const d=Math.floor(Date.now()/864e5);TE=[];for(let k=0;k<7;k++)TE.push(EV[(d*7+k)%EV.length]);tp=[];idx=0;total=0;scr='play';document.body.style.background='#0b1030';$('g').style.display='none';$('dp').textContent='0 pts';render()}
+function showT(){const r=tp[tp.length-1],e=r.g==null?null:yerr(r.y,r.g);$('m').innerHTML='<div class="card"><div class="sm">'+r.t+'</div><h2>'+fy(r.y)+'</h2><div class="big">+'+r.p+'</div><p>'+(r.g==null?'Out of time!':'You said '+fy(r.g)+(e===0?' · spot on! 🎯':' · '+e.toLocaleString()+' year'+(e===1?'':'s')+' off'))+'</p><button id="nx">'+(idx<6?'Next moment':'See my journey')+'</button></div>';$('nx').onclick=()=>{idx++;if(idx>=7)scr='end';render()}}
+function renderTime(){const m=$('m');clearInterval(tm);
+if(scr==='play'){const [y,t]=TE[idx];let left=25,done=false;m.innerHTML='<div class="card"><div class="sm">Moment '+(idx+1)+' / 7 · <span id="tl">25</span>s</div><h2>'+t+'</h2><p class="sm" style="text-transform:none">Which year? Use BC for before Christ.</p><input id="in" autocomplete="off" placeholder="e.g. 1492 or 44 BC"><div id="msg" class="sm" style="min-height:16px;margin-top:8px;text-transform:none"></div><div style="height:6px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:6px"><div id="tb" style="height:100%;width:100%;background:var(--accent);border-radius:3px;transition:width 1s linear"></div></div><button id="go">Travel</button></div>';
+const inp=$('in');inp.focus();
+const fin=g=>{if(done)return;done=true;clearInterval(tm);const p=g==null?0:tsc(yerr(y,g));tp.push({y,t,g,p});total+=p;$('dp').textContent=total+' pts';showT()};
+const sub=()=>{const g=py(inp.value);if(g==null){$('msg').textContent='Enter a year like 1492 or 44 BC.';return}fin(g)};
+$('go').onclick=sub;inp.onkeydown=e=>{if(e.key==='Enter')sub()};
+tm=setInterval(()=>{left--;$('tl').textContent=left;$('tb').style.width=(left/25*100)+'%';if(left<=0)fin(py(inp.value))},1000)}
+else{const nb=total>tbest;if(nb){tbest=total;try{localStorage.setItem('eraly-best',total)}catch(e){}}
+const T=total>=600?'Time Lord':total>=450?'Chronicler':total>=300?'Historian':total>=150?'Apprentice':'Lost in Time';
+m.innerHTML='<div class="card"><div class="sm">Journey complete</div><div class="big">'+total+' / 700</div><h2>'+T+'</h2><p class="sm">Best: '+tbest+(nb?' · new record 🎉':'')+'</p>'+tp.map(r=>'<div class="row"><span>'+r.t+'<br><span class="sm" style="text-transform:none">'+fy(r.y)+(r.g==null?' · no answer':' · you said '+fy(r.g))+'</span></span><span>+'+r.p+'</span></div>').join('')+'<button id="sh">Copy result</button><button class="g" id="ag">Back to menu</button></div>';
+$('sh').onclick=()=>{const s='Krillion · Scholar’s Cup time travel: '+total+'/700 ('+T+') ⏳ '+tp.map(r=>r.p>=90?'🟢':r.p>=60?'🟡':r.p>0?'🟠':'⚫').join('');try{navigator.clipboard.writeText(s);$('sh').textContent='Copied!'}catch(e){$('sh').textContent='Copy failed'}};
+$('ag').onclick=()=>{scr='intro';mode='dive';idx=0;total=0;res=[];$('g').style.display='';setDepth();render()}}}
+function next(){idx++;if(idx>=SETS.length)scr='end';render()}
+for(let i=0;i<16;i++){const b=document.createElement('div');b.className='b';const z=4+Math.random()*12;b.style.cssText='left:'+Math.random()*100+'%;width:'+z+'px;height:'+z+'px;animation-duration:'+(9+Math.random()*12)+'s;animation-delay:-'+Math.random()*15+'s';$('bub').appendChild(b)}
+const day=Math.floor(Date.now()/864e5);
+function daily(a,n){if(a.length<=n)return a;const o=[];for(let k=0;k<n;k++)o.push(a[(day*n+k)%a.length]);return o}
+SETS=daily(SETS,7);
+const SB_URL='https://ohmjscjcfcuselgcrtna.supabase.co',SB_KEY='sb_publishable_phEgvH6Jz_EfFpWZxt-C-g_cgABFXn7';
+const today=new Date().toISOString().slice(0,10);
+function pick(a,n){const s=a.filter(x=>x.d===today).slice(0,n);return s.concat(daily(a.filter(x=>x.d!==today),n-s.length)).slice(0,n)}
+const sb=t=>fetch(SB_URL+'/rest/v1/'+t+'?select=*&order=id',{headers:SB_KEY.startsWith('sb_')?{apikey:SB_KEY}:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject());
+const load=SB_URL.startsWith('https://')?Promise.all([sb('prompts'),sb('events')]):fetch('questions.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>[(j.prompts||[]).map(p=>({subject:p.s,question:p.q,answers:p.a})),(j.events||[]).map(e=>({year:e[0],description:e[1]}))]);
+load.then(([p,e])=>{if(scr!=='intro'||idx!==0)return;
+const P=p.filter(r=>r&&r.question&&r.subject&&Array.isArray(r.answers)&&r.answers.length>=5).map(r=>({s:r.subject,q:r.question,a:r.answers,d:r.play_date})),
+E=e.filter(r=>r&&typeof r.year==='number'&&typeof r.description==='string').map(r=>({y:r.year,t:r.description,d:r.play_date}));
+if(P.length)SETS=pick(P,7).map(x=>({s:x.s,q:x.q,a:x.a}));
+if(E.length)EV=pick(E,7).map(x=>[x.y,x.t]);
+render()}).catch(()=>{});
+setDepth();render();
+</script></body></html>
