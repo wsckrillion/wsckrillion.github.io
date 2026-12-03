@@ -58,9 +58,11 @@ const ttl=t=>t>=MAX?'One in a Krillion':t>=3600?'Hadal Legend':t>=2400?'Abyss Di
 const nm=(set,i)=>set.a[i].split('|')[0];
 function setDepth(){const t=Math.min(1,total/MAX),c=(a,b)=>Math.round(a+(b-a)*t);document.body.style.background='rgb('+c(30,2)+','+c(155,5)+','+c(209,12)+')';$('k').style.top='calc('+(t*100)+'% - '+(t*30)+'px)';$('dp').textContent=total.toLocaleString()+' m'}
 function render(){const m=$('m');if(mode==='time'&&scr!=='intro'&&scr!=='board'){renderTime();return}
-if(scr==='board'){const rows=LB.length?LB.map((r,i)=>'<div class="row"><span>'+(i+1)+'. '+esc(r.name)+' <span class="sm" style="text-transform:none">'+(r.mode==='time'?'time travel':'rarity dive')+'</span></span><span>'+(+r.score).toLocaleString()+(r.mode==='time'?' pts':' m')+'</span></div>').join(''):'<p class="sm">No dives yet — be the first.</p>';
-m.innerHTML='<div class="card"><h2>Leaderboard</h2><p class="sm">Everyone playing Krillion, ranked</p>'+rows+'<p class="sm" id="msg2" style="text-transform:none"></p><button id="bk">Back</button></div>';$('bk').onclick=()=>{mode='dive';scr='intro';render()};return}
-if(scr==='intro'){m.innerHTML='<div class="card"><h2>One in a krillion</h2><p>Seven prompts. Type an answer. <b>Obvious answers barely count. Rare answers sink you deeper.</b> Somewhere in each list hides the krillion, the rarest answer of all. How far down can you go?</p><p>Or try <b>Time travel</b>: seven moments from history, 25 seconds each. Guess the year. The closer you get, the more points you earn.</p><p class="sm">Best dive: '+best.toLocaleString()+' m</p><button id="go">Rarity dive 🦐</button><button class="g" id="tt">Time travel ⏳</button><button class="g" id="lb">Leaderboard 🏆</button></div>';$('go').onclick=()=>{mode='dive';scr='play';render()};$('tt').onclick=()=>{mode='time';startTime()};$('lb').onclick=()=>{scr='board';render()}}
+if(scr==='board'){const seen={},kept=[];LB.forEach(r=>{const k=String(r.name||'').toLowerCase();if(seen[k])return;seen[k]=1;kept.push(r)});
+const top=kept.slice(0,25);
+const rows=top.length?top.map((r,i)=>'<div class="row"><span>'+(i+1)+'. '+esc(r.name)+' <span class="sm" style="text-transform:none">'+(r.mode==='time'?'time travel':'rarity dive')+'</span></span><span>'+(+r.score).toLocaleString()+(r.mode==='time'?' pts':' m')+'</span></div>').join(''):'<p class="sm">No dives yet — be the first.</p>';
+m.innerHTML='<div class="card"><h2>Leaderboard</h2><p class="sm">Everyone playing Krillion, ranked · best dive per player</p>'+rows+'<p class="sm" id="msg2" style="text-transform:none">'+(USER?'Signed in as <b>'+esc(USER)+'</b>':'Playing as a guest')+'</p><button id="bk">Back</button></div>';$('bk').onclick=()=>{mode='dive';scr='intro';render()};return}
+if(scr==='intro'){m.innerHTML='<div class="card"><h2>One in a krillion</h2><p>Seven prompts. Type an answer. <b>Obvious answers barely count. Rare answers sink you deeper.</b> Somewhere in each list hides the krillion, the rarest answer of all. How far down can you go?</p><p>Or try <b>Time travel</b>: seven moments from history, 25 seconds each. Guess the year. The closer you get, the more points you earn.</p><p class="sm">Best dive: '+best.toLocaleString()+' m</p>'+(USER?'<p class="sm" style="text-transform:none">Signed in as <b>'+esc(USER)+'</b></p>':'')+'<button id="go">Rarity dive 🦐</button><button class="g" id="tt">Time travel ⏳</button><button class="g" id="lb">Leaderboard 🏆</button></div>';$('go').onclick=()=>{mode='dive';scr='play';render()};$('tt').onclick=()=>{mode='time';startTime()};$('lb').onclick=()=>{scr='board';render()}}
 else if(scr==='play'){const s=SETS[idx];m.innerHTML='<div class="card"><div class="sm">'+(idx+1)+' / '+SETS.length+' · '+s.s+'</div><h2>'+s.q+'</h2><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer"><div id="msg" class="sm" style="margin-top:8px;min-height:16px;text-transform:none"></div><button id="go">Dive</button><button class="g" id="sk">Skip</button></div>';
 const inp=$('in');inp.focus();const sub=()=>{const f=find(s,inp.value);if(!f){$('msg').textContent='Not in my sea. Try another answer, or skip.';inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');return}
 const L=s.a.length,d=dep(f.i,L),gem=f.i===L-1;total+=d;res.push({d,said:inp.value.trim(),as:nm(s,f.i),gem});setDepth();
@@ -68,7 +70,7 @@ const pct=Math.round(100*f.i/(L-1));
 m.innerHTML='<div class="card"><div class="sm">'+s.q+'</div><h2>'+nm(s,f.i)+'</h2><div class="big'+(gem?' gem':'')+'">+'+d+' m</div><p>'+lab(d,gem)+' · rarer than '+pct+'% of answers'+(norm(inp.value)!==norm(nm(s,f.i))&&f.d>0?' · read as “'+nm(s,f.i)+'”':'')+'</p>'+(gem?'<p class="gem">You found the krillion! 🦐✨</p>':'')+'<button id="nx">'+(idx<SETS.length-1?'Sink deeper':'See my dive')+'</button></div>';$('nx').onclick=next};
 $('go').onclick=sub;inp.onkeydown=e=>{if(e.key==='Enter')sub()};$('sk').onclick=()=>{res.push({d:0,said:'',as:'',gem:false});next()}}
 else{let nb=total>best;if(nb){best=total;try{localStorage.setItem('krillion-dive-best',total)}catch(e){}}
-m.innerHTML='<div class="card"><div class="sm">Dive complete</div><div class="big">'+total.toLocaleString()+' m</div><h2>'+ttl(total)+'</h2><p class="sm">Best: '+best.toLocaleString()+' m'+(nb?' · new record 🎉':'')+'</p>'+SETS.map((s,i)=>{const r=res[i];return '<div class="row"><span>'+s.q.replace('Name ','')+': '+(r.as?'<b'+(r.gem?' class="gem"':'')+'>'+r.as+'</b>':'<i>skipped</i>')+'<br><span class="sm" style="text-transform:none">krillion: '+nm(s,s.a.length-1)+'</span></span><span>+'+r.d+' m</span></div>'}).join('')+'<p class="sm" style="text-transform:none;margin-top:14px">Add yourself to the leaderboard</p><div style="display:flex;gap:8px"><input id="nm" maxlength="40" placeholder="Your name" style="flex:1"><button id="ps" style="margin:0">Post</button></div><p class="sm" id="msg2" style="text-transform:none"></p><button id="sh">Copy result</button><button class="g" id="ag">Dive again</button></div>';$('ps').onclick=()=>postScore('dive');
+m.innerHTML='<div class="card"><div class="sm">Dive complete</div><div class="big">'+total.toLocaleString()+' m</div><h2>'+ttl(total)+'</h2><p class="sm">Best: '+best.toLocaleString()+' m'+(nb?' · new record 🎉':'')+'</p>'+SETS.map((s,i)=>{const r=res[i];return '<div class="row"><span>'+s.q.replace('Name ','')+': '+(r.as?'<b'+(r.gem?' class="gem"':'')+'>'+r.as+'</b>':'<i>skipped</i>')+'<br><span class="sm" style="text-transform:none">krillion: '+nm(s,s.a.length-1)+'</span></span><span>+'+r.d+' m</span></div>'}).join('')+'<p class="sm" style="text-transform:none;margin-top:14px">Join the leaderboard</p>'+accountBox()+'<button id="sh">Copy result</button><button class="g" id="ag">Dive again</button></div>';mountAccount('dive');
 $('sh').onclick=()=>{const t='Krillion · Scholar’s Cup dive: '+total.toLocaleString()+' m deep ('+ttl(total)+') 🦐 '+res.map(r=>r.gem?'🟡':r.d>=150?'🔵':r.d>0?'⚪':'⚫').join('');try{navigator.clipboard.writeText(t);$('sh').textContent='Copied!'}catch(e){$('sh').textContent='Copy failed'}};
 $('ag').onclick=()=>{scr='intro';idx=0;total=0;res=[];setDepth();render()}}}
 let mode='dive',TE=[],tp=[],tm=null,tbest=0;
@@ -90,8 +92,8 @@ $('go').onclick=sub;inp.onkeydown=e=>{if(e.key==='Enter')sub()};
 tm=setInterval(()=>{left--;$('tl').textContent=left;$('tb').style.width=(left/25*100)+'%';if(left<=0)fin(py(inp.value))},1000)}
 else{const nb=total>tbest;if(nb){tbest=total;try{localStorage.setItem('eraly-best',total)}catch(e){}}
 const T=total>=600?'Time Lord':total>=450?'Chronicler':total>=300?'Historian':total>=150?'Apprentice':'Lost in Time';
-m.innerHTML='<div class="card"><div class="sm">Journey complete</div><div class="big">'+total+' / 700</div><h2>'+T+'</h2><p class="sm">Best: '+tbest+(nb?' · new record 🎉':'')+'</p>'+tp.map(r=>'<div class="row"><span>'+r.t+'<br><span class="sm" style="text-transform:none">'+fy(r.y)+(r.g==null?' · no answer':' · you said '+fy(r.g))+'</span></span><span>+'+r.p+'</span></div>').join('')+'<p class="sm" style="text-transform:none;margin-top:14px">Add yourself to the leaderboard</p><div style="display:flex;gap:8px"><input id="nm" maxlength="40" placeholder="Your name" style="flex:1"><button id="ps" style="margin:0">Post</button></div><p class="sm" id="msg2" style="text-transform:none"></p><button id="sh">Copy result</button><button class="g" id="ag">Back to menu</button></div>';
-$('ps').onclick=()=>postScore('time');
+m.innerHTML='<div class="card"><div class="sm">Journey complete</div><div class="big">'+total+' / 700</div><h2>'+T+'</h2><p class="sm">Best: '+tbest+(nb?' · new record 🎉':'')+'</p>'+tp.map(r=>'<div class="row"><span>'+r.t+'<br><span class="sm" style="text-transform:none">'+fy(r.y)+(r.g==null?' · no answer':' · you said '+fy(r.g))+'</span></span><span>+'+r.p+'</span></div>').join('')+'<p class="sm" style="text-transform:none;margin-top:14px">Join the leaderboard</p>'+accountBox()+'<button id="sh">Copy result</button><button class="g" id="ag">Back to menu</button></div>';
+mountAccount('time');
 $('sh').onclick=()=>{const s='Krillion · Scholar’s Cup time travel: '+total+'/700 ('+T+') ⏳ '+tp.map(r=>r.p>=90?'🟢':r.p>=60?'🟡':r.p>0?'🟠':'⚫').join('');try{navigator.clipboard.writeText(s);$('sh').textContent='Copied!'}catch(e){$('sh').textContent='Copy failed'}};
 $('ag').onclick=()=>{scr='intro';mode='dive';idx=0;total=0;res=[];$('g').style.display='';setDepth();render()}}}
 function next(){idx++;if(idx>=SETS.length)scr='end';render()}
@@ -103,14 +105,31 @@ const SB_URL='https://ohmjscjcfcuselgcrtna.supabase.co',SB_KEY='sb_publishable_p
 const today=new Date().toISOString().slice(0,10);
 function pick(a,n){const s=a.filter(x=>x.d===today).slice(0,n);return s.concat(daily(a.filter(x=>x.d!==today),n-s.length)).slice(0,n)}
 const sb=t=>fetch(SB_URL+'/rest/v1/'+t+'?select=*&order=id',{headers:SB_KEY.startsWith('sb_')?{apikey:SB_KEY}:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject());
-let LB=[];
+let LB=[],TOKEN=null,USER=null;
+try{TOKEN=localStorage.getItem('kr-token');USER=localStorage.getItem('kr-user')}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sbGet=q=>fetch(SB_URL+'/rest/v1/'+q,{headers:{apikey:SB_KEY},cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject());
-const sbPost=(t,b)=>fetch(SB_URL+'/rest/v1/'+t,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(b)}).then(r=>{if(!r.ok)return Promise.reject();return true});
-function loadBoard(cb){sbGet('scores?select=name,score,mode,created_at&order=score.desc&limit=25').then(r=>{LB=Array.isArray(r)?r:[];if(cb)cb()}).catch(()=>{LB=[];if(cb)cb()})}
-function postScore(md){const el=$('nm'),n=el?el.value.trim():'',t=$('msg2');if(!n){if(t)t.textContent='Type a name first.';return}
-const v=md==='time'?total:total;
-sbPost('scores',{name:n.slice(0,40),score:v,mode:md}).then(()=>{loadBoard();mode='dive';scr='board';render()}).catch(()=>{if(t)t.textContent='Could not post - try again.'})}
+const rpc=(fn,args)=>fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{}),cache:'no-store'}).then(async r=>{const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+if(!r.ok){const m=(j&&(j.message||j.hint||j.error_description))||'Something went wrong.';throw new Error(m)}return j});
+function saveAuth(j){TOKEN=j.token;USER=j.username;try{localStorage.setItem('kr-token',TOKEN);localStorage.setItem('kr-user',USER)}catch(e){}}
+function dropAuth(){TOKEN=null;USER=null;try{localStorage.removeItem('kr-token');localStorage.removeItem('kr-user')}catch(e){}}
+function loadBoard(cb){sbGet('scores?select=name,score,mode,created_at&order=score.desc&limit=60').then(r=>{LB=Array.isArray(r)?r:[];if(cb)cb()}).catch(()=>{LB=[];if(cb)cb()})}
+function accountBox(){if(USER)return '<p class="sm" style="text-transform:none">Signed in as <b>'+esc(USER)+'</b></p><button id="ps" style="margin-top:6px">Post my score</button><button class="g" id="ao">Sign out</button><p class="sm" id="msg2" style="text-transform:none;min-height:16px"></p>';
+return '<input id="un" maxlength="20" placeholder="Username" autocomplete="username" autocapitalize="off" spellcheck="false"><input id="pw2" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" style="margin-top:8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="rg" style="margin:10px 0 0">Create account</button><button class="g" id="lg" style="margin:10px 0 0">Sign in</button></div><p class="sm" id="msg2" style="text-transform:none;min-height:16px"></p>'}
+function mountAccount(md){const ps=$('ps');if(ps)ps.onclick=()=>submitScore(md);
+const ao=$('ao');if(ao)ao.onclick=()=>{dropAuth();render()};
+const rg=$('rg');if(rg)rg.onclick=()=>auth('kr_register',md);
+const lg=$('lg');if(lg)lg.onclick=()=>auth('kr_login',md);
+const pw=$('pw2');if(pw)pw.onkeydown=e=>{if(e.key==='Enter')auth('kr_login',md)}}
+function auth(fn,md){const u=($('un')?$('un').value:'').trim(),p=($('pw2')?$('pw2').value:''),m=$('msg2');
+if(u.length<3){if(m)m.textContent='Username needs at least 3 characters.';return}
+if(p.length<6){if(m)m.textContent='Password needs at least 6 characters.';return}
+if(m)m.textContent='Working…';
+rpc(fn,{p_username:u,p_password:p}).then(j=>{saveAuth(j);submitScore(md)}).catch(e=>{if($('msg2'))$('msg2').textContent=e.message})}
+function submitScore(md){if(!TOKEN){render();return}
+const m=$('msg2');if(m)m.textContent='Posting…';
+rpc('kr_submit_score',{p_token:TOKEN,p_score:total,p_mode:md}).then(()=>{loadBoard(()=>{mode='dive';scr='board';render()})})
+.catch(e=>{if(/sign in again|expired/i.test(e.message)){dropAuth();render();return}if($('msg2'))$('msg2').textContent=e.message})}
 loadBoard();
 const load=SB_URL.startsWith('https://')?Promise.all([sb('prompts'),sb('events')]):fetch('questions.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>[(j.prompts||[]).map(p=>({subject:p.s,question:p.q,answers:p.a})),(j.events||[]).map(e=>({year:e[0],description:e[1]}))]);
 load.then(([p,e])=>{if(scr!=='intro'||idx!==0)return;
