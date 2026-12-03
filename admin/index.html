@@ -80,9 +80,35 @@ let JWT=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function authH(extra){const h={apikey:SB_KEY};if(JWT)h.Authorization='Bearer '+JWT;return Object.assign(h,extra||{})}
-async function api(path,opt){opt=opt||{};const r=await fetch(SB_URL+path,{...opt,headers:authH(Object.assign({'Content-Type':'application/json'},opt.headers||{}))});
+async function api(path,opt,retried){opt=opt||{};const r=await fetch(SB_URL+path,{...opt,headers:authH(Object.assign({'Content-Type':'application/json'},opt.headers||{}))});
 const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+if(r.status===401&&!retried&&await refreshToken())return api(path,opt,true);
 if(!r.ok)throw new Error((j&&(j.message||j.error_description||j.msg))||('HTTP '+r.status));return j}
+
+function saveSession(j){
+  JWT=j.access_token;
+  localStorage.setItem('kr-jwt',JWT);
+  if(j.refresh_token)localStorage.setItem('kr-rt',j.refresh_token);
+  localStorage.setItem('kr-exp',String(Date.now()+(Number(j.expires_in||3600)*1000)-60000));
+}
+function clearSession(){['kr-jwt','kr-rt','kr-exp'].forEach(k=>localStorage.removeItem(k));JWT=null}
+function jwtExpired(t){try{const p=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return (p.exp*1000)<Date.now()+30000}catch(e){return true}}
+async function refreshToken(){
+  const rt=localStorage.getItem('kr-rt');
+  if(!rt)return false;
+  try{
+    const r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
+    if(!r.ok){clearSession();return false}
+    saveSession(await r.json());return true;
+  }catch(e){return false}
+}
+async function ensureToken(){
+  const t=localStorage.getItem('kr-jwt');
+  if(t&&!jwtExpired(t)){JWT=t;return true}
+  if(await refreshToken())return true;
+  if(t){JWT=t;return true}
+  return false;
+}
 
 async function signIn(){
   const em=$('em').value.trim(),pw=$('pw').value;
@@ -91,7 +117,7 @@ async function signIn(){
     const r=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw})});
     const j=await r.json();
     if(!r.ok)throw new Error(j.error_description||j.msg||'Sign-in failed');
-    JWT=j.access_token;sessionStorage.setItem('kr-jwt',JWT);sessionStorage.setItem('kr-em',em);
+    saveSession(j);localStorage.setItem('kr-em',em);
     open();
   }catch(e){$('lmsg').textContent=e.message}
 }
@@ -144,7 +170,11 @@ async function doGenerate(){
 $('si').onclick=signIn;
 $('pw').onkeydown=e=>{if(e.key==='Enter')signIn()};
 $('ref').onclick=loadAll;$('rot').onclick=doRotate;$('gen').onclick=doGenerate;$('add').onclick=addQuestion;
-$('so').onclick=()=>{sessionStorage.removeItem('kr-jwt');JWT=null;$('panel').classList.add('hide');$('login').classList.remove('hide');$('lmsg').textContent='Signed out.'};
+$('so').onclick=()=>{clearSession();$('panel').classList.add('hide');$('login').classList.remove('hide');$('lmsg').textContent='Signed out.'};
 
-(function boot(){const t=sessionStorage.getItem('kr-jwt');if(t){JWT=t;open()}})();
+(async function boot(){
+  if(!localStorage.getItem('kr-jwt')&&!localStorage.getItem('kr-rt'))return;
+  if(await ensureToken()){open();return}
+  clearSession();
+})();
 </script></body></html>
