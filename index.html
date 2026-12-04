@@ -1,40 +1,139 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04121f">
 <title>Krillion · Scholar’s Cup Dive</title>
 <style>
-:root{--fg:#eaf7ff;--accent:#ffb199;--panel:rgba(3,18,30,.8);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fg:#eaf7ff}}
-:root[data-theme="dark"]{--fg:#eaf7ff}
+:root{
+  --fg:#eaf6ff;--muted:rgba(234,246,255,.6);--accent:#ffb38a;--accent2:#7ee0ff;
+  --panel:rgba(5,19,32,.72);--line:rgba(255,255,255,.11);
+  color-scheme:dark;box-sizing:border-box;
+}
+*{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
-body{min-height:100vh;background:#1e9bd1;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:background 1.6s;overflow-x:hidden}
-#bub{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.b{position:absolute;bottom:-30px;border-radius:50%;border:1px solid rgba(255,255,255,.35);animation:rise linear infinite}
-@keyframes rise{to{transform:translateY(-115vh)}}
-main{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:16px 70px 40px 16px}
-h1{margin:0;font-size:clamp(30px,8vw,42px);letter-spacing:.06em;color:var(--accent)}
-.sub{opacity:.85;font-size:13px}
-.card{background:var(--panel);border-radius:18px;padding:20px;margin-top:14px;animation:in .4s}
-@keyframes in{from{opacity:0;transform:translateY(10px)}}
-h2{margin:6px 0 14px;font-size:24px}
-p{line-height:1.45;margin:8px 0}
-.sm{font-size:12px;opacity:.75;text-transform:uppercase;letter-spacing:.08em}
-input{width:100%;box-sizing:border-box;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:var(--fg)}
-input:focus{outline:none;border-color:var(--accent)}
-button{font:inherit;font-weight:800;font-size:16px;padding:11px 22px;margin:12px 8px 0 0;border:0;border-radius:999px;background:var(--accent);color:#2a0d02;cursor:pointer}
-button.g{background:rgba(255,255,255,.14);color:var(--fg);font-weight:600}
-.big{font-size:40px;font-weight:800;color:var(--accent);line-height:1.1}
-.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.12);font-size:14px}
-.row span:last-child{text-align:right;white-space:nowrap}
+body{
+  min-height:100vh;margin:0;color:var(--fg);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:#04121f;overflow-x:hidden;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  -webkit-font-smoothing:antialiased;
+}
+body:before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(1100px 620px at 78% -12%,rgba(126,224,255,.20),transparent 62%),
+    radial-gradient(900px 700px at 8% 108%,rgba(255,177,153,.14),transparent 65%),
+    linear-gradient(180deg,rgba(4,18,31,.18),rgba(2,8,14,.86));
+  transition:opacity 1.2s;
+}
+#bub{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.b{position:absolute;bottom:-40px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.03);animation:rise linear infinite}
+@keyframes rise{to{transform:translateY(-118vh)}}
+
+.shell{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:18px 76px 48px 18px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.logo{font-size:26px;filter:drop-shadow(0 3px 10px rgba(255,177,153,.45))}
+.title{font-size:clamp(26px,7vw,34px);font-weight:900;letter-spacing:.14em;line-height:1;color:#fff;
+  background:linear-gradient(92deg,#fff,var(--accent) 78%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.tag{font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.meter{flex:0 0 auto;text-align:right}
+.meter b{display:block;font-size:19px;font-weight:800;color:var(--accent);letter-spacing:-.01em}
+.meter span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:22px;
+  padding:22px;margin-top:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 22px 60px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06);
+  animation:in .45s cubic-bezier(.2,.8,.25,1);
+}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h2{margin:2px 0 12px;font-size:25px;font-weight:800;letter-spacing:-.015em;line-height:1.22}
+p{line-height:1.55;margin:9px 0;color:rgba(234,246,255,.86)}
+.sm{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lead{font-size:14.5px;color:rgba(234,246,255,.8)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 4px}
+.chip{font-size:11.5px;font-weight:700;letter-spacing:.05em;padding:5px 11px;border-radius:999px;
+  border:1px solid rgba(126,224,255,.28);background:rgba(126,224,255,.09);color:#cbeeff;white-space:nowrap}
+.chip.warm{border-color:rgba(255,177,153,.3);background:rgba(255,177,153,.1);color:#ffd7c4}
+
+input{width:100%;font:inherit;font-size:17px;padding:13px 15px;border-radius:14px;
+  border:1.5px solid rgba(255,255,255,.16);background:rgba(2,10,18,.62);color:var(--fg);
+  transition:border-color .18s,box-shadow .18s}
+input::placeholder{color:rgba(234,246,255,.34)}
+input:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 4px rgba(126,224,255,.13)}
+button{font:inherit;font-weight:800;font-size:15.5px;letter-spacing:.01em;padding:13px 22px;margin:12px 8px 0 0;
+  border:0;border-radius:999px;background:linear-gradient(180deg,#ffc7a8,var(--accent));color:#33160a;
+  cursor:pointer;transition:transform .14s,filter .14s;box-shadow:0 10px 26px rgba(255,150,110,.24)}
+button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+button:active{transform:translateY(1px) scale(.995)}
+button.g{background:rgba(255,255,255,.09);color:var(--fg);font-weight:700;border:1px solid var(--line);box-shadow:none}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);box-shadow:none;font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:0 8px;margin-top:4px}
+
+.big{font-size:44px;font-weight:900;letter-spacing:-.03em;line-height:1.05;color:var(--accent);
+  text-shadow:0 10px 32px rgba(255,150,110,.28)}
+.big.gem{background:linear-gradient(92deg,#ffe082,#ffb38a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.row:first-of-type{border-top:0}
+.row span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
 .gem{color:#ffe082;font-weight:800}
-#g{position:fixed;z-index:2;right:12px;top:calc(env(safe-area-inset-top,0px) + 70px);bottom:calc(env(safe-area-inset-bottom,0px) + 20px);width:38px;background:var(--panel);border-radius:19px}
-#k{position:absolute;left:0;right:0;text-align:center;font-size:22px;top:0;transition:top 1.6s ease-in-out}
-.shake{animation:sh .3s}
+
+.qrow{border-top:1px solid var(--line);padding:11px 0 12px}
+.qrow:first-of-type{border-top:0}
+.qmeta{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.qtext{font-size:14px;margin:3px 0 6px;color:rgba(234,246,255,.9)}
+.qline{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.qans{font-size:16px;font-weight:800}
+.pill{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(255,177,153,.16);color:#ffd7c4;white-space:nowrap}
+.bar{height:5px;border-radius:99px;background:rgba(255,255,255,.09);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,rgba(126,224,255,.5),var(--accent))}
+.krill{font-size:11.5px;color:var(--muted);margin-top:5px}
+
+.dots{display:flex;gap:5px;margin:2px 0 12px}
+.dots i{width:22px;height:4px;border-radius:99px;background:rgba(255,255,255,.14)}
+.dots i.on{background:var(--accent)}
+.dots i.cur{background:var(--accent2)}
+
+.medal{display:inline-block;width:22px}
+.me{background:rgba(126,224,255,.08);border-radius:10px;padding-left:8px;padding-right:8px;margin-left:-8px;margin-right:-8px}
+
+#g{position:fixed;z-index:2;right:12px;top:calc(env(safe-area-inset-top,0px) + 84px);bottom:calc(env(safe-area-inset-bottom,0px) + 26px);width:40px;
+  background:linear-gradient(180deg,rgba(8,32,52,.72),rgba(2,8,14,.78));border:1px solid var(--line);border-radius:20px;overflow:hidden}
+#g .tick{position:absolute;left:0;right:0;text-align:center;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:rgba(234,246,255,.42);font-weight:700}
+#g .ln{position:absolute;left:9px;right:9px;height:1px;background:rgba(255,255,255,.1)}
+#k{position:absolute;left:0;right:0;text-align:center;font-size:20px;top:0;transition:top 1.6s ease-in-out;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
+.shake{animation:sh .32s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:9;opacity:0;
+  background:rgba(8,24,38,.94);border:1px solid var(--line);color:var(--fg);padding:11px 18px;border-radius:999px;
+  font-size:13.5px;font-weight:700;pointer-events:none;transition:.25s;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+.foot{margin-top:22px;text-align:center;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(234,246,255,.3)}
+@media (max-width:420px){
+  .shell{padding:14px 62px 40px 14px}
+  .card{padding:18px;border-radius:19px}
+  #g{width:34px;right:8px}
+  .big{font-size:38px}
+  button{padding:12px 18px}
+}
 </style></head><body>
 <div id="bub"></div>
-<main><h1>KRILLION</h1><div class="sub">World Scholar’s Cup dive · <b id="dp">0 m</b></div><div id="m"></div></main>
-<div id="g"><div id="k">🦐</div></div>
+<div class="shell">
+  <div class="hd">
+    <div class="brand"><span class="logo">🦐</span>
+      <div><div class="title">KRILLION</div><div class="tag">World Scholar’s Cup · daily dive</div></div>
+    </div>
+    <div class="meter"><b id="dp">0 m</b><span>depth</span></div>
+  </div>
+  <div id="m"></div>
+  <div class="foot">krillion · seven prompts a day</div>
+</div>
+<div id="g"></div>
+<div id="toast"></div>
 <script>
 const $=id=>document.getElementById(id);
 let SETS=[
@@ -56,23 +155,78 @@ const dep=(i,L)=>Math.round(8+592*Math.pow(i/(L-1),2));
 const lab=(d,gem)=>gem?'THE KRILLION':d<40?'barely a splash':d<150?'sinking':d<350?'deep':'abyssal';
 const ttl=t=>t>=MAX?'One in a Krillion':t>=3600?'Hadal Legend':t>=2400?'Abyss Diver':t>=1200?'Midnight Scholar':t>=400?'Twilight Wanderer':'Surface Skimmer';
 const nm=(set,i)=>set.a[i].split('|')[0];
-function setDepth(){const t=Math.min(1,total/MAX),c=(a,b)=>Math.round(a+(b-a)*t);document.body.style.background='rgb('+c(30,2)+','+c(155,5)+','+c(209,12)+')';$('k').style.top='calc('+(t*100)+'% - '+(t*30)+'px)';$('dp').textContent=total.toLocaleString()+' m'}
-function render(){const m=$('m');if(mode==='time'&&scr!=='intro'&&scr!=='board'){renderTime();return}
-if(scr==='board'){const seen={},kept=[];LB.forEach(r=>{const k=String(r.name||'').toLowerCase();if(seen[k])return;seen[k]=1;kept.push(r)});
-const top=kept.slice(0,25);
-const rows=top.length?top.map((r,i)=>'<div class="row"><span>'+(i+1)+'. '+esc(r.name)+' <span class="sm" style="text-transform:none">'+(r.mode==='time'?'time travel':'rarity dive')+'</span></span><span>'+(+r.score).toLocaleString()+(r.mode==='time'?' pts':' m')+'</span></div>').join(''):'<p class="sm">No dives yet — be the first.</p>';
-m.innerHTML='<div class="card"><h2>Leaderboard</h2><p class="sm">Everyone playing Krillion, ranked · best dive per player</p>'+rows+'<p class="sm" id="msg2" style="text-transform:none">'+(USER?'Signed in as <b>'+esc(USER)+'</b>':'Playing as a guest')+'</p><button id="bk">Back</button></div>';$('bk').onclick=()=>{mode='dive';scr='intro';render()};return}
-if(scr==='intro'){m.innerHTML='<div class="card"><h2>One in a krillion</h2><p>Seven prompts. Type an answer. <b>Obvious answers barely count. Rare answers sink you deeper.</b> Somewhere in each list hides the krillion, the rarest answer of all. How far down can you go?</p><p>Or try <b>Time travel</b>: seven moments from history, 25 seconds each. Guess the year. The closer you get, the more points you earn.</p><p class="sm">Best dive: '+best.toLocaleString()+' m</p>'+(USER?'<p class="sm" style="text-transform:none">Signed in as <b>'+esc(USER)+'</b></p>':'')+'<button id="go">Rarity dive 🦐</button><button class="g" id="tt">Time travel ⏳</button><button class="g" id="lb">Leaderboard 🏆</button></div>';$('go').onclick=()=>{mode='dive';scr='play';render()};$('tt').onclick=()=>{mode='time';startTime()};$('lb').onclick=()=>{scr='board';render()}}
-else if(scr==='play'){const s=SETS[idx];m.innerHTML='<div class="card"><div class="sm">'+(idx+1)+' / '+SETS.length+' · '+s.s+'</div><h2>'+s.q+'</h2><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer"><div id="msg" class="sm" style="margin-top:8px;min-height:16px;text-transform:none"></div><button id="go">Dive</button><button class="g" id="sk">Skip</button></div>';
-const inp=$('in');inp.focus();const sub=()=>{const f=find(s,inp.value);if(!f){$('msg').textContent='Not in my sea. Try another answer, or skip.';inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');return}
-const L=s.a.length,d=dep(f.i,L),gem=f.i===L-1;total+=d;res.push({d,said:inp.value.trim(),as:nm(s,f.i),gem});setDepth();
-const pct=Math.round(100*f.i/(L-1));
-m.innerHTML='<div class="card"><div class="sm">'+s.q+'</div><h2>'+nm(s,f.i)+'</h2><div class="big'+(gem?' gem':'')+'">+'+d+' m</div><p>'+lab(d,gem)+' · rarer than '+pct+'% of answers'+(norm(inp.value)!==norm(nm(s,f.i))&&f.d>0?' · read as “'+nm(s,f.i)+'”':'')+'</p>'+(gem?'<p class="gem">You found the krillion! 🦐✨</p>':'')+'<button id="nx">'+(idx<SETS.length-1?'Sink deeper':'See my dive')+'</button></div>';$('nx').onclick=next};
-$('go').onclick=sub;inp.onkeydown=e=>{if(e.key==='Enter')sub()};$('sk').onclick=()=>{res.push({d:0,said:'',as:'',gem:false});next()}}
-else{let nb=total>best;if(nb){best=total;try{localStorage.setItem('krillion-dive-best',total)}catch(e){}}
-m.innerHTML='<div class="card"><div class="sm">Dive complete</div><div class="big">'+total.toLocaleString()+' m</div><h2>'+ttl(total)+'</h2><p class="sm">Best: '+best.toLocaleString()+' m'+(nb?' · new record 🎉':'')+'</p>'+SETS.map((s,i)=>{const r=res[i];return '<div class="row"><span>'+s.q.replace('Name ','')+': '+(r.as?'<b'+(r.gem?' class="gem"':'')+'>'+r.as+'</b>':'<i>skipped</i>')+'<br><span class="sm" style="text-transform:none">krillion: '+nm(s,s.a.length-1)+'</span></span><span>+'+r.d+' m</span></div>'}).join('')+'<p class="sm" style="text-transform:none;margin-top:14px">Join the leaderboard</p>'+accountBox()+'<button id="sh">Copy result</button><button class="g" id="ag">Dive again</button></div>';mountAccount('dive');
-$('sh').onclick=()=>{const t='Krillion · Scholar’s Cup dive: '+total.toLocaleString()+' m deep ('+ttl(total)+') 🦐 '+res.map(r=>r.gem?'🟡':r.d>=150?'🔵':r.d>0?'⚪':'⚫').join('');try{navigator.clipboard.writeText(t);$('sh').textContent='Copied!'}catch(e){$('sh').textContent='Copy failed'}};
-$('ag').onclick=()=>{scr='intro';idx=0;total=0;res=[];setDepth();render()}}}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),1900)}
+function buildRail(){
+  const g=$('g');const zones=[['Sunlight',0],['Twilight',400],['Midnight',1200],['Abyss',2400],['Hadal',3600]];
+  g.innerHTML=zones.map(([n,v])=>{const p=100-Math.min(100,v/MAX*100);return '<div class="ln" style="top:'+p+'%"></div><div class="tick" style="top:calc('+p+'% - 9px)">'+n+'</div>'}).join('')+'<div id="k">🦐</div>';
+}
+function setDepth(){const t=Math.min(1,total/MAX);$('k').style.top='calc('+(t*100)+'% - '+(t*26)+'px)';$('dp').textContent=total.toLocaleString()+' m';document.body.style.background='radial-gradient(1200px 800px at 50% -10%,rgb('+Math.round(30-24*t)+','+Math.round(120-104*t)+','+Math.round(170-140*t)+'),#04121f)'}
+function dots(n,cur){let o='<div class="dots">';for(let i=0;i<7;i++)o+='<i class="'+(i<cur?'on':i===cur?'cur':'')+'"></i>';return o+'</div>'}
+function render(){
+  const m=$('m');
+  if(mode==='time'&&scr!=='intro'&&scr!=='board'){renderTime();return}
+  if(scr==='board'){
+    const seen={},kept=[];
+    LB.forEach(r=>{const k=String(r.name||'').toLowerCase();if(seen[k])return;seen[k]=1;kept.push(r)});
+    const top=kept.slice(0,25);
+    const rows=top.length?top.map((r,i)=>{const md=(r.mode==='time'?'time travel':'rarity dive');const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.';
+      const mine=USER&&String(r.name).toLowerCase()===String(USER).toLowerCase();
+      return '<div class="row'+(mine?' me':'')+'"><span><span class="medal">'+medal+'</span>'+esc(r.name)+' <span class="sm" style="text-transform:none;letter-spacing:0">'+md+'</span></span><span>'+(+r.score).toLocaleString()+(r.mode==='time'?' pts':' m')+'</span></div>'}).join(''):'<p class="sm">No dives yet — be the first.</p>';
+    m.innerHTML='<div class="card"><div class="sm">Season one</div><h2>Leaderboard</h2><p class="lead">Everyone playing Krillion, ranked · best dive per player</p>'+rows+'<p class="sm" id="msg2" style="text-transform:none;letter-spacing:0;margin-top:14px">'+(USER?'Signed in as <b>'+esc(USER)+'</b>':'Playing as a guest — sign in on the results screen to join')+'</p><div class="btns"><button id="bk">Back to menu</button></div></div>';
+    $('bk').onclick=()=>{mode='dive';scr='intro';render()};return
+  }
+  if(scr==='intro'){
+    const t3=LB.length?LB.slice(0,3).map((r,i)=>'<div class="row"><span><span class="medal">'+['🥇','🥈','🥉'][i]+'</span>'+esc(r.name)+'</span><span>'+(+r.score).toLocaleString()+(r.mode==='time'?' pts':' m')+'</span></div>').join(''):'<p class="sm">Nobody has dived yet today.</p>';
+    const d=new Date();const ds=d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+    m.innerHTML='<div class="card"><div class="sm">Today’s set · '+ds+'</div><h2>One in a krillion</h2>'+
+      '<p class="lead">Seven prompts. Type an answer. Obvious answers barely count — rare answers sink you deeper. Somewhere in every list hides <b>the krillion</b>, the rarest answer of all.</p>'+
+      '<div class="chips"><span class="chip">7 prompts</span><span class="chip">6 subjects</span><span class="chip warm">refreshes daily</span></div>'+
+      '<div class="btns"><button id="go">Rarity dive 🦐</button><button class="g" id="tt">Time travel ⏳</button><button class="g" id="lb">Leaderboard 🏆</button></div>'+
+      '<p class="sm" style="margin-top:16px">Your best dive · '+best.toLocaleString()+' m'+(USER?' · signed in as <b style="color:#cbeeff">'+esc(USER)+'</b>':'')+'</p></div>'+
+      '<div class="card"><div class="sm">Top of the sea</div><h2 style="font-size:19px;margin-bottom:6px">Leaderboard</h2>'+t3+'<div class="btns"><button class="ghost" id="lb2" style="margin-top:10px;font-size:13px;padding:9px 16px">See all</button></div></div>';
+    $('go').onclick=()=>{mode='dive';scr='play';render()};
+    $('tt').onclick=()=>{mode='time';startTime()};
+    $('lb').onclick=()=>{scr='board';loadBoard(render)};
+    $('lb2').onclick=()=>{scr='board';loadBoard(render)};
+  }
+  else if(scr==='play'){
+    const s=SETS[idx];
+    m.innerHTML='<div class="card"><div class="sm">Prompt '+(idx+1)+' of '+SETS.length+' · '+s.s+'</div>'+dots(7,idx)+
+      '<h2>'+s.q+'</h2><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer…">'+
+      '<div id="msg" class="sm" style="margin-top:9px;min-height:16px;text-transform:none;letter-spacing:0;color:#ffb38a"></div>'+
+      '<div class="btns"><button id="go">Dive</button><button class="g" id="sk">Skip</button></div></div>';
+    const inp=$('in');inp.focus();
+    const sub=()=>{const f=find(s,inp.value);
+      if(!f){$('msg').textContent='Not in my sea. Try another answer, or skip.';inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');return}
+      const L=s.a.length,d=dep(f.i,L),gem=f.i===L-1;total+=d;res.push({d,said:inp.value.trim(),as:nm(s,f.i),gem});setDepth();
+      const pct=Math.round(100*f.i/(L-1));
+      m.innerHTML='<div class="card"><div class="sm">'+s.q+'</div>'+dots(7,idx+1)+
+        '<h2>'+(gem?'<span class="gem">'+nm(s,f.i)+'</span>':nm(s,f.i))+'</h2>'+
+        '<div class="big'+(gem?' gem':'')+'">+'+d+' m</div>'+
+        '<p class="lead">'+lab(d,gem)+' · rarer than '+pct+'% of answers'+(norm(inp.value)!==norm(nm(s,f.i))&&f.d>0?' · read as “'+nm(s,f.i)+'”':'')+'</p>'+
+        (gem?'<p class="gem" style="margin-top:2px">You found the krillion 🦐✨</p>':'')+
+        '<div class="btns"><button id="nx">'+(idx<SETS.length-1?'Sink deeper':'See my dive')+'</button></div></div>';
+      $('nx').onclick=next};
+    $('go').onclick=sub;inp.onkeydown=e=>{if(e.key==='Enter')sub()};
+    $('sk').onclick=()=>{res.push({d:0,said:'',as:'',gem:false});next()}
+  }
+  else{
+    let nb=total>best;if(nb){best=total;try{localStorage.setItem('krillion-dive-best',total)}catch(e){}}
+    const rows=SETS.map((s,i)=>{const r=res[i]||{d:0,as:''};const L=s.a.length;const pct=r.as?Math.round(100*Math.max(...s.a.map((e,j)=>e.split('|')[0]===r.as?j:0))/(L-1)):0;
+      return '<div class="qrow"><div class="qmeta">'+(i+1)+' · '+s.s+'</div><div class="qtext">'+s.q+'</div>'+
+      '<div class="qline"><span class="qans'+(r.gem?' gem':'')+'">'+(r.as?esc(r.as):'<i style="opacity:.5">skipped</i>')+'</span><span class="pill">+'+r.d+' m</span></div>'+
+      '<div class="bar"><i style="width:'+Math.max(3,pct)+'%"></i></div><div class="krill">krillion · '+nm(s,L-1)+'</div></div>'}).join('');
+    m.innerHTML='<div class="card"><div class="sm">Dive complete</div><div class="big">'+total.toLocaleString()+' m</div>'+
+      '<h2 style="margin-top:6px">'+ttl(total)+'</h2>'+
+      '<p class="sm">Best dive · '+best.toLocaleString()+' m'+(nb?' · new record 🎉':'')+'</p>'+
+      '<p class="sm" style="margin-top:18px">The dive, prompt by prompt</p>'+rows+
+      '<p class="sm" style="text-transform:none;letter-spacing:0;margin-top:18px">Join the leaderboard</p>'+accountBox()+
+      '<div class="btns"><button id="sh">Copy result</button><button class="g" id="ag">Dive again</button></div></div>';
+    mountAccount('dive');
+    $('sh').onclick=()=>{const t='Krillion · Scholar’s Cup dive: '+total.toLocaleString()+' m deep ('+ttl(total)+') 🦐 '+res.map(r=>r.gem?'🟡':r.d>=150?'🔵':r.d>0?'⚪':'⚫').join('');try{navigator.clipboard.writeText(t);$('sh').textContent='Copied!';toast('Result copied')}catch(e){$('sh').textContent='Copy failed'}};
+    $('ag').onclick=()=>{scr='intro';idx=0;total=0;res=[];setDepth();render()}
+  }
+}
 let mode='dive',TE=[],tp=[],tm=null,tbest=0;
 try{tbest=+localStorage.getItem('eraly-best')||0}catch(e){}
 let EV=[[-490,'The Greeks defeat the Persians at the Battle of Marathon'],[-323,'Alexander the Great dies in Babylon'],[-44,'Julius Caesar is assassinated in Rome'],[79,'Mount Vesuvius erupts and buries Pompeii'],[1066,'The Battle of Hastings: William the Conqueror wins England'],[1215,'King John seals the Magna Carta'],[1453,'Constantinople falls to the Ottoman Empire'],[1492,'Columbus reaches the Americas'],[1666,'The Great Fire of London'],[1687,'Newton publishes the Principia'],[1776,'The US Declaration of Independence is adopted'],[1789,'The Bastille is stormed in Paris'],[1859,'Darwin publishes On the Origin of Species'],[1903,'The Wright brothers make the first powered flight'],[1912,'The Titanic sinks on her maiden voyage'],[1928,'Alexander Fleming discovers penicillin'],[1945,'World War II ends'],[1957,'Sputnik 1 becomes the first artificial satellite'],[1969,'Apollo 11 lands humans on the Moon'],[1986,'The Chernobyl nuclear disaster'],[1989,'The Berlin Wall falls']];
@@ -81,23 +235,41 @@ const py=s=>{const m=s.trim().match(/^(-?\d{1,4})\s*(bc|bce|ad|ce)?$/i);if(!m)re
 const yerr=(a,g)=>Math.abs(a-g)-(a*g<0?1:0);
 const tsc=e=>Math.round(100*Math.max(0,1-Math.log10(1+e)/3));
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function startTime(){const d=Math.floor(Date.now()/864e5);TE=[];for(let k=0;k<7;k++)TE.push(EV[(d*7+k)%EV.length]);tp=[];idx=0;total=0;scr='play';document.body.style.background='#0b1030';$('g').style.display='none';$('dp').textContent='0 pts';render()}
-function showT(){const r=tp[tp.length-1],e=r.g==null?null:yerr(r.y,r.g);$('m').innerHTML='<div class="card"><div class="sm">'+r.t+'</div><h2>'+fy(r.y)+'</h2><div class="big">+'+r.p+'</div><p>'+(r.g==null?'Out of time!':'You said '+fy(r.g)+(e===0?' · spot on! 🎯':' · '+e.toLocaleString()+' year'+(e===1?'':'s')+' off'))+'</p><button id="nx">'+(idx<6?'Next moment':'See my journey')+'</button></div>';$('nx').onclick=()=>{idx++;if(idx>=7)scr='end';render()}}
+function startTime(){const d=Math.floor(Date.now()/864e5);TE=[];for(let k=0;k<7;k++)TE.push(EV[(d*7+k)%EV.length]);tp=[];idx=0;total=0;scr='play';$('g').style.display='none';$('dp').textContent='0 pts';render()}
+function showT(){const r=tp[tp.length-1],e=r.g==null?null:yerr(r.y,r.g);
+  $('m').innerHTML='<div class="card"><div class="sm">Moment '+(idx+1)+' of 7</div>'+dots(7,idx+1)+
+  '<h2 style="font-size:20px">'+r.t+'</h2><div class="big">'+fy(r.y)+'</div><div class="big" style="font-size:26px;margin-top:4px">+'+r.p+'</div>'+
+  '<p class="lead">'+(r.g==null?'Out of time!':'You said '+fy(r.g)+(e===0?' · spot on 🎯':' · '+e.toLocaleString()+' year'+(e===1?'':'s')+' off'))+'</p>'+
+  '<div class="btns"><button id="nx">'+(idx<6?'Next moment':'See my journey')+'</button></div></div>';
+  $('nx').onclick=()=>{idx++;if(idx>=7)scr='end';render()}}
 function renderTime(){const m=$('m');clearInterval(tm);
-if(scr==='play'){const [y,t]=TE[idx];let left=25,done=false;m.innerHTML='<div class="card"><div class="sm">Moment '+(idx+1)+' / 7 · <span id="tl">25</span>s</div><h2>'+t+'</h2><p class="sm" style="text-transform:none">Which year? Use BC for before Christ.</p><input id="in" autocomplete="off" placeholder="e.g. 1492 or 44 BC"><div id="msg" class="sm" style="min-height:16px;margin-top:8px;text-transform:none"></div><div style="height:6px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:6px"><div id="tb" style="height:100%;width:100%;background:var(--accent);border-radius:3px;transition:width 1s linear"></div></div><button id="go">Travel</button></div>';
-const inp=$('in');inp.focus();
-const fin=g=>{if(done)return;done=true;clearInterval(tm);const p=g==null?0:tsc(yerr(y,g));tp.push({y,t,g,p});total+=p;$('dp').textContent=total+' pts';showT()};
-const sub=()=>{const g=py(inp.value);if(g==null){$('msg').textContent='Enter a year like 1492 or 44 BC.';return}fin(g)};
-$('go').onclick=sub;inp.onkeydown=e=>{if(e.key==='Enter')sub()};
-tm=setInterval(()=>{left--;$('tl').textContent=left;$('tb').style.width=(left/25*100)+'%';if(left<=0)fin(py(inp.value))},1000)}
-else{const nb=total>tbest;if(nb){tbest=total;try{localStorage.setItem('eraly-best',total)}catch(e){}}
-const T=total>=600?'Time Lord':total>=450?'Chronicler':total>=300?'Historian':total>=150?'Apprentice':'Lost in Time';
-m.innerHTML='<div class="card"><div class="sm">Journey complete</div><div class="big">'+total+' / 700</div><h2>'+T+'</h2><p class="sm">Best: '+tbest+(nb?' · new record 🎉':'')+'</p>'+tp.map(r=>'<div class="row"><span>'+r.t+'<br><span class="sm" style="text-transform:none">'+fy(r.y)+(r.g==null?' · no answer':' · you said '+fy(r.g))+'</span></span><span>+'+r.p+'</span></div>').join('')+'<p class="sm" style="text-transform:none;margin-top:14px">Join the leaderboard</p>'+accountBox()+'<button id="sh">Copy result</button><button class="g" id="ag">Back to menu</button></div>';
-mountAccount('time');
-$('sh').onclick=()=>{const s='Krillion · Scholar’s Cup time travel: '+total+'/700 ('+T+') ⏳ '+tp.map(r=>r.p>=90?'🟢':r.p>=60?'🟡':r.p>0?'🟠':'⚫').join('');try{navigator.clipboard.writeText(s);$('sh').textContent='Copied!'}catch(e){$('sh').textContent='Copy failed'}};
-$('ag').onclick=()=>{scr='intro';mode='dive';idx=0;total=0;res=[];$('g').style.display='';setDepth();render()}}}
+  if(scr==='play'){const [y,t]=TE[idx];let left=25,done=false;
+    m.innerHTML='<div class="card"><div class="sm">Moment '+(idx+1)+' of 7 · <span id="tl">25</span>s left</div>'+dots(7,idx)+
+      '<h2 style="font-size:21px">'+t+'</h2><p class="sm" style="text-transform:none;letter-spacing:0">Which year? Use BC for before Christ.</p>'+
+      '<input id="in" autocomplete="off" placeholder="e.g. 1492 or 44 BC">'+
+      '<div id="msg" class="sm" style="min-height:16px;margin-top:9px;text-transform:none;letter-spacing:0;color:#ffb38a"></div>'+
+      '<div style="height:5px;background:rgba(255,255,255,.11);border-radius:99px;margin-top:8px;overflow:hidden"><div id="tb" style="height:100%;width:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px;transition:width 1s linear"></div></div>'+
+      '<div class="btns"><button id="go">Travel</button></div></div>';
+    const inp=$('in');inp.focus();
+    const fin=g=>{if(done)return;done=true;clearInterval(tm);const p=g==null?0:tsc(yerr(y,g));tp.push({y,t,g,p});total+=p;$('dp').textContent=total+' pts';showT()};
+    const sub=()=>{const g=py(inp.value);if(g==null){$('msg').textContent='Enter a year like 1492 or 44 BC.';return}fin(g)};
+    $('go').onclick=sub;inp.onkeydown=e=>{if(e.key==='Enter')sub()};
+    tm=setInterval(()=>{left--;$('tl').textContent=left;$('tb').style.width=(left/25*100)+'%';if(left<=0)fin(py(inp.value))},1000)}
+  else{const nb=total>tbest;if(nb){tbest=total;try{localStorage.setItem('eraly-best',total)}catch(e){}}
+    const T=total>=600?'Time Lord':total>=450?'Chronicler':total>=300?'Historian':total>=150?'Apprentice':'Lost in Time';
+    const rows=tp.map(r=>'<div class="qrow"><div class="qmeta">'+fy(r.y)+'</div><div class="qtext">'+r.t+'</div>'+
+      '<div class="qline"><span class="qans">'+(r.g==null?'<i style="opacity:.5">no answer</i>':'you said '+fy(r.g))+'</span><span class="pill">+'+r.p+'</span></div></div>').join('');
+    m.innerHTML='<div class="card"><div class="sm">Journey complete</div><div class="big">'+total+' <span style="font-size:22px;opacity:.5">/ 700</span></div><h2 style="margin-top:6px">'+T+'</h2>'+
+      '<p class="sm">Best · '+tbest+(nb?' · new record 🎉':'')+'</p>'+
+      '<p class="sm" style="margin-top:18px">Your seven moments</p>'+rows+
+      '<p class="sm" style="text-transform:none;letter-spacing:0;margin-top:18px">Join the leaderboard</p>'+accountBox()+
+      '<div class="btns"><button id="sh">Copy result</button><button class="g" id="ag">Back to menu</button></div></div>';
+    mountAccount('time');
+    $('sh').onclick=()=>{const s='Krillion · Scholar’s Cup time travel: '+total+'/700 ('+T+') ⏳ '+tp.map(r=>r.p>=90?'🟢':r.p>=60?'🟡':r.p>0?'🟠':'⚫').join('');try{navigator.clipboard.writeText(s);$('sh').textContent='Copied!';toast('Result copied')}catch(e){$('sh').textContent='Copy failed'}};
+    $('ag').onclick=()=>{scr='intro';mode='dive';idx=0;total=0;res=[];$('g').style.display='';setDepth();render()}}}
 function next(){idx++;if(idx>=SETS.length)scr='end';render()}
-for(let i=0;i<16;i++){const b=document.createElement('div');b.className='b';const z=4+Math.random()*12;b.style.cssText='left:'+Math.random()*100+'%;width:'+z+'px;height:'+z+'px;animation-duration:'+(9+Math.random()*12)+'s;animation-delay:-'+Math.random()*15+'s';$('bub').appendChild(b)}
+buildRail();
+for(let i=0;i<18;i++){const b=document.createElement('div');b.className='b';const z=4+Math.random()*12;b.style.cssText='left:'+Math.random()*100+'%;width:'+z+'px;height:'+z+'px;animation-duration:'+(9+Math.random()*12)+'s;animation-delay:-'+Math.random()*15+'s;opacity:'+(0.12+Math.random()*0.3);$('bub').appendChild(b)}
 const day=Math.floor(Date.now()/864e5);
 function daily(a,n){if(a.length<=n)return a;const o=[];for(let k=0;k<n;k++)o.push(a[(day*n+k)%a.length]);return o}
 SETS=daily(SETS,7);
@@ -114,10 +286,10 @@ if(!r.ok){const m=(j&&(j.message||j.hint||j.error_description))||'Something went
 function saveAuth(j){TOKEN=j.token;USER=j.username;try{localStorage.setItem('kr-token',TOKEN);localStorage.setItem('kr-user',USER)}catch(e){}}
 function dropAuth(){TOKEN=null;USER=null;try{localStorage.removeItem('kr-token');localStorage.removeItem('kr-user')}catch(e){}}
 function loadBoard(cb){sbGet('scores?select=name,score,mode,created_at&order=score.desc&limit=60').then(r=>{LB=Array.isArray(r)?r:[];if(cb)cb()}).catch(()=>{LB=[];if(cb)cb()})}
-function accountBox(){if(USER)return '<p class="sm" style="text-transform:none">Signed in as <b>'+esc(USER)+'</b></p><button id="ps" style="margin-top:6px">Post my score</button><button class="g" id="ao">Sign out</button><p class="sm" id="msg2" style="text-transform:none;min-height:16px"></p>';
-return '<input id="un" maxlength="20" placeholder="Username" autocomplete="username" autocapitalize="off" spellcheck="false"><input id="pw2" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" style="margin-top:8px"><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="rg" style="margin:10px 0 0">Create account</button><button class="g" id="lg" style="margin:10px 0 0">Sign in</button></div><p class="sm" id="msg2" style="text-transform:none;min-height:16px"></p>'}
+function accountBox(){if(USER)return '<p class="sm" style="text-transform:none;letter-spacing:0">Signed in as <b>'+esc(USER)+'</b></p><div class="btns"><button id="ps">Post my score</button><button class="g" id="ao">Sign out</button></div><p class="sm" id="msg2" style="text-transform:none;letter-spacing:0;min-height:16px"></p>';
+return '<input id="un" maxlength="20" placeholder="Username" autocomplete="username" autocapitalize="off" spellcheck="false"><input id="pw2" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" style="margin-top:8px"><div class="btns"><button id="rg" style="margin:10px 0 0">Create account</button><button class="g" id="lg" style="margin:10px 0 0">Sign in</button></div><p class="sm" id="msg2" style="text-transform:none;letter-spacing:0;min-height:16px"></p>'}
 function mountAccount(md){const ps=$('ps');if(ps)ps.onclick=()=>submitScore(md);
-const ao=$('ao');if(ao)ao.onclick=()=>{dropAuth();render()};
+const ao=$('ao');if(ao)ao.onclick=()=>{dropAuth();toast('Signed out');render()};
 const rg=$('rg');if(rg)rg.onclick=()=>auth('kr_register',md);
 const lg=$('lg');if(lg)lg.onclick=()=>auth('kr_login',md);
 const pw=$('pw2');if(pw)pw.onkeydown=e=>{if(e.key==='Enter')auth('kr_login',md)}}
@@ -125,10 +297,10 @@ function auth(fn,md){const u=($('un')?$('un').value:'').trim(),p=($('pw2')?$('pw
 if(u.length<3){if(m)m.textContent='Username needs at least 3 characters.';return}
 if(p.length<6){if(m)m.textContent='Password needs at least 6 characters.';return}
 if(m)m.textContent='Working…';
-rpc(fn,{p_username:u,p_password:p}).then(j=>{saveAuth(j);submitScore(md)}).catch(e=>{if($('msg2'))$('msg2').textContent=e.message})}
+rpc(fn,{p_username:u,p_password:p}).then(j=>{saveAuth(j);toast('Welcome, '+j.username);submitScore(md)}).catch(e=>{if($('msg2'))$('msg2').textContent=e.message})}
 function submitScore(md){if(!TOKEN){render();return}
 const m=$('msg2');if(m)m.textContent='Posting…';
-rpc('kr_submit_score',{p_token:TOKEN,p_score:total,p_mode:md}).then(()=>{loadBoard(()=>{mode='dive';scr='board';render()})})
+rpc('kr_submit_score',{p_token:TOKEN,p_score:total,p_mode:md}).then(()=>{loadBoard(()=>{mode='dive';scr='board';render();toast('Score posted')})})
 .catch(e=>{if(/sign in again|expired/i.test(e.message)){dropAuth();render();return}if($('msg2'))$('msg2').textContent=e.message})}
 loadBoard();
 const load=SB_URL.startsWith('https://')?Promise.all([sb('prompts'),sb('events')]):fetch('questions.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>[(j.prompts||[]).map(p=>({subject:p.s,question:p.q,answers:p.a})),(j.events||[]).map(e=>({year:e[0],description:e[1]}))]);
