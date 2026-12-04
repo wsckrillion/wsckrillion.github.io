@@ -157,7 +157,7 @@ const ttl=t=>t>=MAX?'One in a Krillion':t>=3600?'Hadal Legend':t>=2400?'Abyss Di
 const nm=(set,i)=>set.a[i].split('|')[0];
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),1900)}
 function buildRail(){
-  const g=$('g');const zones=[['Sunlight',0],['Twilight',400],['Midnight',1200],['Abyss',2400],['Hadal',3600]];
+  const g=$('g');const zones=[['SUN',0],['DUSK',400],['MID',1200],['ABYSS',2400],['HADAL',3600]];
   g.innerHTML=zones.map(([n,v])=>{const p=100-Math.min(100,v/MAX*100);return '<div class="ln" style="top:'+p+'%"></div><div class="tick" style="top:calc('+p+'% - 9px)">'+n+'</div>'}).join('')+'<div id="k">🦐</div>';
 }
 function setDepth(){const t=Math.min(1,total/MAX);$('k').style.top='calc('+(t*100)+'% - '+(t*26)+'px)';$('dp').textContent=total.toLocaleString()+' m';document.body.style.background='radial-gradient(1200px 800px at 50% -10%,rgb('+Math.round(30-24*t)+','+Math.round(120-104*t)+','+Math.round(170-140*t)+'),#04121f)'}
