@@ -30,7 +30,7 @@ body:before{
 .b{position:absolute;bottom:-40px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.03);animation:rise linear infinite}
 @keyframes rise{to{transform:translateY(-118vh)}}
 
-.shell{position:relative;z-index:1;max-width:600px;margin:0 auto;padding:18px 76px 48px 18px}
+.shell{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:18px 98px 48px 18px}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}
 .logo{font-size:26px;filter:drop-shadow(0 3px 10px rgba(255,177,153,.45))}
@@ -99,10 +99,10 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--mut
 .medal{display:inline-block;width:22px}
 .me{background:rgba(126,224,255,.08);border-radius:10px;padding-left:8px;padding-right:8px;margin-left:-8px;margin-right:-8px}
 
-#g{position:fixed;z-index:2;right:12px;top:calc(env(safe-area-inset-top,0px) + 84px);bottom:calc(env(safe-area-inset-bottom,0px) + 26px);width:40px;
-  background:linear-gradient(180deg,rgba(8,32,52,.72),rgba(2,8,14,.78));border:1px solid var(--line);border-radius:20px;overflow:hidden}
-#g .tick{position:absolute;left:0;right:0;text-align:center;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:rgba(234,246,255,.42);font-weight:700}
-#g .ln{position:absolute;left:9px;right:9px;height:1px;background:rgba(255,255,255,.1)}
+#g{position:fixed;z-index:2;right:14px;top:calc(env(safe-area-inset-top,0px) + 84px);bottom:calc(env(safe-area-inset-bottom,0px) + 26px);width:64px;
+  background:linear-gradient(180deg,rgba(8,32,52,.72),rgba(2,8,14,.78));border:1px solid var(--line);border-radius:22px;overflow:hidden}
+#g .tick{position:absolute;left:0;right:0;text-align:center;font-size:9px;letter-spacing:.02em;text-transform:uppercase;color:rgba(234,246,255,.45);font-weight:700}
+#g .ln{position:absolute;left:14px;right:14px;height:1px;background:rgba(255,255,255,.1)}
 #k{position:absolute;left:0;right:0;text-align:center;font-size:20px;top:0;transition:top 1.6s ease-in-out;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
 .shake{animation:sh .32s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
@@ -114,9 +114,9 @@ button.ghost{background:transparent;border:1px solid var(--line);color:var(--mut
 
 .foot{margin-top:22px;text-align:center;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(234,246,255,.3)}
 @media (max-width:420px){
-  .shell{padding:14px 62px 40px 14px}
+  .shell{padding:14px 78px 40px 14px}
   .card{padding:18px;border-radius:19px}
-  #g{width:34px;right:8px}
+  #g{width:52px;right:8px}
   .big{font-size:38px}
   button{padding:12px 18px}
 }
