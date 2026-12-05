@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Krillion Echo — the trench answers back. Watch the lights, repeat the pattern, survive the speeding dark.">
+<meta name="theme-color" content="#03080f">
+<title>Krillion Echo · repeat the pattern</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tiny5&family=Pixelify+Sans:wght@400;500;600;700&display=swap');
+:root{
+  --ink:#eaf5ff;--dim:#7f9ebe;--dimmer:#4d6b8b;
+  --cyan:#3fd3ff;--pink:#ff4f8b;--gold:#ffcf4a;--green:#8ef5b4;--violet:#b98cff;
+  --bg:#03080f;--line:rgba(90,140,200,.22);
+  --step:6px;
+  --notch:polygon(var(--step) 0,100% 0,100% calc(100% - var(--step)),calc(100% - var(--step)) 100%,0 100%,0 var(--step));
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:var(--bg);color:var(--ink);overflow-x:hidden;
+  font-family:"Pixelify Sans",system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.5;
+  -webkit-tap-highlight-color:transparent;
+}
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(120% 80% at 50% -20%,rgba(63,211,255,.16),transparent 60%),
+    radial-gradient(90% 60% at 90% 110%,rgba(255,79,139,.10),transparent 62%),
+    linear-gradient(180deg,#04101f 0%,#030b16 55%,#02060c 100%)}
+.bg:after{content:"";position:absolute;inset:0;opacity:.16;
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 3px)}
+.vign{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 52%,rgba(0,0,0,.5) 100%)}
+
+.wrap{position:relative;z-index:2;min-height:100dvh;display:flex;flex-direction:column;
+  max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 22px)}
+
+/* top bar */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-family:"Tiny5",monospace;font-size:10px;letter-spacing:.22em;color:var(--dim)}
+.bar a{color:var(--dim);text-decoration:none;transition:.18s;padding:6px 2px}
+.bar a:hover,.bar a:focus-visible{color:var(--cyan);outline:none}
+.bar .mid{color:var(--dimmer);letter-spacing:.3em}
+.bar .sound{border:0;background:none;color:var(--dim);font:inherit;letter-spacing:.22em;cursor:pointer;padding:6px 2px}
+.bar .sound:hover{color:var(--cyan)}
+
+/* panels */
+.panel{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+  padding:10px 0 0;animation:rise .45s cubic-bezier(.2,.8,.25,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hide{display:none!important}
+.eyebrow{font-family:"Tiny5",monospace;font-size:10.5px;letter-spacing:.3em;color:var(--pink);margin:0 0 14px}
+h1{margin:0;font-family:"Tiny5",monospace;font-weight:400;line-height:.9;
+  font-size:clamp(58px,17vw,96px);letter-spacing:.02em;color:#fff6fb;
+  text-shadow:-3px 0 0 rgba(255,79,139,.9),3px 0 0 rgba(63,211,255,.9),0 10px 34px rgba(10,40,80,.4)}
+h1 span{color:var(--cyan);text-shadow:0 0 22px rgba(63,211,255,.8)}
+.lede{margin:18px 0 0;color:#a9c6e2;font-size:15px;max-width:44ch}
+.lede b{color:var(--ink)}
+.rules{list-style:none;margin:20px 0 0;padding:0;width:100%;max-width:400px;
+  font-family:"Tiny5",monospace;font-size:10.5px;letter-spacing:.14em;color:var(--dim);text-align:left}
+.rules li{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.rules li:last-child{border:0}
+.rules i{font-style:normal;color:var(--cyan);flex:none}
+.cta{margin:22px 0 0;width:100%;max-width:400px;padding:clamp(17px,3vh,22px) 12px;border:0;cursor:pointer;
+  font-family:"Tiny5",monospace;font-size:16px;letter-spacing:.26em;color:#04222f;
+  background:linear-gradient(180deg,#8fe9ff,var(--cyan));--step:6px;clip-path:var(--notch);
+  box-shadow:0 0 34px -8px rgba(63,211,255,.75);transition:transform .15s,filter .15s}
+.cta:hover{filter:brightness(1.08)}
+.cta:active{transform:translateY(1px)}
+.best{margin:16px 0 0;font-family:"Tiny5",monospace;font-size:11px;letter-spacing:.28em;color:var(--dimmer)}
+.best b{color:var(--gold);font-weight:400}
+.ghost{margin-top:14px;padding:12px 20px;border:0;cursor:pointer;background:none;
+  font-family:"Tiny5",monospace;font-size:11px;letter-spacing:.24em;color:var(--ink);
+  box-shadow:inset 0 0 0 1px var(--line);--step:4px;clip-path:var(--notch);transition:.18s}
+.ghost:hover{color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+
+/* hud */
+.hud2{display:flex;gap:8px;width:100%;max-width:420px;margin:0 0 14px}
+.hud2 div{flex:1;padding:10px 6px;background:rgba(7,18,34,.7);--step:4px;clip-path:var(--notch);text-align:center}
+.hud2 span{display:block;font-family:"Tiny5",monospace;font-size:9px;letter-spacing:.26em;color:var(--dimmer)}
+.hud2 b{display:block;font-family:"Tiny5",monospace;font-weight:400;font-size:20px;color:#fff;margin-top:3px;letter-spacing:.06em}
+
+/* grid */
+.grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:420px;
+  aspect-ratio:1/1;touch-action:manipulation}
+.pad{position:relative;border:0;padding:0;cursor:pointer;background:rgba(9,22,42,.9);
+  --step:5px;clip-path:var(--notch);
+  box-shadow:inset 0 0 0 1.5px rgba(70,120,180,.32);
+  transition:transform .09s ease,box-shadow .12s ease,background .12s ease}
+.pad:before{content:"";position:absolute;inset:34%;background:var(--c);opacity:.20;transition:opacity .12s}
+.pad.live{background:var(--c);transform:scale(1.03);
+  box-shadow:inset 0 0 0 1.5px #fff,0 0 34px 2px var(--c),0 0 70px -10px var(--c)}
+.pad.live:before{opacity:.9;background:#fff}
+.pad.hit{background:rgba(63,211,255,.28);box-shadow:inset 0 0 0 1.5px var(--cyan)}
+.pad.nope{background:rgba(255,79,139,.34);box-shadow:inset 0 0 0 1.5px var(--pink)}
+.pad:disabled{cursor:default}
+.pad .n{position:absolute;right:7px;bottom:5px;font-family:"Tiny5",monospace;font-size:9px;color:rgba(180,220,255,.35)}
+
+.status{margin:16px 0 0;font-family:"Tiny5",monospace;font-size:12px;letter-spacing:.32em;color:var(--cyan);min-height:18px}
+.status.warn{color:var(--pink)}
+.status.good{color:var(--green)}
+.ladder{display:flex;gap:5px;justify-content:center;margin:12px 0 0;height:8px;flex-wrap:wrap;max-width:420px}
+.ladder i{width:16px;height:8px;background:rgba(31,58,102,.9)}
+.ladder i.on{background:var(--cyan);box-shadow:0 0 10px rgba(63,211,255,.7)}
+.ladder i.done{background:rgba(63,211,255,.4)}
+
+/* game over */
+.over h2{margin:0;font-family:"Tiny5",monospace;font-weight:400;font-size:clamp(34px,11vw,56px);letter-spacing:.04em;
+  color:#fff;text-shadow:-2px 0 0 rgba(255,79,139,.9),2px 0 0 rgba(63,211,255,.9)}
+.over .why{margin:12px 0 0;font-family:"Tiny5",monospace;font-size:11px;letter-spacing:.3em;color:var(--dimmer)}
+.scores{display:flex;gap:10px;margin:22px 0 0;width:100%;max-width:400px}
+.scores div{flex:1;padding:14px 8px;background:rgba(7,18,34,.75);--step:5px;clip-path:var(--notch)}
+.scores span{display:block;font-family:"Tiny5",monospace;font-size:9px;letter-spacing:.24em;color:var(--dimmer)}
+.scores b{display:block;font-family:"Tiny5",monospace;font-weight:400;font-size:26px;margin-top:4px;color:#fff}
+.scores .hi b{color:var(--gold)}
+
+.shake{animation:shk .34s}
+@keyframes shk{20%{transform:translateX(-7px)}45%{transform:translateX(6px)}70%{transform:translateX(-4px)}100%{transform:none}}
+body.reduce *{animation:none!important;transition:none!important}
+
+@media(max-width:420px){
+  .hud2 b{font-size:18px}
+  .grid9{gap:8px}
+  .pad .n{font-size:8px;right:5px;bottom:4px}
+  .lede{font-size:14px}
+  .rules{font-size:10px}
+}
+@media(max-height:640px){
+  .rules{display:none}
+  h1{font-size:clamp(44px,13vw,64px)}
+  .grid9{max-width:340px}
+}
+</style></head>
+<body data-state="idle">
+<div class="bg"></div><div class="vign"></div>
+
+<div class="wrap">
+  <div class="bar">
+    <a href="/arcade/">◂ ARCADE</a>
+    <span class="mid">KRILLION</span>
+    <button class="sound" id="snd" type="button">SOUND ON</button>
+  </div>
+
+  <!-- INTRO -->
+  <section class="panel" id="intro">
+    <p class="eyebrow">WORLD SCHOLAR’S CUP · CABINET 02</p>
+    <h1>ECHO<span>.</span></h1>
+    <p class="lede">The trench answers back. <b>Watch the lights, then repeat them in the same order.</b> Every round adds one more pulse — and the dark gets faster.</p>
+    <ul class="rules">
+      <li><i>01</i><span>THREE PULSES TO START · ONE MORE EACH ROUND</span></li>
+      <li><i>02</i><span>FLASH TIME SHRINKS AS YOU GO DEEPER</span></li>
+      <li><i>03</i><span>TAP THE PADS, OR PRESS 1–9 ON A KEYBOARD</span></li>
+      <li><i>04</i><span>ONE WRONG PAD ENDS THE DESCENT</span></li>
+    </ul>
+    <button class="cta" id="start" type="button">▶ START LISTENING</button>
+    <p class="best">BEST <b id="bestI">—</b></p>
+  </section>
+
+  <!-- GAME -->
+  <section class="panel hide" id="game">
+    <div class="hud2">
+      <div><span>ROUND</span><b id="hRound">1</b></div>
+      <div><span>LENGTH</span><b id="hLen">3</b></div>
+      <div><span>DEPTH</span><b id="hDepth">0 m</b></div>
+    </div>
+    <div class="grid9" id="grid"></div>
+    <div class="ladder" id="ladder"></div>
+    <p class="status" id="status" aria-live="polite">GET READY</p>
+    <button class="ghost" id="quit" type="button">QUIT TO ARCADE</button>
+  </section>
+
+  <!-- OVER -->
+  <section class="panel hide over" id="over">
+    <p class="eyebrow">SIGNAL LOST</p>
+    <h2 id="overTitle">ROUND 4</h2>
+    <p class="why" id="overWhy">YOU PLAYED BACK 3 OF 4 PULSES</p>
+    <div class="scores">
+      <div><span>DEPTH</span><b id="sDepth">0 m</b></div>
+      <div class="hi"><span>BEST</span><b id="sBest">0</b></div>
+    </div>
+    <button class="cta" id="again" type="button">▶ DIVE AGAIN</button>
+    <button class="ghost" id="back" type="button">◂ BACK TO ARCADE</button>
+  </section>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const PADS=[
+  {c:'#3fd3ff'},{c:'#8ef5b4'},{c:'#ffcf4a'},
+  {c:'#ffa04f'},{c:'#ff4f8b'},{c:'#b98cff'},
+  {c:'#7ce8d8'},{c:'#ff8fb4'},{c:'#9ad7ff'}
+];
+const BKEY='kr-echo-best';
+const START_LEN=3;
+const REDUCED=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+let seq=[], step=0, round=1, accepting=false, lit=false, run=0;
+let best=0; try{best=+(localStorage.getItem(BKEY)||0)||0}catch(e){}
+let sound=true; try{sound=localStorage.getItem('kr-echo-snd')!=='off'}catch(e){}
+
+/* ---------- audio ---------- */
+let AC=null;
+function ac(){
+  if(!sound)return null;
+  try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended')AC.resume(); return AC }catch(e){ return null }
+}
+function blip(pad,ms){
+  const c=ac(); if(!c)return;
+  const o=c.createOscillator(), g=c.createGain();
+  o.type='sine';
+  o.frequency.value=[262,294,330,392,440,494,523,587,659][pad]||330;
+  const t=c.currentTime, d=(ms||180)/1000;
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.16,t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  o.connect(g).connect(c.destination);
+  o.start(t); o.stop(t+d+0.02);
+}
+function buzz(){
+  const c=ac(); if(!c)return;
+  const o=c.createOscillator(), g=c.createGain();
+  o.type='sawtooth'; o.frequency.setValueAtTime(180,c.currentTime);
+  o.frequency.exponentialRampToValueAtTime(70,c.currentTime+0.32);
+  g.gain.setValueAtTime(0.12,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+0.34);
+  o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime+0.36);
+}
+
+/* ---------- paint ---------- */
+function paintSound(){ $('snd').textContent=sound?'SOUND ON':'SOUND OFF'; }
+function paintBest(){
+  $('bestI').textContent=best?('ROUND '+best):'—';
+  $('sBest').textContent=best||0;
+}
+function buildGrid(){
+  const g=$('grid'); g.innerHTML='';
+  PADS.forEach((p,i)=>{
+    const b=document.createElement('button');
+    b.className='pad'; b.type='button';
+    b.style.setProperty('--c',p.c);
+    b.dataset.i=i;
+    b.setAttribute('aria-label','pad '+(i+1));
+    b.innerHTML='<span class="n">'+(i+1)+'</span>';
+    b.addEventListener('pointerdown',ev=>{ev.preventDefault();press(i)});
+    g.appendChild(b);
+  });
+}
+function pads(){ return Array.from(document.querySelectorAll('.pad')) }
+function flash(i,onMs){
+  const el=pads()[i]; if(!el)return;
+  el.classList.add('live'); blip(i,onMs*0.9);
+  setTimeout(()=>el.classList.remove('live'),onMs);
+}
+function status(txt,cls){ const s=$('status'); s.textContent=txt; s.className='status'+(cls?' '+cls:'') }
+function paintHud(){
+  $('hRound').textContent=round;
+  $('hLen').textContent=seq.length;
+  $('hDepth').textContent=(round-1)*20+' m';
+  const L=$('ladder'); L.innerHTML='';
+  seq.forEach((_,i)=>{
+    const n=document.createElement('i');
+    if(i<step)n.className='done';
+    L.appendChild(n);
+  });
+  if(!seq.length){L.innerHTML='<i></i><i></i><i></i>'}
+}
+function markStep(){
+  const kids=$('ladder').children;
+  for(let i=0;i<kids.length;i++)kids[i].className=i<step?'done':'';
+}
+
+/* ---------- flow ---------- */
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)) }
+function speedOn(){ return Math.max(REDUCED?420:190, 520-(round-1)*24) }
+function speedGap(){ return Math.max(70, speedOn()*0.42) }
+
+function randPad(){ return Math.floor(Math.random()*9) }
+function seedSeq(){ seq=[]; for(let i=0;i<START_LEN;i++)seq.push(randPad()) }
+
+async function newRound(add){
+  if(add)seq.push(randPad());
+  step=0; accepting=false; lit=true;
+  paintHud(); status('WATCH');
+  await sleep(420);
+  const on=speedOn(), gap=speedGap();
+  const token=++run;
+  for(let i=0;i<seq.length;i++){
+    if(token!==run)return;
+    flash(seq[i],on);
+    await sleep(on+gap);
+  }
+  if(token!==run)return;
+  lit=false; accepting=true;
+  status('YOUR TURN','good');
+}
+
+function startGame(){
+  seq=[]; round=1; step=0; accepting=false; run++;
+  seedSeq();
+  $('intro').classList.add('hide');
+  $('over').classList.add('hide');
+  $('game').classList.remove('hide');
+  document.body.dataset.state='play';
+  status('GET READY');
+  setTimeout(()=>newRound(false),520);
+}
+
+function press(i){
+  if(!accepting||lit)return;
+  const need=seq[step];
+  const el=pads()[i];
+  if(i===need){
+    el.classList.add('hit'); blip(i,120);
+    setTimeout(()=>el.classList.remove('hit'),140);
+    step++; paintHud(); markStep();
+    if(step>=seq.length){
+      accepting=false;
+      status('NICE','good');
+      round++;
+      paintHud();
+      if(round-1>best){ best=round-1; try{localStorage.setItem(BKEY,String(best))}catch(e){} paintBest(); }
+      setTimeout(()=>newRound(true),780);
+    }
+  }else{
+    accepting=false;
+    el.classList.add('nope');
+    setTimeout(()=>el.classList.remove('nope'),380);
+    gameOver();
+  }
+}
+
+function gameOver(){
+  buzz();
+  status('SIGNAL LOST','warn');
+  document.body.classList.add('shake');
+  setTimeout(()=>document.body.classList.remove('shake'),400);
+  const reached=round;
+  if(reached-1>best){ best=reached-1; try{localStorage.setItem(BKEY,String(best))}catch(e){} }
+  setTimeout(()=>{
+    $('game').classList.add('hide');
+    $('over').classList.remove('hide');
+    $('overTitle').textContent='ROUND '+reached;
+    $('overWhy').textContent='YOU PLAYED BACK '+step+' OF '+seq.length+' PULSES';
+    $('sDepth').textContent=(reached-1)*20+' m';
+    paintBest();
+    document.body.dataset.state='over';
+  },560);
+}
+
+/* ---------- input ---------- */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){ location.href='/arcade/'; return }
+  if(/^[1-9]$/.test(e.key)){
+    if(!$('game').classList.contains('hide')){ e.preventDefault(); press(+e.key-1) }
+  }
+  if((e.key==='r'||e.key==='R')&&!$('over').classList.contains('hide'))startGame();
+  if((e.key===' '||e.key==='Enter')){
+    if(!$('intro').classList.contains('hide')){ e.preventDefault(); startGame() }
+    else if(!$('over').classList.contains('hide')){ e.preventDefault(); startGame() }
+  }
+});
+
+/* ---------- boot ---------- */
+buildGrid();
+paintSound(); paintBest();
+$('start').onclick=startGame;
+$('again').onclick=startGame;
+$('quit').onclick=()=>{ location.href='/arcade/' };
+$('back').onclick=()=>{ location.href='/arcade/' };
+$('snd').onclick=()=>{ sound=!sound; try{localStorage.setItem('kr-echo-snd',sound?'on':'off')}catch(e){} paintSound(); if(sound)blip(0,90) };
+if(REDUCED)document.body.classList.add('reduce');
+</script>
+</body></html>
