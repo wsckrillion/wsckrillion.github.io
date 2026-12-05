@@ -2,73 +2,148 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Krillion · Admin</title>
+<title>Krillion · Control Room</title>
 <style>
-:root{--fg:#eaf7ff;--accent:#ffb199;--panel:rgba(6,20,34,.92);--line:rgba(255,255,255,.14);color-scheme:dark}
+@import url('https://fonts.googleapis.com/css2?family=Tiny5&family=Pixelify+Sans:wght@400;500;600&display=swap');
+:root{
+  --ink:#e8f4ff;--dim:#7d9cbc;--dimmer:#4f6f91;
+  --cyan:#3fd3ff;--pink:#ff4f8b;--gold:#ffcf4a;--green:#8ef5b4;--red:#ff7a7a;
+  --panel:rgba(12,26,51,.94);--line:#1f3a66;--line2:#2a4f85;
+  --step:6px;
+  --notch:polygon(0 var(--step),var(--step) var(--step),var(--step) 0,calc(100% - var(--step)) 0,calc(100% - var(--step)) var(--step),100% var(--step),100% calc(100% - var(--step)),calc(100% - var(--step)) calc(100% - var(--step)),calc(100% - var(--step)) 100%,var(--step) 100%,var(--step) calc(100% - var(--step)),0 calc(100% - var(--step)));
+  color-scheme:dark;
+}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#0b1622;color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:900px;margin:0 auto;padding:24px 18px 60px}
-h1{margin:0 0 4px;font-size:26px;letter-spacing:.05em;color:var(--accent)}
-.sub{opacity:.7;font-size:13px;margin-bottom:18px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-top:14px}
-h2{margin:0 0 12px;font-size:19px}
-label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.07em;opacity:.7;margin:10px 0 5px}
-input,textarea,select{width:100%;font:inherit;font-size:15px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.4);color:var(--fg)}
-textarea{min-height:130px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px}
-button{font:inherit;font-weight:700;font-size:14px;padding:10px 16px;margin:10px 8px 0 0;border:0;border-radius:999px;background:var(--accent);color:#2a0d02;cursor:pointer}
-button.g{background:rgba(255,255,255,.12);color:var(--fg);font-weight:600}
-button.d{background:rgba(255,90,90,.18);color:#ffb4b4}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.65;font-weight:600}
-td.n{white-space:nowrap;opacity:.75}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
-.stat{background:rgba(255,255,255,.06);border-radius:12px;padding:12px}
-.stat b{display:block;font-size:24px;color:var(--accent)}
-.stat span{font-size:11px;text-transform:uppercase;letter-spacing:.07em;opacity:.65}
-.msg{font-size:13px;margin-top:10px;min-height:18px;opacity:.9}
+html,body{margin:0}
+body{background:#071428;color:var(--ink);font-family:"Pixelify Sans",system-ui,sans-serif;min-height:100vh;
+  background-image:radial-gradient(120% 70% at 50% -20%,rgba(63,211,255,.14),transparent 60%),
+                   linear-gradient(180deg,#0b2748 0%,#071428 55%,#040b16 100%);background-attachment:fixed}
+body:after{content:"";position:fixed;inset:0;z-index:99;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 1px,transparent 1px 3px),
+             radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.36) 100%)}
+main{position:relative;z-index:2;max-width:960px;margin:0 auto;padding:26px 16px 70px}
+h1{margin:0;font-family:"Tiny5",monospace;font-size:clamp(26px,6vw,38px);letter-spacing:.06em;color:#fff;
+  text-shadow:-3px 0 0 rgba(255,79,139,.9),3px 0 0 rgba(63,211,255,.9)}
+.sub{font-family:"Tiny5",monospace;font-size:11px;letter-spacing:.28em;color:var(--dimmer);margin:10px 0 0}
+.card{margin-top:16px;padding:18px;background:var(--panel);--step:8px;clip-path:var(--notch);
+  box-shadow:inset 0 0 0 1px rgba(80,140,200,.28)}
+h2{margin:0 0 4px;font-family:"Tiny5",monospace;font-size:15px;letter-spacing:.24em;color:var(--cyan);font-weight:400}
+.hint{font-size:13px;color:var(--dim);margin:0 0 10px}
+label{display:block;font-family:"Tiny5",monospace;font-size:10px;letter-spacing:.24em;color:var(--dim);margin:14px 0 6px}
+input,textarea,select{width:100%;font-family:"Pixelify Sans",system-ui,sans-serif;font-size:15px;padding:11px 13px;
+  color:var(--ink);background:rgba(6,16,32,.95);border:0;outline:none;--step:4px;clip-path:var(--notch);
+  box-shadow:inset 0 0 0 2px var(--line)}
+input:focus,textarea:focus,select:focus{box-shadow:inset 0 0 0 2px var(--cyan)}
+textarea{min-height:140px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.6}
+button{font-family:"Tiny5",monospace;font-size:12px;letter-spacing:.2em;padding:11px 16px;margin:12px 8px 0 0;
+  border:0;cursor:pointer;--step:4px;clip-path:var(--notch);background:var(--cyan);color:#062438;transition:filter .15s}
+button:hover{filter:brightness(1.12)}
+button.g{background:rgba(20,40,72,.95);color:var(--ink);box-shadow:inset 0 0 0 2px var(--line2)}
+button.d{background:rgba(80,20,32,.9);color:#ffb4c0;box-shadow:inset 0 0 0 1px rgba(255,90,120,.45)}
+button.d:hover{background:rgba(120,26,44,.95)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:6px}
+.stat{background:rgba(10,22,44,.9);box-shadow:inset 0 0 0 1px rgba(60,100,150,.35);padding:12px}
+.stat b{display:block;font-family:"Tiny5",monospace;font-size:26px;color:#fff}
+.stat span{font-family:"Tiny5",monospace;font-size:9.5px;letter-spacing:.2em;color:var(--dim)}
+.msg{font-family:"Tiny5",monospace;font-size:11px;letter-spacing:.12em;margin-top:12px;min-height:16px;color:var(--gold)}
+.msg.ok{color:var(--green)}
+.msg.bad{color:var(--red)}
 .hide{display:none!important}
+/* cycle switch */
+.cycle{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.cycle .state{font-family:"Tiny5",monospace;font-size:30px;letter-spacing:.1em;color:var(--green);transition:color .2s}
+.cycle .state.off{color:var(--pink)}
+.switch{position:relative;width:96px;height:44px;background:#0a1830;box-shadow:inset 0 0 0 2px var(--line2);
+  cursor:pointer;--step:5px;clip-path:var(--notch);border:0;padding:0;margin:0}
+.switch i{position:absolute;top:5px;left:5px;width:40px;height:34px;background:var(--pink);transition:.18s cubic-bezier(.2,.8,.3,1)}
+.switch i:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px)}
+.switch.on i{left:50px;background:var(--green);box-shadow:0 0 18px rgba(142,245,180,.6)}
+.switch .lbl{display:none}
+/* list */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.toolbar input{flex:1;min-width:180px;margin:0}
+.qrow{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid rgba(31,58,102,.7)}
+.qrow:last-child{border-bottom:0}
+.qid{font-family:"Tiny5",monospace;font-size:10px;color:var(--dimmer);padding-top:4px;min-width:34px}
+.qbody{flex:1;min-width:0}
+.qbody .qq{font-size:16px;color:#f4fbff;word-break:break-word}
+.qmeta{font-family:"Tiny5",monospace;font-size:9.5px;letter-spacing:.16em;color:var(--dimmer);margin-top:6px}
+.qans{font-size:12.5px;color:#8fb0cc;margin-top:7px;line-height:1.6;word-break:break-word}
+.qrow button{margin:0;flex:none;padding:8px 12px;font-size:10px}
+.today{color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid rgba(31,58,102,.7);vertical-align:top}
+th{font-family:"Tiny5",monospace;font-size:9.5px;letter-spacing:.2em;color:var(--dim);font-weight:400}
+td.n{white-space:nowrap;font-family:"Tiny5",monospace;font-size:11px;letter-spacing:.08em;color:var(--dim)}
+.pill{display:inline-block;padding:5px 10px;--step:3px;clip-path:var(--notch);
+  font-family:"Tiny5",monospace;font-size:9.5px;letter-spacing:.18em;background:rgba(20,40,72,.95);color:var(--dim)}
+.pill.on{background:rgba(20,70,50,.9);color:var(--green)}
+@media(max-width:520px){.qrow{flex-wrap:wrap}.qid{display:none}}
 </style></head>
 <body><main>
-<h1>Krillion · admin</h1>
-<div class="sub">Backend for the World Scholar’s Cup dive — leaderboard, questions, rotation.</div>
+<h1>KRILLION · CONTROL ROOM</h1>
+<div class="sub">WORLD SCHOLAR’S CUP · QUESTIONS · ROTATION · LEADERBOARD</div>
 
 <div id="login" class="card">
-  <h2>Sign in</h2>
+  <h2>SIGN IN</h2>
+  <p class="hint">Admin only. The public game stays open to everyone.</p>
   <label>Email</label><input id="em" type="email" value="cp03034@outlook.com" autocomplete="username">
   <label>Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="Password">
-  <button id="si">Sign in</button>
+  <button id="si">SIGN IN</button>
   <div id="lmsg" class="msg"></div>
 </div>
 
 <div id="panel" class="hide">
   <div class="card">
-    <h2>Overview</h2>
+    <h2>OVERVIEW</h2>
     <div class="stats" id="stats"></div>
-    <button class="g" id="ref">Refresh</button>
-    <button class="g" id="rot">Run today’s rotation now</button>
-    <button class="g" id="gen">Generate 2 new questions now</button>
-    <button class="d" id="so">Sign out</button>
+    <div style="margin-top:14px">
+      <button class="g" id="ref">REFRESH</button>
+      <button class="g" id="rot">ROTATE TODAY NOW</button>
+      <button class="g" id="gen">GENERATE 2 QUESTIONS</button>
+      <button class="d" id="so">SIGN OUT</button>
+    </div>
     <div id="msg" class="msg"></div>
   </div>
 
   <div class="card">
-    <h2>Leaderboard</h2>
-    <table><thead><tr><th>#</th><th>Name</th><th>Score</th><th>Mode</th><th>When</th><th></th></tr></thead><tbody id="lb"></tbody></table>
+    <h2>AUTO CYCLE</h2>
+    <p class="hint">On: the daily cron swaps in a fresh set of seven every midnight. Off: the set freezes on the last chosen seven and keeps serving them until you turn it back on. Either way you can still rotate by hand.</p>
+    <div class="cycle">
+      <button class="switch" id="sw" aria-label="toggle auto cycle"><i></i><span class="lbl off">OFF</span><span class="lbl on">ON</span></button>
+      <div class="state" id="swState">ON</div>
+    </div>
+    <div id="cmsg" class="msg"></div>
   </div>
 
   <div class="card">
-    <h2>Add a question</h2>
+    <h2>QUESTION LIBRARY</h2>
+    <div class="toolbar">
+      <input id="search" placeholder="search questions or subjects…">
+      <span class="pill" id="qcount">0</span>
+    </div>
+    <div id="qlist" style="margin-top:6px"></div>
+    <div id="qmsg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>ADD A QUESTION</h2>
     <label>Subject</label>
     <select id="subj">
       <option>Social Studies</option><option>Science</option><option>History</option>
       <option>Literature</option><option>Arts</option><option>Special Area</option>
     </select>
     <label>Question</label><input id="q" placeholder="Name a …">
-    <label>Answers — one per line, most common first, rarest last (put “alias1|alias2” for alternatives)</label>
+    <label>Answers — one per line, most common first, rarest last (“alias1|alias2” for alternatives, at least 5)</label>
     <textarea id="ans" placeholder="China&#10;India&#10;…&#10;Nauru"></textarea>
-    <button id="add">Add question</button>
+    <button id="add">ADD QUESTION</button>
     <div id="amsg" class="msg"></div>
+  </div>
+
+  <div class="card">
+    <h2>LEADERBOARD</h2>
+    <table><thead><tr><th>#</th><th>NAME</th><th>SCORE</th><th>MODE</th><th>WHEN</th><th></th></tr></thead><tbody id="lb"></tbody></table>
   </div>
 </div>
 </main>
@@ -76,26 +151,29 @@ td.n{white-space:nowrap;opacity:.75}
 const SB_URL='https://ohmjscjcfcuselgcrtna.supabase.co';
 const SB_KEY='sb_publishable_phEgvH6Jz_EfFpWZxt-C-g_cgABFXn7';
 const $=id=>document.getElementById(id);
-let JWT=null;
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let JWT=null,CYCLE='on',PROMPTS=[];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=(id,t,cls)=>{const el=$(id);if(!el)return;el.textContent=t;el.className='msg'+(cls?' '+cls:'')};
 
 function authH(extra){const h={apikey:SB_KEY};if(JWT)h.Authorization='Bearer '+JWT;return Object.assign(h,extra||{})}
-async function api(path,opt,retried){opt=opt||{};const r=await fetch(SB_URL+path,{...opt,headers:authH(Object.assign({'Content-Type':'application/json'},opt.headers||{}))});
-const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
-if(r.status===401&&!retried&&await refreshToken())return api(path,opt,true);
-if(!r.ok)throw new Error((j&&(j.message||j.error_description||j.msg))||('HTTP '+r.status));return j}
+async function api(path,opt,retried){
+  opt=opt||{};
+  const r=await fetch(SB_URL+path,{...opt,headers:authH(Object.assign({'Content-Type':'application/json'},opt.headers||{}))});
+  const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+  if(r.status===401&&!retried&&await refreshToken())return api(path,opt,true);
+  if(!r.ok)throw new Error((j&&(j.message||j.error_description||j.msg||j.hint))||('HTTP '+r.status));
+  return j;
+}
 
 function saveSession(j){
-  JWT=j.access_token;
-  localStorage.setItem('kr-jwt',JWT);
+  JWT=j.access_token;localStorage.setItem('kr-jwt',JWT);
   if(j.refresh_token)localStorage.setItem('kr-rt',j.refresh_token);
   localStorage.setItem('kr-exp',String(Date.now()+(Number(j.expires_in||3600)*1000)-60000));
 }
 function clearSession(){['kr-jwt','kr-rt','kr-exp'].forEach(k=>localStorage.removeItem(k));JWT=null}
 function jwtExpired(t){try{const p=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return (p.exp*1000)<Date.now()+30000}catch(e){return true}}
 async function refreshToken(){
-  const rt=localStorage.getItem('kr-rt');
-  if(!rt)return false;
+  const rt=localStorage.getItem('kr-rt');if(!rt)return false;
   try{
     const r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
     if(!r.ok){clearSession();return false}
@@ -109,68 +187,137 @@ async function ensureToken(){
   if(t){JWT=t;return true}
   return false;
 }
-
 async function signIn(){
   const em=$('em').value.trim(),pw=$('pw').value;
-  $('lmsg').textContent='Signing in…';
+  say('lmsg','SIGNING IN…');
   try{
     const r=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw})});
     const j=await r.json();
     if(!r.ok)throw new Error(j.error_description||j.msg||'Sign-in failed');
-    saveSession(j);localStorage.setItem('kr-em',em);
-    open();
-  }catch(e){$('lmsg').textContent=e.message}
+    saveSession(j);localStorage.setItem('kr-em',em);open();
+  }catch(e){say('lmsg',e.message,'bad')}
 }
-
 function open(){
   $('login').classList.add('hide');$('panel').classList.remove('hide');
-  $('stats').innerHTML='';loadAll();
+  loadAll();
 }
 
+/* ---------- data ---------- */
 async function loadAll(){
   try{
     const s=await api('/rest/v1/rpc/admin_stats',{method:'POST',body:'{}'});
-    $('stats').innerHTML=[['Prompts',s.prompts],['Events',s.events],['Scores',s.scores],['Prompts today',s.prompts_today],['Events today',s.events_today]]
+    $('stats').innerHTML=[['PROMPTS',s.prompts],['EVENTS',s.events],['SCORES',s.scores],['PROMPTS TODAY',s.prompts_today]]
       .map(([k,v])=>'<div class="stat"><b>'+v+'</b><span>'+k+'</span></div>').join('');
-    const rows=await api('/rest/v1/scores?select=id,name,score,mode,created_at&order=score.desc&limit=200');
-    $('lb').innerHTML=(rows&&rows.length?rows.map((r,i)=>
-      '<tr><td class="n">'+(i+1)+'</td><td>'+esc(r.name)+'</td><td class="n"><b>'+Number(r.score).toLocaleString()+'</b> '+(r.mode==='time'?'pts':'m')+'</td><td class="n">'+r.mode+'</td><td class="n">'+new Date(r.created_at).toLocaleString()+'</td><td><button class="d" data-del="'+r.id+'">Delete</button></td></tr>').join('')
-      :'<tr><td colspan="6" style="opacity:.6">No scores yet.</td></tr>');
-    Array.from(document.querySelectorAll('[data-del]')).forEach(b=>b.onclick=()=>delScore(b.getAttribute('data-del')));
-  }catch(e){$('msg').textContent='Load failed: '+e.message}
+  }catch(e){say('msg','STATS FAILED: '+e.message,'bad')}
+  await loadCycle();
+  await loadPrompts();
+  await loadBoard();
+}
+async function loadCycle(){
+  try{
+    const st=await fetch(SB_URL+'/rest/v1/app_state?select=value&key=eq.auto_cycle',{headers:{apikey:SB_KEY},cache:'no-store'}).then(r=>r.ok?r.json():[]);
+    CYCLE=(st&&st[0]&&st[0].value==='off')?'off':'on';
+    paintCycle();
+  }catch(e){say('cmsg','COULD NOT READ STATE','bad')}
+}
+function paintCycle(){
+  const on=CYCLE==='on';
+  $('sw').classList.toggle('on',on);
+  $('swState').textContent=on?'ON':'OFF';
+  $('swState').classList.toggle('off',!on);
+}
+async function toggleCycle(){
+  const next=CYCLE==='on'?'off':'on';
+  $('sw').disabled=true;
+  try{
+    const v=await api('/rest/v1/rpc/set_auto_cycle',{method:'POST',body:JSON.stringify({p_on:next==='on'})});
+    CYCLE=(v==='off')?'off':'on';paintCycle();
+    say('cmsg',CYCLE==='on'?'AUTO CYCLE ON — NEW SEVEN EVERY MIDNIGHT.':'AUTO CYCLE OFF — THE SET IS FROZEN UNTIL YOU TURN IT BACK ON.','ok');
+  }catch(e){say('cmsg','TOGGLE FAILED: '+e.message,'bad')}
+  finally{$('sw').disabled=false}
 }
 
-async function delScore(id){
-  if(!confirm('Delete this score?'))return;
-  try{await api('/rest/v1/scores?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}});$('msg').textContent='Score deleted.';loadAll()}
-  catch(e){$('msg').textContent='Delete failed: '+e.message}
+async function loadPrompts(){
+  try{
+    const rows=await api('/rest/v1/prompts?select=id,subject,question,answers,play_date&order=id');
+    PROMPTS=Array.isArray(rows)?rows:[];
+    paintPrompts();
+  }catch(e){say('qmsg','COULD NOT LOAD QUESTIONS: '+e.message,'bad')}
+}
+function paintPrompts(){
+  const q=$('search').value.trim().toLowerCase();
+  const rows=PROMPTS.filter(p=>!q||String(p.question).toLowerCase().includes(q)||String(p.subject).toLowerCase().includes(q));
+  $('qcount').textContent=rows.length+' / '+PROMPTS.length+' QUESTIONS';
+  $('qlist').innerHTML=rows.map(p=>{
+    const today=p.play_date?' <span class="today">· IN TODAY’S SET</span>':'';
+    return '<div class="qrow"><div class="qid">#'+p.id+'</div><div class="qbody">'+
+      '<div class="qq">'+esc(p.question)+'</div>'+
+      '<div class="qmeta">'+esc(p.subject).toUpperCase()+' · '+(p.answers||[]).length+' ANSWERS'+today+'</div>'+
+      '<div class="qans">'+(p.answers||[]).map(a=>esc(a)).join(' · ')+'</div>'+
+    '</div><button class="d" data-del="'+p.id+'">DELETE</button></div>';
+  }).join('')||'<p class="hint">Nothing matches.</p>';
+  Array.from(document.querySelectorAll('[data-del]')).forEach(b=>b.onclick=()=>delPrompt(b.getAttribute('data-del'),b));
+}
+async function delPrompt(id,btn){
+  const p=PROMPTS.find(x=>String(x.id)===String(id));
+  if(!confirm('Delete “'+(p?p.question:'')+'”? This cannot be undone.'))return;
+  btn.disabled=true;
+  try{
+    await api('/rest/v1/prompts?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}});
+    PROMPTS=PROMPTS.filter(x=>String(x.id)!==String(id));paintPrompts();
+    say('qmsg','DELETED.','ok');
+  }catch(e){btn.disabled=false;say('qmsg','DELETE FAILED: '+e.message,'bad')}
 }
 
 async function addQuestion(){
   const subject=$('subj').value,q=$('q').value.trim();
   const answers=$('ans').value.split('\n').map(s=>s.trim()).filter(Boolean);
-  if(!q||answers.length<5){$('amsg').textContent='Need a question and at least 5 answers.';return}
+  if(!q||answers.length<5){say('amsg','NEED A QUESTION AND AT LEAST 5 ANSWERS.','bad');return}
+  if(new Set(answers.map(a=>a.toLowerCase())).size!==answers.length){say('amsg','TWO ANSWERS ARE THE SAME — REMOVE THE DUPLICATE.','bad');return}
+  say('amsg','ADDING…');
   try{
-    const r=await fetch(SB_URL+'/rest/v1/prompts',{method:'POST',headers:authH({'Content-Type':'application/json',Prefer:'return=minimal'}),
+    const r=await fetch(SB_URL+'/rest/v1/prompts',{method:'POST',
+      headers:authH({'Content-Type':'application/json',Prefer:'return=minimal'}),
       body:JSON.stringify({subject:subject,question:q,answers:answers})});
     if(!r.ok){const t=await r.text();throw new Error(t.slice(0,160))}
-    $('amsg').textContent='Added “'+q+'” ('+answers.length+' answers).';$('q').value='';$('ans').value='';loadAll();
-  }catch(e){$('amsg').textContent='Add failed: '+e.message}
+    $('q').value='';$('ans').value='';
+    say('amsg','ADDED “'+q+'” ('+answers.length+' ANSWERS).','ok');
+    loadPrompts();
+  }catch(e){say('amsg','ADD FAILED: '+e.message,'bad')}
 }
 
+async function loadBoard(){
+  try{
+    const rows=await api('/rest/v1/scores?select=id,name,score,mode,created_at&order=score.desc&limit=200');
+    $('lb').innerHTML=(rows&&rows.length?rows.map((r,i)=>
+      '<tr><td class="n">'+(i+1)+'</td><td>'+esc(r.name)+'</td><td class="n"><b>'+Number(r.score).toLocaleString()+'</b> '+(r.mode==='time'?'pts':'m')+'</td><td class="n">'+esc(r.mode)+'</td><td class="n">'+new Date(r.created_at).toLocaleString()+'</td><td><button class="d" data-sdel="'+r.id+'">DELETE</button></td></tr>').join('')
+      :'<tr><td colspan="6" class="hint">No scores yet.</td></tr>');
+    Array.from(document.querySelectorAll('[data-sdel]')).forEach(b=>b.onclick=()=>delScore(b.getAttribute('data-sdel')));
+  }catch(e){say('msg','LEADERBOARD FAILED: '+e.message,'bad')}
+}
+async function delScore(id){
+  if(!confirm('Delete this score?'))return;
+  try{await api('/rest/v1/scores?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}});say('msg','SCORE DELETED.','ok');loadBoard()}
+  catch(e){say('msg','DELETE FAILED: '+e.message,'bad')}
+}
 async function doRotate(){
-  try{await api('/rest/v1/rpc/admin_rotate',{method:'POST',body:'{}'});$('msg').textContent='Today’s set rotated.';loadAll()}
-  catch(e){$('msg').textContent='Rotate failed: '+e.message}
+  try{
+    await api('/rest/v1/rpc/admin_rotate',{method:'POST',body:'{}'});
+    say('msg',CYCLE==='off'?'AUTO CYCLE IS OFF — TURN IT ON FIRST (OR USE THIS AFTER TURNING IT ON).':'TODAY’S SET ROTATED.','ok');
+    loadAll();
+  }catch(e){say('msg','ROTATE FAILED: '+e.message,'bad')}
 }
 async function doGenerate(){
-  try{const n=await api('/rest/v1/rpc/admin_generate',{method:'POST',body:JSON.stringify({n:2})});$('msg').textContent='Added '+n+' new question(s).';loadAll()}
-  catch(e){$('msg').textContent='Generate failed: '+e.message}
+  try{const n=await api('/rest/v1/rpc/admin_generate',{method:'POST',body:JSON.stringify({n:2})});say('msg','ADDED '+n+' NEW QUESTION(S).','ok');loadAll()}
+  catch(e){say('msg','GENERATE FAILED: '+e.message,'bad')}
 }
 
 $('si').onclick=signIn;
 $('pw').onkeydown=e=>{if(e.key==='Enter')signIn()};
+$('sw').onclick=toggleCycle;
 $('ref').onclick=loadAll;$('rot').onclick=doRotate;$('gen').onclick=doGenerate;$('add').onclick=addQuestion;
-$('so').onclick=()=>{clearSession();$('panel').classList.add('hide');$('login').classList.remove('hide');$('lmsg').textContent='Signed out.'};
+$('search').oninput=paintPrompts;
+$('so').onclick=()=>{clearSession();$('panel').classList.add('hide');$('login').classList.remove('hide');say('lmsg','SIGNED OUT.')};
 
 (async function boot(){
   if(!localStorage.getItem('kr-jwt')&&!localStorage.getItem('kr-rt'))return;
