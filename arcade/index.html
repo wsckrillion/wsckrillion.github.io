@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Krillion Arcade — the Krillion games, all in one trench.">
+<meta name="description" content="Krillion Arcade — two cabinets: the question game and the memory game.">
 <title>Krillion Arcade · pick your cabinet</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Tiny5&family=Pixelify+Sans:wght@400;500;600;700&display=swap');
@@ -120,9 +120,9 @@ h1 em{font-style:normal;color:transparent;background:linear-gradient(180deg,#ffd
   </div>
 
   <header class="hero">
-    <p class="eyebrow">WORLD SCHOLAR’S CUP · ONE TRENCH · ONE GAME</p>
+    <p class="eyebrow">WORLD SCHOLAR’S CUP · TWO CABINETS · ONE TRENCH</p>
     <h1>PICK A<br><em>CABINET.</em></h1>
-    <p class="lede">One trench, one cabinet for now. <b>Deep</b> is the question game — type fast, spell loosely, the rarer the answer the deeper you sink. More cabinets get lowered in as they are built.</p>
+    <p class="lede">Two cabinets, one trench. <b>Deep</b> is the question game — type fast, spell loosely, the rarer the answer the deeper you sink. <b>Echo</b> is the memory game — watch the lights, play them back, survive the speeding dark.</p>
   </header>
 
   <div class="ticker"><div id="tk"></div></div>
@@ -134,10 +134,12 @@ h1 em{font-style:normal;color:transparent;background:linear-gradient(180deg,#ffd
     <div>
       <a class="ghost" href="/">◂ BACK TO THE BOAT</a>
       &nbsp;
+      <a class="ghost" href="/echo/">KRILLION ECHO</a>
+      &nbsp;
       &nbsp;
       <a class="ghost" href="/#board">RANKS</a>
     </div>
-    <div class="hint">PRESS <kbd>1</kbd> TO PLAY · <kbd>ESC</kbd> TO STAY PUT</div>
+    <div class="hint">PRESS <kbd>1</kbd> OR <kbd>2</kbd> TO PICK A GAME · <kbd>ESC</kbd> TO STAY PUT</div>
   </div>
 </div>
 
@@ -145,7 +147,9 @@ h1 em{font-style:normal;color:transparent;background:linear-gradient(180deg,#ffd
 "use strict";
 const GAMES=[
   {k:'deep', i:'01', n:'KRILLION DEEP', href:'/', b:'The question game. Seven prompts, pick a tempo, type an answer — spelling is forgiven, and the deepest answers score most.',
-   meta:['TYPING','WORLD SCHOLAR’S CUP','4 MODES'],tag:''}
+   meta:['TYPING','WORLD SCHOLAR’S CUP','4 MODES'],tag:''},
+  {k:'echo', i:'02', n:'KRILLION ECHO', href:'/echo/', b:'The memory game. Nine pads flash a pattern — repeat it. One more pulse every round, and the flashes keep getting shorter.',
+   meta:['MEMORY','9 PADS','KEYBOARD OR TOUCH'],tag:'NEW'}
 ];
 const $=id=>document.getElementById(id);
 /* ticker */
@@ -175,6 +179,7 @@ try{
 document.addEventListener('keydown',e=>{
   const n=parseInt(e.key,10);
   if(n===1)location.href=GAMES[0].href;
+  if(n===2)location.href=GAMES[1].href;
   if(e.key==='Escape')location.href='/';
 });
 </script>
