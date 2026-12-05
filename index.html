@@ -1,314 +1,558 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#04121f">
-<title>Krillion · Scholar’s Cup Dive</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#03080f">
+<title>Krillion · World Scholar’s Cup</title>
 <style>
 :root{
-  --fg:#eaf6ff;--muted:rgba(234,246,255,.6);--accent:#ffb38a;--accent2:#7ee0ff;
-  --panel:rgba(5,19,32,.72);--line:rgba(255,255,255,.11);
-  color-scheme:dark;box-sizing:border-box;
+  --bg:#03080f; --fg:#e9f2fb; --muted:#7f93a8; --line:rgba(255,255,255,.12);
+  --p10:#6fd7ff; --p15:#8ee6a4; --p30:#ffe082; --p60:#ffab6b; --p90:#ff7a7a; --p120:#d9a7ff;
+  --depth:0;
+  color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
 body{
-  min-height:100vh;margin:0;color:var(--fg);
-  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  background:#04121f;overflow-x:hidden;
-  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
-  -webkit-font-smoothing:antialiased;
+  background:var(--bg);color:var(--fg);
+  font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  min-height:100svh;
 }
-body:before{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+/* ---------- sea ---------- */
+.sea{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
   background:
-    radial-gradient(1100px 620px at 78% -12%,rgba(126,224,255,.20),transparent 62%),
-    radial-gradient(900px 700px at 8% 108%,rgba(255,177,153,.14),transparent 65%),
-    linear-gradient(180deg,rgba(4,18,31,.18),rgba(2,8,14,.86));
-  transition:opacity 1.2s;
+   radial-gradient(120% 80% at 50% -20%, rgba(80,170,255,.28), transparent 55%),
+   linear-gradient(180deg,#0a2036 0%,#061524 38%,#03080f 100%);
+  transition:filter 1.2s ease;
 }
-#bub{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-.b{position:absolute;bottom:-40px;border-radius:50%;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.03);animation:rise linear infinite}
-@keyframes rise{to{transform:translateY(-118vh)}}
-
-.shell{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:18px 98px 48px 18px}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:4px}
-.brand{display:flex;align-items:center;gap:11px;min-width:0}
-.logo{font-size:26px;filter:drop-shadow(0 3px 10px rgba(255,177,153,.45))}
-.title{font-size:clamp(26px,7vw,34px);font-weight:900;letter-spacing:.14em;line-height:1;color:#fff;
-  background:linear-gradient(92deg,#fff,var(--accent) 78%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.tag{font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);margin-top:5px}
-.meter{flex:0 0 auto;text-align:right}
-.meter b{display:block;font-size:19px;font-weight:800;color:var(--accent);letter-spacing:-.01em}
-.meter span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-
-.card{
-  background:var(--panel);border:1px solid var(--line);border-radius:22px;
-  padding:22px;margin-top:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  box-shadow:0 22px 60px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.06);
-  animation:in .45s cubic-bezier(.2,.8,.25,1);
-}
-@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-h2{margin:2px 0 12px;font-size:25px;font-weight:800;letter-spacing:-.015em;line-height:1.22}
-p{line-height:1.55;margin:9px 0;color:rgba(234,246,255,.86)}
-.sm{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
-.lead{font-size:14.5px;color:rgba(234,246,255,.8)}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 4px}
-.chip{font-size:11.5px;font-weight:700;letter-spacing:.05em;padding:5px 11px;border-radius:999px;
-  border:1px solid rgba(126,224,255,.28);background:rgba(126,224,255,.09);color:#cbeeff;white-space:nowrap}
-.chip.warm{border-color:rgba(255,177,153,.3);background:rgba(255,177,153,.1);color:#ffd7c4}
-
-input{width:100%;font:inherit;font-size:17px;padding:13px 15px;border-radius:14px;
-  border:1.5px solid rgba(255,255,255,.16);background:rgba(2,10,18,.62);color:var(--fg);
-  transition:border-color .18s,box-shadow .18s}
-input::placeholder{color:rgba(234,246,255,.34)}
-input:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 4px rgba(126,224,255,.13)}
-button{font:inherit;font-weight:800;font-size:15.5px;letter-spacing:.01em;padding:13px 22px;margin:12px 8px 0 0;
-  border:0;border-radius:999px;background:linear-gradient(180deg,#ffc7a8,var(--accent));color:#33160a;
-  cursor:pointer;transition:transform .14s,filter .14s;box-shadow:0 10px 26px rgba(255,150,110,.24)}
-button:hover{filter:brightness(1.06);transform:translateY(-1px)}
-button:active{transform:translateY(1px) scale(.995)}
-button.g{background:rgba(255,255,255,.09);color:var(--fg);font-weight:700;border:1px solid var(--line);box-shadow:none}
-button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);box-shadow:none;font-weight:700}
-.btns{display:flex;flex-wrap:wrap;gap:0 8px;margin-top:4px}
-
-.big{font-size:44px;font-weight:900;letter-spacing:-.03em;line-height:1.05;color:var(--accent);
-  text-shadow:0 10px 32px rgba(255,150,110,.28)}
-.big.gem{background:linear-gradient(92deg,#ffe082,#ffb38a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-
-.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
-.row:first-of-type{border-top:0}
-.row span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
-.gem{color:#ffe082;font-weight:800}
-
-.qrow{border-top:1px solid var(--line);padding:11px 0 12px}
-.qrow:first-of-type{border-top:0}
-.qmeta{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
-.qtext{font-size:14px;margin:3px 0 6px;color:rgba(234,246,255,.9)}
-.qline{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.qans{font-size:16px;font-weight:800}
-.pill{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(255,177,153,.16);color:#ffd7c4;white-space:nowrap}
-.bar{height:5px;border-radius:99px;background:rgba(255,255,255,.09);margin-top:8px;overflow:hidden}
-.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,rgba(126,224,255,.5),var(--accent))}
-.krill{font-size:11.5px;color:var(--muted);margin-top:5px}
-
-.dots{display:flex;gap:5px;margin:2px 0 12px}
-.dots i{width:22px;height:4px;border-radius:99px;background:rgba(255,255,255,.14)}
-.dots i.on{background:var(--accent)}
-.dots i.cur{background:var(--accent2)}
-
-.medal{display:inline-block;width:22px}
-.me{background:rgba(126,224,255,.08);border-radius:10px;padding-left:8px;padding-right:8px;margin-left:-8px;margin-right:-8px}
-
-#g{position:fixed;z-index:2;right:14px;top:calc(env(safe-area-inset-top,0px) + 84px);bottom:calc(env(safe-area-inset-bottom,0px) + 26px);width:64px;
-  background:linear-gradient(180deg,rgba(8,32,52,.72),rgba(2,8,14,.78));border:1px solid var(--line);border-radius:22px;overflow:hidden}
-#g .tick{position:absolute;left:0;right:0;text-align:center;font-size:9px;letter-spacing:.02em;text-transform:uppercase;color:rgba(234,246,255,.45);font-weight:700}
-#g .ln{position:absolute;left:14px;right:14px;height:1px;background:rgba(255,255,255,.1)}
-#k{position:absolute;left:0;right:0;text-align:center;font-size:20px;top:0;transition:top 1.6s ease-in-out;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6))}
-.shake{animation:sh .32s}
-@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-
-#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:9;opacity:0;
-  background:rgba(8,24,38,.94);border:1px solid var(--line);color:var(--fg);padding:11px 18px;border-radius:999px;
-  font-size:13.5px;font-weight:700;pointer-events:none;transition:.25s;box-shadow:0 14px 40px rgba(0,0,0,.5)}
-#toast.on{opacity:1;transform:translate(-50%,0)}
-
-.foot{margin-top:22px;text-align:center;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:rgba(234,246,255,.3)}
-@media (max-width:420px){
-  .shell{padding:14px 78px 40px 14px}
-  .card{padding:18px;border-radius:19px}
-  #g{width:52px;right:8px}
-  .big{font-size:38px}
-  button{padding:12px 18px}
-}
-</style></head><body>
-<div id="bub"></div>
-<div class="shell">
-  <div class="hd">
-    <div class="brand"><span class="logo">🦐</span>
-      <div><div class="title">KRILLION</div><div class="tag">World Scholar’s Cup · daily dive</div></div>
-    </div>
-    <div class="meter"><b id="dp">0 m</b><span>depth</span></div>
-  </div>
-  <div id="m"></div>
-  <div class="foot">krillion · seven prompts a day</div>
+.sea:after{content:"";position:absolute;inset:0;
+  background:radial-gradient(80% 60% at 50% 40%, transparent, rgba(0,0,0,.55) 100%);}
+.ray{position:absolute;top:-30%;width:16vw;height:150%;left:50%;
+  background:linear-gradient(180deg,rgba(150,220,255,.16),transparent 72%);
+  filter:blur(14px);transform-origin:top center;animation:sway 14s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.pt{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(200,235,255,.55);
+  animation:drift linear infinite}
+@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-115vh)}}
+/* ---------- hud ---------- */
+.hud{position:fixed;top:0;left:0;right:0;z-index:6;display:flex;gap:1px;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;
+  background:linear-gradient(180deg,rgba(3,8,15,.86),rgba(3,8,15,0));
+  opacity:0;transform:translateY(-8px);transition:.3s;pointer-events:none}
+body[data-screen="dive"] .hud,body[data-screen="reveal"] .hud{opacity:1;transform:none}
+.hcell{flex:1;min-width:0}
+.hcell span{display:block;font-size:9.5px;letter-spacing:.18em;color:var(--muted)}
+.hcell b{display:block;font-size:19px;letter-spacing:-.02em;margin-top:2px}
+.hcell.mid{text-align:center}.hcell.right{text-align:right}
+/* ---------- layout ---------- */
+#app{position:relative;z-index:2;max-width:560px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top,0px) + 26px) 18px calc(env(safe-area-inset-bottom,0px) + 34px);
+  min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.screen{animation:pop .4s cubic-bezier(.2,.8,.25,1)}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.kicker{margin:0 0 10px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.kicker .sep{opacity:.35;padding:0 6px}
+/* ---------- boat ---------- */
+.wordmark{margin:0;font-size:clamp(46px,15vw,78px);line-height:.92;letter-spacing:-.045em;font-weight:700;
+  background:linear-gradient(180deg,#fff,#9fd0f5 70%,#5d9dcc);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 8px 30px rgba(110,190,255,.25))}
+.sub{margin:14px 0 0;font-size:12.5px;color:#b9cbdc;letter-spacing:.02em}
+.sub em{font-style:normal;opacity:.4;padding:0 5px}
+.howto{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.howto summary{cursor:pointer;list-style:none;padding:11px 0;font-size:11px;letter-spacing:.18em;color:#cfe3f5}
+.howto summary::-webkit-details-marker{display:none}
+.howto div{padding:0 0 14px;font-size:12.5px;line-height:1.65;color:#9fb4c8}
+.tiers{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:10px;letter-spacing:.1em}
+.tiers li{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.tiers i{width:6px;height:6px;border-radius:50%;display:block}
+.tiers b{font-weight:700;color:#dce9f5;font-size:11px}
+.free{margin:22px 0 0;font-size:10px;letter-spacing:.18em;color:var(--muted);display:flex;gap:14px;align-items:center}
+.free a{color:#9fd0f5;text-decoration:none;border-bottom:1px solid rgba(159,208,245,.35);padding-bottom:1px;cursor:pointer}
+.begin{width:100%;margin-top:16px;padding:17px;border:1px solid rgba(255,255,255,.2);border-radius:2px;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));color:#fff;
+  font:inherit;font-size:13px;letter-spacing:.24em;cursor:pointer;transition:.18s}
+.begin:hover{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.08));letter-spacing:.3em}
+.begin:active{transform:translateY(1px)}
+.stats{display:flex;gap:22px;margin:16px 0 0;font-size:10px;letter-spacing:.16em;color:var(--muted)}
+.stats b{color:#dce9f5;font-weight:700}
+.footrow{display:flex;justify-content:space-between;align-items:center;margin-top:26px;font-size:10px;letter-spacing:.16em;color:#5b7185}
+.footrow button{background:none;border:0;color:#7f93a8;font:inherit;font-size:10px;letter-spacing:.16em;cursor:pointer;padding:6px 0}
+.footrow button:hover{color:#cfe3f5}
+/* ---------- dive ---------- */
+.stage{min-height:64svh;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.prompt{margin:0;font-size:clamp(27px,7.6vw,40px);line-height:1.12;letter-spacing:-.03em;font-weight:700;
+  background:linear-gradient(180deg,#fff,#bcd9f0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.clock{margin:26px 0 4px;font-size:clamp(52px,17vw,84px);line-height:1;letter-spacing:-.05em;font-weight:700;color:#e9f2fb;
+  transition:color .2s}
+.clock.low{color:#ff7a7a;text-shadow:0 0 26px rgba(255,90,90,.4)}
+.clock small{display:block;font-size:10px;letter-spacing:.24em;color:var(--muted);margin-top:6px;font-weight:400}
+.dots{display:flex;gap:5px;justify-content:center;margin:20px 0 0}
+.dots i{width:20px;height:3px;background:rgba(255,255,255,.16)}
+.dots i.on{background:#9fd0f5}
+.dots i.cur{background:#fff}
+.answerbar{display:flex;gap:8px;margin-top:24px}
+.answerbar input{flex:1;min-width:0;font:inherit;font-size:16px;padding:14px 14px;color:var(--fg);
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.18);border-radius:2px;outline:none}
+.answerbar input::placeholder{color:#5b7185}
+.answerbar input:focus{border-color:rgba(159,208,245,.55);background:rgba(159,208,245,.07)}
+.answerbar button{font:inherit;font-size:11px;letter-spacing:.2em;padding:0 20px;border-radius:2px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);color:#fff}
+.answerbar button:hover{background:rgba(255,255,255,.2)}
+.err{min-height:16px;margin:10px 0 0;font-size:11.5px;color:#ffab6b;letter-spacing:.02em}
+.shake{animation:shk .3s}
+@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+/* ---------- reveal ---------- */
+.reveal-ans{margin:6px 0 0;font-size:clamp(30px,9vw,48px);line-height:1.05;letter-spacing:-.035em;font-weight:700;word-break:break-word}
+.tchips{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:6px 12px;border:1px solid currentColor;border-radius:2px;
+  font-size:10px;letter-spacing:.2em}
+.plus{margin:18px 0 0;font-size:34px;letter-spacing:-.03em;font-weight:700}
+.plus small{display:block;font-size:11px;letter-spacing:.18em;color:var(--muted);margin-top:6px;font-weight:400}
+.btn{width:100%;margin-top:22px;padding:16px;border-radius:2px;border:1px solid rgba(255,255,255,.2);
+  background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04));color:#fff;font:inherit;
+  font-size:12px;letter-spacing:.22em;cursor:pointer;transition:.18s}
+.btn:hover{background:rgba(255,255,255,.2)}
+.btn.ghost{background:transparent}
+.btnrow{display:flex;gap:8px}
+.btnrow .btn{margin-top:22px}
+/* ---------- result ---------- */
+.big-score{font-size:clamp(40px,13vw,62px);line-height:1;letter-spacing:-.05em;font-weight:700;margin:8px 0 0}
+.big-score span{font-size:14px;letter-spacing:.1em;color:var(--muted);margin-left:8px;font-weight:400}
+.secline{margin:14px 0 0;font-size:11px;letter-spacing:.16em;color:var(--muted)}
+.log{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
+.log li{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07);display:flex;gap:12px;align-items:flex-start}
+.log .dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;margin-top:6px}
+.log .txt{flex:1;min-width:0}
+.log .q{font-size:10px;letter-spacing:.12em;color:#6d8497;text-transform:uppercase}
+.log .a{font-size:14px;margin-top:4px;word-break:break-word}
+.log .meta{font-size:9.5px;letter-spacing:.16em;color:#7f93a8;margin-top:5px}
+.log .pts{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.allspec{margin-top:20px}
+.allspec summary{cursor:pointer;list-style:none;font-size:10px;letter-spacing:.18em;color:#9fb4c8;padding:10px 0;border-top:1px solid var(--line)}
+.allspec summary::-webkit-details-marker{display:none}
+.allspec .wrap{padding:0 0 12px}
+.specrow{margin:0 0 14px}
+.specrow h4{margin:0 0 6px;font-size:10.5px;letter-spacing:.1em;color:#6d8497;text-transform:uppercase;font-weight:400}
+.specrow p{margin:0;font-size:11.5px;line-height:1.9;color:#a9bccd}
+.specrow p b{font-weight:400;color:var(--muted)}
+/* ---------- forms / board ---------- */
+label.f{display:block;margin-top:12px;font-size:9.5px;letter-spacing:.18em;color:var(--muted)}
+.inp{width:100%;margin-top:6px;font:inherit;font-size:14px;padding:13px;border-radius:2px;color:var(--fg);
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);outline:none}
+.inp:focus{border-color:rgba(159,208,245,.55)}
+.lbrow{display:flex;gap:12px;align-items:baseline;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:13px}
+.lbrow .rank{width:26px;color:#5b7185;font-size:11px;letter-spacing:.06em}
+.lbrow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbrow .sc{font-variant-numeric:tabular-nums;font-size:12px;color:#bcd9f0}
+.lbrow.me .nm{color:#9fd0f5}
+.msg{min-height:15px;margin:10px 0 0;font-size:11px;color:#ffab6b;letter-spacing:.02em}
+.msg.ok{color:#8ee6a4}
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;
+  background:rgba(2,6,11,.82);backdrop-filter:blur(8px)}
+.modal.on{display:flex}
+.modal .box{width:100%;max-width:360px;border:1px solid var(--line);background:#061321;padding:20px}
+.modal h3{margin:0 0 4px;font-size:11px;letter-spacing:.22em;color:#cfe3f5}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:12px;color:#b9cbdc}
+.sw button{font:inherit;font-size:10px;letter-spacing:.16em;padding:6px 12px;border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.08);color:#fff;cursor:pointer;border-radius:2px}
+.sw button.off{background:transparent;color:#5b7185;border-color:rgba(255,255,255,.1)}
+.toast{position:fixed;left:50%;bottom:24px;z-index:30;transform:translate(-50%,12px);opacity:0;transition:.24s;
+  background:#0a1a2a;border:1px solid var(--line);color:#e9f2fb;font-size:11px;letter-spacing:.14em;padding:11px 18px;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:640px){ #app{padding-top:40px} }
+</style></head><body data-screen="boat">
+<div class="sea" id="sea"><div class="ray" style="left:22%"></div><div class="ray" style="left:58%;animation-delay:-4s"></div><div class="ray" style="left:78%;animation-delay:-8s"></div></div>
+<div class="hud">
+  <div class="hcell"><span>DEPTH</span><b id="hDepth">0 m</b></div>
+  <div class="hcell mid"><span>PROMPT</span><b id="hPrompt">1 OF 7</b></div>
+  <div class="hcell right"><span>SCORE</span><b id="hScore">0</b></div>
 </div>
-<div id="g"></div>
-<div id="toast"></div>
+<main id="app"></main>
+<div class="modal" id="modal"><div class="box">
+  <h3>SETTINGS</h3>
+  <div class="sw"><span>Sound effects</span><button id="swSound">ON</button></div>
+  <div class="sw"><span>Timer · 25s per prompt</span><button id="swTimer">ON</button></div>
+  <div class="sw" style="border-bottom:0"><span>Reduce motion</span><button id="swMotion">OFF</button></div>
+  <button class="btn ghost" id="closeSet" style="margin-top:18px">CLOSE</button>
+</div></div>
+<div class="toast" id="toast"></div>
 <script>
+"use strict";
 const $=id=>document.getElementById(id);
-let SETS=[
-{s:'Social Studies',q:'Name a country',a:['United States|USA|US|America','China','India','Brazil','Canada','France','Japan','Germany','United Kingdom|UK|Britain|England','Italy','Australia','Mexico','Spain','Russia','Egypt','Argentina','South Africa','Greece','Turkey','Sweden','Peru','Norway','Kenya','Iceland','Vietnam','Chile','Ghana','Nepal','Mongolia','Bhutan','Laos','Malawi','Eswatini|Swaziland','Liechtenstein','Vanuatu','Comoros','Tuvalu','Nauru']},
-{s:'Science',q:'Name a chemical element',a:['Hydrogen','Oxygen','Carbon','Gold','Iron','Helium','Silver','Nitrogen','Sodium','Calcium','Copper','Neon','Zinc','Lead','Mercury','Uranium','Argon','Cobalt','Boron','Tungsten','Iodine','Cesium|Caesium','Iridium','Osmium','Hafnium','Rhenium','Thulium','Terbium','Praseodymium','Ytterbium','Protactinium']},
-{s:'Science',q:'Name an animal',a:['Dog','Cat','Lion','Elephant','Tiger','Horse','Dolphin','Penguin','Giraffe','Panda','Kangaroo','Octopus','Flamingo','Platypus','Sloth','Narwhal','Pangolin','Okapi','Quokka','Axolotl','Tardigrade','Dugong','Kakapo','Saiga','Fossa','Aye-aye|Ayeaye','Pacarana','Gerenuk']},
-{s:'Arts',q:'Name a painter',a:['Picasso|Pablo Picasso','Van Gogh|Vincent van Gogh','Leonardo da Vinci|Da Vinci|Leonardo','Monet|Claude Monet','Rembrandt','Michelangelo','Dali|Salvador Dali','Frida Kahlo|Kahlo','Andy Warhol|Warhol','Edvard Munch|Munch','Vermeer|Johannes Vermeer','Gustav Klimt|Klimt','Hokusai|Katsushika Hokusai','Caravaggio','Goya|Francisco Goya','Jackson Pollock|Pollock','Hieronymus Bosch|Bosch','Mark Rothko|Rothko','Basquiat|Jean-Michel Basquiat','Artemisia Gentileschi|Gentileschi','Remedios Varo|Varo','Hilma af Klint|af Klint']},
-{s:'Special Area',q:'Name a musical instrument',a:['Piano','Guitar','Violin','Drums|Drum','Flute','Trumpet','Saxophone','Harp','Cello','Clarinet','Accordion','Banjo','Trombone','Oboe','Harmonica','Ukulele','Sitar','Bagpipes','Xylophone','Didgeridoo','Theremin','Ocarina','Hurdy-gurdy','Shakuhachi','Glass harmonica','Hang drum|Hang','Nyckelharpa']},
-{s:'Social Studies',q:'Name a river',a:['Nile','Amazon','Mississippi','Thames','Yangtze','Danube','Rhine','Seine','Ganges','Mekong','Volga','Colorado','Congo','Zambezi','Tigris','Euphrates','Indus','Orinoco','Murray','Limpopo','Irrawaddy','Yenisei','Lena','Amur','Okavango','Chao Phraya']},
-{s:'Literature',q:'Name a Shakespeare play',a:['Hamlet','Macbeth','Romeo and Juliet','Othello','King Lear','Julius Caesar','The Tempest|Tempest','Twelfth Night','A Midsummer Night’s Dream|Midsummer Night’s Dream','Much Ado About Nothing','The Merchant of Venice|Merchant of Venice','As You Like It','Richard III','Henry V','Antony and Cleopatra','The Taming of the Shrew|Taming of the Shrew','Coriolanus','Cymbeline','Pericles','Titus Andronicus','Timon of Athens','Troilus and Cressida']}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ------------ tiers ------------ */
+const TIERS=[
+ {k:'plankton',n:'PLANKTON',p:10,c:'var(--p10)',hex:'#6fd7ff'},
+ {k:'clever',  n:'TOO CLEVER',p:15,c:'var(--p15)',hex:'#8ee6a4'},
+ {k:'schooler',n:'SCHOOLER',p:30,c:'var(--p30)',hex:'#ffe082'},
+ {k:'rare',    n:'RARE',p:60,c:'var(--p60)',hex:'#ffab6b'},
+ {k:'deep',    n:'DEEP CUT',p:90,c:'var(--p90)',hex:'#ff7a7a'},
+ {k:'krillion',n:'ONE IN A KRILLION',p:120,c:'var(--p120)',hex:'#d9a7ff'}
 ];
-const MAX=4200;
-let scr='intro',idx=0,total=0,res=[],best=0;
-try{best=+localStorage.getItem('krillion-dive-best')||0}catch(e){}
-const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|a|an) /,'');
-function lev(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];}for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
-function find(set,txt){const t=norm(txt);if(!t)return null;let b=null;set.a.forEach((e,i)=>e.split('|').forEach(n=>{const m=norm(n),d=m===t?0:lev(m,t);if(!b||d<b.d)b={i,d}}));const lim=t.length<=4?0:t.length<=8?1:2;return b&&b.d<=lim?b:null}
-const dep=(i,L)=>Math.round(8+592*Math.pow(i/(L-1),2));
-const lab=(d,gem)=>gem?'THE KRILLION':d<40?'barely a splash':d<150?'sinking':d<350?'deep':'abyssal';
-const ttl=t=>t>=MAX?'One in a Krillion':t>=3600?'Hadal Legend':t>=2400?'Abyss Diver':t>=1200?'Midnight Scholar':t>=400?'Twilight Wanderer':'Surface Skimmer';
-const nm=(set,i)=>set.a[i].split('|')[0];
+const tierOf=(i,L)=>{const x=L<2?1:i/(L-1);return x<.30?0:x<.50?1:x<.70?2:x<.85?3:x<.95?4:5};
+const TIER_SECS=25, PROMPTS=7, MAXPTS=PROMPTS*120;
+
+/* ------------ settings ------------ */
+const SET={sound:true,timer:true,motion:false};
+try{Object.assign(SET,JSON.parse(localStorage.getItem('kr-set')||'{}'))}catch(e){}
+const saveSet=()=>{try{localStorage.setItem('kr-set',JSON.stringify(SET))}catch(e){}};
+function paintSet(){
+  $('swSound').textContent=SET.sound?'ON':'OFF'; $('swSound').className=SET.sound?'':'off';
+  $('swTimer').textContent=SET.timer?'ON':'OFF'; $('swTimer').className=SET.timer?'':'off';
+  $('swMotion').textContent=SET.motion?'ON':'OFF';$('swMotion').className=SET.motion?'':'off';
+}
+$('swSound').onclick=()=>{SET.sound=!SET.sound;saveSet();paintSet()};
+$('swTimer').onclick=()=>{SET.timer=!SET.timer;saveSet();paintSet();if(S.scr==='dive'){stopClock();S.left=TIER_SECS;render()}};
+$('swMotion').onclick=()=>{SET.motion=!SET.motion;saveSet();paintSet();document.documentElement.style.setProperty('--x','')};
+$('closeSet').onclick=()=>$('modal').classList.remove('on');
+$('modal').onclick=e=>{if(e.target.id==='modal')$('modal').classList.remove('on')};
+
+/* ------------ audio ------------ */
+let AC=null;
+function beep(f,dur,vol){
+  if(!SET.sound)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.type='sine';o.frequency.value=f;o.connect(g);g.connect(AC.destination);
+    g.gain.setValueAtTime(0,AC.currentTime);
+    g.gain.linearRampToValueAtTime(vol||.05,AC.currentTime+.01);
+    g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(dur||.18));
+    o.start();o.stop(AC.currentTime+(dur||.18)+.02);
+  }catch(e){}
+}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('on'),1900)}
-function buildRail(){
-  const g=$('g');const zones=[['SUN',0],['DUSK',400],['MID',1200],['ABYSS',2400],['HADAL',3600]];
-  g.innerHTML=zones.map(([n,v])=>{const p=100-Math.min(100,v/MAX*100);return '<div class="ln" style="top:'+p+'%"></div><div class="tick" style="top:calc('+p+'% - 9px)">'+n+'</div>'}).join('')+'<div id="k">🦐</div>';
-}
-function setDepth(){const t=Math.min(1,total/MAX);$('k').style.top='calc('+(t*100)+'% - '+(t*26)+'px)';$('dp').textContent=total.toLocaleString()+' m';document.body.style.background='radial-gradient(1200px 800px at 50% -10%,rgb('+Math.round(30-24*t)+','+Math.round(120-104*t)+','+Math.round(170-140*t)+'),#04121f)'}
-function dots(n,cur){let o='<div class="dots">';for(let i=0;i<7;i++)o+='<i class="'+(i<cur?'on':i===cur?'cur':'')+'"></i>';return o+'</div>'}
-function render(){
-  const m=$('m');
-  if(mode==='time'&&scr!=='intro'&&scr!=='board'){renderTime();return}
-  if(scr==='board'){
-    const seen={},kept=[];
-    LB.forEach(r=>{const k=String(r.name||'').toLowerCase();if(seen[k])return;seen[k]=1;kept.push(r)});
-    const top=kept.slice(0,25);
-    const rows=top.length?top.map((r,i)=>{const md=(r.mode==='time'?'time travel':'rarity dive');const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':(i+1)+'.';
-      const mine=USER&&String(r.name).toLowerCase()===String(USER).toLowerCase();
-      return '<div class="row'+(mine?' me':'')+'"><span><span class="medal">'+medal+'</span>'+esc(r.name)+' <span class="sm" style="text-transform:none;letter-spacing:0">'+md+'</span></span><span>'+(+r.score).toLocaleString()+(r.mode==='time'?' pts':' m')+'</span></div>'}).join(''):'<p class="sm">No dives yet — be the first.</p>';
-    m.innerHTML='<div class="card"><div class="sm">Season one</div><h2>Leaderboard</h2><p class="lead">Everyone playing Krillion, ranked · best dive per player</p>'+rows+'<p class="sm" id="msg2" style="text-transform:none;letter-spacing:0;margin-top:14px">'+(USER?'Signed in as <b>'+esc(USER)+'</b>':'Playing as a guest — sign in on the results screen to join')+'</p><div class="btns"><button id="bk">Back to menu</button></div></div>';
-    $('bk').onclick=()=>{mode='dive';scr='intro';render()};return
-  }
-  if(scr==='intro'){
-    const t3=LB.length?LB.slice(0,3).map((r,i)=>'<div class="row"><span><span class="medal">'+['🥇','🥈','🥉'][i]+'</span>'+esc(r.name)+'</span><span>'+(+r.score).toLocaleString()+(r.mode==='time'?' pts':' m')+'</span></div>').join(''):'<p class="sm">Nobody has dived yet today.</p>';
-    const d=new Date();const ds=d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
-    m.innerHTML='<div class="card"><div class="sm">Today’s set · '+ds+'</div><h2>One in a krillion</h2>'+
-      '<p class="lead">Seven prompts. Type an answer. Obvious answers barely count — rare answers sink you deeper. Somewhere in every list hides <b>the krillion</b>, the rarest answer of all.</p>'+
-      '<div class="chips"><span class="chip">7 prompts</span><span class="chip">6 subjects</span><span class="chip warm">refreshes daily</span></div>'+
-      '<div class="btns"><button id="go">Rarity dive 🦐</button><button class="g" id="tt">Time travel ⏳</button><button class="g" id="lb">Leaderboard 🏆</button></div>'+
-      '<p class="sm" style="margin-top:16px">Your best dive · '+best.toLocaleString()+' m'+(USER?' · signed in as <b style="color:#cbeeff">'+esc(USER)+'</b>':'')+'</p></div>'+
-      '<div class="card"><div class="sm">Top of the sea</div><h2 style="font-size:19px;margin-bottom:6px">Leaderboard</h2>'+t3+'<div class="btns"><button class="ghost" id="lb2" style="margin-top:10px;font-size:13px;padding:9px 16px">See all</button></div></div>';
-    $('go').onclick=()=>{mode='dive';scr='play';render()};
-    $('tt').onclick=()=>{mode='time';startTime()};
-    $('lb').onclick=()=>{scr='board';loadBoard(render)};
-    $('lb2').onclick=()=>{scr='board';loadBoard(render)};
-  }
-  else if(scr==='play'){
-    const s=SETS[idx];
-    m.innerHTML='<div class="card"><div class="sm">Prompt '+(idx+1)+' of '+SETS.length+' · '+s.s+'</div>'+dots(7,idx)+
-      '<h2>'+s.q+'</h2><input id="in" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer…">'+
-      '<div id="msg" class="sm" style="margin-top:9px;min-height:16px;text-transform:none;letter-spacing:0;color:#ffb38a"></div>'+
-      '<div class="btns"><button id="go">Dive</button><button class="g" id="sk">Skip</button></div></div>';
-    const inp=$('in');inp.focus();
-    const sub=()=>{const f=find(s,inp.value);
-      if(!f){$('msg').textContent='Not in my sea. Try another answer, or skip.';inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');return}
-      const L=s.a.length,d=dep(f.i,L),gem=f.i===L-1;total+=d;res.push({d,said:inp.value.trim(),as:nm(s,f.i),gem});setDepth();
-      const pct=Math.round(100*f.i/(L-1));
-      m.innerHTML='<div class="card"><div class="sm">'+s.q+'</div>'+dots(7,idx+1)+
-        '<h2>'+(gem?'<span class="gem">'+nm(s,f.i)+'</span>':nm(s,f.i))+'</h2>'+
-        '<div class="big'+(gem?' gem':'')+'">+'+d+' m</div>'+
-        '<p class="lead">'+lab(d,gem)+' · rarer than '+pct+'% of answers'+(norm(inp.value)!==norm(nm(s,f.i))&&f.d>0?' · read as “'+nm(s,f.i)+'”':'')+'</p>'+
-        (gem?'<p class="gem" style="margin-top:2px">You found the krillion 🦐✨</p>':'')+
-        '<div class="btns"><button id="nx">'+(idx<SETS.length-1?'Sink deeper':'See my dive')+'</button></div></div>';
-      $('nx').onclick=next};
-    $('go').onclick=sub;inp.onkeydown=e=>{if(e.key==='Enter')sub()};
-    $('sk').onclick=()=>{res.push({d:0,said:'',as:'',gem:false});next()}
-  }
-  else{
-    let nb=total>best;if(nb){best=total;try{localStorage.setItem('krillion-dive-best',total)}catch(e){}}
-    const rows=SETS.map((s,i)=>{const r=res[i]||{d:0,as:''};const L=s.a.length;const pct=r.as?Math.round(100*Math.max(...s.a.map((e,j)=>e.split('|')[0]===r.as?j:0))/(L-1)):0;
-      return '<div class="qrow"><div class="qmeta">'+(i+1)+' · '+s.s+'</div><div class="qtext">'+s.q+'</div>'+
-      '<div class="qline"><span class="qans'+(r.gem?' gem':'')+'">'+(r.as?esc(r.as):'<i style="opacity:.5">skipped</i>')+'</span><span class="pill">+'+r.d+' m</span></div>'+
-      '<div class="bar"><i style="width:'+Math.max(3,pct)+'%"></i></div><div class="krill">krillion · '+nm(s,L-1)+'</div></div>'}).join('');
-    m.innerHTML='<div class="card"><div class="sm">Dive complete</div><div class="big">'+total.toLocaleString()+' m</div>'+
-      '<h2 style="margin-top:6px">'+ttl(total)+'</h2>'+
-      '<p class="sm">Best dive · '+best.toLocaleString()+' m'+(nb?' · new record 🎉':'')+'</p>'+
-      '<p class="sm" style="margin-top:18px">The dive, prompt by prompt</p>'+rows+
-      '<p class="sm" style="text-transform:none;letter-spacing:0;margin-top:18px">Join the leaderboard</p>'+accountBox()+
-      '<div class="btns"><button id="sh">Copy result</button><button class="g" id="ag">Dive again</button></div></div>';
-    mountAccount('dive');
-    $('sh').onclick=()=>{const t='Krillion · Scholar’s Cup dive: '+total.toLocaleString()+' m deep ('+ttl(total)+') 🦐 '+res.map(r=>r.gem?'🟡':r.d>=150?'🔵':r.d>0?'⚪':'⚫').join('');try{navigator.clipboard.writeText(t);$('sh').textContent='Copied!';toast('Result copied')}catch(e){$('sh').textContent='Copy failed'}};
-    $('ag').onclick=()=>{scr='intro';idx=0;total=0;res=[];setDepth();render()}
-  }
-}
-let mode='dive',TE=[],tp=[],tm=null,tbest=0;
-try{tbest=+localStorage.getItem('eraly-best')||0}catch(e){}
-let EV=[[-490,'The Greeks defeat the Persians at the Battle of Marathon'],[-323,'Alexander the Great dies in Babylon'],[-44,'Julius Caesar is assassinated in Rome'],[79,'Mount Vesuvius erupts and buries Pompeii'],[1066,'The Battle of Hastings: William the Conqueror wins England'],[1215,'King John seals the Magna Carta'],[1453,'Constantinople falls to the Ottoman Empire'],[1492,'Columbus reaches the Americas'],[1666,'The Great Fire of London'],[1687,'Newton publishes the Principia'],[1776,'The US Declaration of Independence is adopted'],[1789,'The Bastille is stormed in Paris'],[1859,'Darwin publishes On the Origin of Species'],[1903,'The Wright brothers make the first powered flight'],[1912,'The Titanic sinks on her maiden voyage'],[1928,'Alexander Fleming discovers penicillin'],[1945,'World War II ends'],[1957,'Sputnik 1 becomes the first artificial satellite'],[1969,'Apollo 11 lands humans on the Moon'],[1986,'The Chernobyl nuclear disaster'],[1989,'The Berlin Wall falls']];
-const fy=y=>y<0?(-y)+' BC':y+' AD';
-const py=s=>{const m=s.trim().match(/^(-?\d{1,4})\s*(bc|bce|ad|ce)?$/i);if(!m)return null;let y=+m[1];if(m[2]&&/^b/i.test(m[2]))y=-Math.abs(y);return y===0||y>2100?null:y};
-const yerr=(a,g)=>Math.abs(a-g)-(a*g<0?1:0);
-const tsc=e=>Math.round(100*Math.max(0,1-Math.log10(1+e)/3));
-function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function startTime(){const d=Math.floor(Date.now()/864e5);TE=[];for(let k=0;k<7;k++)TE.push(EV[(d*7+k)%EV.length]);tp=[];idx=0;total=0;scr='play';$('g').style.display='none';$('dp').textContent='0 pts';render()}
-function showT(){const r=tp[tp.length-1],e=r.g==null?null:yerr(r.y,r.g);
-  $('m').innerHTML='<div class="card"><div class="sm">Moment '+(idx+1)+' of 7</div>'+dots(7,idx+1)+
-  '<h2 style="font-size:20px">'+r.t+'</h2><div class="big">'+fy(r.y)+'</div><div class="big" style="font-size:26px;margin-top:4px">+'+r.p+'</div>'+
-  '<p class="lead">'+(r.g==null?'Out of time!':'You said '+fy(r.g)+(e===0?' · spot on 🎯':' · '+e.toLocaleString()+' year'+(e===1?'':'s')+' off'))+'</p>'+
-  '<div class="btns"><button id="nx">'+(idx<6?'Next moment':'See my journey')+'</button></div></div>';
-  $('nx').onclick=()=>{idx++;if(idx>=7)scr='end';render()}}
-function renderTime(){const m=$('m');clearInterval(tm);
-  if(scr==='play'){const [y,t]=TE[idx];let left=25,done=false;
-    m.innerHTML='<div class="card"><div class="sm">Moment '+(idx+1)+' of 7 · <span id="tl">25</span>s left</div>'+dots(7,idx)+
-      '<h2 style="font-size:21px">'+t+'</h2><p class="sm" style="text-transform:none;letter-spacing:0">Which year? Use BC for before Christ.</p>'+
-      '<input id="in" autocomplete="off" placeholder="e.g. 1492 or 44 BC">'+
-      '<div id="msg" class="sm" style="min-height:16px;margin-top:9px;text-transform:none;letter-spacing:0;color:#ffb38a"></div>'+
-      '<div style="height:5px;background:rgba(255,255,255,.11);border-radius:99px;margin-top:8px;overflow:hidden"><div id="tb" style="height:100%;width:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px;transition:width 1s linear"></div></div>'+
-      '<div class="btns"><button id="go">Travel</button></div></div>';
-    const inp=$('in');inp.focus();
-    const fin=g=>{if(done)return;done=true;clearInterval(tm);const p=g==null?0:tsc(yerr(y,g));tp.push({y,t,g,p});total+=p;$('dp').textContent=total+' pts';showT()};
-    const sub=()=>{const g=py(inp.value);if(g==null){$('msg').textContent='Enter a year like 1492 or 44 BC.';return}fin(g)};
-    $('go').onclick=sub;inp.onkeydown=e=>{if(e.key==='Enter')sub()};
-    tm=setInterval(()=>{left--;$('tl').textContent=left;$('tb').style.width=(left/25*100)+'%';if(left<=0)fin(py(inp.value))},1000)}
-  else{const nb=total>tbest;if(nb){tbest=total;try{localStorage.setItem('eraly-best',total)}catch(e){}}
-    const T=total>=600?'Time Lord':total>=450?'Chronicler':total>=300?'Historian':total>=150?'Apprentice':'Lost in Time';
-    const rows=tp.map(r=>'<div class="qrow"><div class="qmeta">'+fy(r.y)+'</div><div class="qtext">'+r.t+'</div>'+
-      '<div class="qline"><span class="qans">'+(r.g==null?'<i style="opacity:.5">no answer</i>':'you said '+fy(r.g))+'</span><span class="pill">+'+r.p+'</span></div></div>').join('');
-    m.innerHTML='<div class="card"><div class="sm">Journey complete</div><div class="big">'+total+' <span style="font-size:22px;opacity:.5">/ 700</span></div><h2 style="margin-top:6px">'+T+'</h2>'+
-      '<p class="sm">Best · '+tbest+(nb?' · new record 🎉':'')+'</p>'+
-      '<p class="sm" style="margin-top:18px">Your seven moments</p>'+rows+
-      '<p class="sm" style="text-transform:none;letter-spacing:0;margin-top:18px">Join the leaderboard</p>'+accountBox()+
-      '<div class="btns"><button id="sh">Copy result</button><button class="g" id="ag">Back to menu</button></div></div>';
-    mountAccount('time');
-    $('sh').onclick=()=>{const s='Krillion · Scholar’s Cup time travel: '+total+'/700 ('+T+') ⏳ '+tp.map(r=>r.p>=90?'🟢':r.p>=60?'🟡':r.p>0?'🟠':'⚫').join('');try{navigator.clipboard.writeText(s);$('sh').textContent='Copied!';toast('Result copied')}catch(e){$('sh').textContent='Copy failed'}};
-    $('ag').onclick=()=>{scr='intro';mode='dive';idx=0;total=0;res=[];$('g').style.display='';setDepth();render()}}}
-function next(){idx++;if(idx>=SETS.length)scr='end';render()}
-buildRail();
-for(let i=0;i<18;i++){const b=document.createElement('div');b.className='b';const z=4+Math.random()*12;b.style.cssText='left:'+Math.random()*100+'%;width:'+z+'px;height:'+z+'px;animation-duration:'+(9+Math.random()*12)+'s;animation-delay:-'+Math.random()*15+'s;opacity:'+(0.12+Math.random()*0.3);$('bub').appendChild(b)}
-const day=Math.floor(Date.now()/864e5);
-function daily(a,n){if(a.length<=n)return a;const o=[];for(let k=0;k<n;k++)o.push(a[(day*n+k)%a.length]);return o}
-SETS=daily(SETS,7);
-const SB_URL='https://ohmjscjcfcuselgcrtna.supabase.co',SB_KEY='sb_publishable_phEgvH6Jz_EfFpWZxt-C-g_cgABFXn7';
+
+/* ------------ data ------------ */
+const SB_URL='https://ohmjscjcfcuselgcrtna.supabase.co';
+const SB_KEY='sb_publishable_phEgvH6Jz_EfFpWZxt-C-g_cgABFXn7';
 const today=new Date().toISOString().slice(0,10);
-function pick(a,n){const s=a.filter(x=>x.d===today).slice(0,n);return s.concat(daily(a.filter(x=>x.d!==today),n-s.length)).slice(0,n)}
-const sb=t=>fetch(SB_URL+'/rest/v1/'+t+'?select=*&order=id',{headers:SB_KEY.startsWith('sb_')?{apikey:SB_KEY}:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject());
+const dayN=Math.floor(Date.now()/864e5);
+const sample=(a,n)=>{if(a.length<=n)return a.slice();const o=[];for(let k=0;k<n;k++)o.push(a[(dayN*n+k)%a.length]);return o};
+const pickToday=(a,n)=>{const t=a.filter(x=>x.d===today).slice(0,n);return t.concat(sample(a.filter(x=>x.d!==today),n-t.length)).slice(0,n)};
+
+let SETS=[];
+const FALLBACK=[
+ {s:'Science',q:'Name a chemical element',a:['Hydrogen','Oxygen','Carbon','Gold','Iron','Helium','Silver','Nitrogen','Sodium','Calcium','Copper','Neon','Zinc','Lead','Mercury','Uranium','Argon','Cobalt','Boron','Tungsten','Iodine','Caesium','Iridium','Osmium','Rhenium','Thulium','Terbium','Ytterbium','Protactinium']},
+ {s:'Social Studies',q:'Name a country',a:['United States|USA|US|America','China','India','Brazil','Canada','France','Japan','Germany','United Kingdom|UK|Britain','Italy','Australia','Mexico','Spain','Russia','Egypt','Argentina','South Africa','Greece','Turkey','Sweden','Peru','Norway','Kenya','Iceland','Vietnam','Chile','Ghana','Nepal','Mongolia','Bhutan','Laos','Malawi','Eswatini','Liechtenstein','Vanuatu','Comoros','Tuvalu','Nauru']},
+ {s:'Literature',q:'Name a Shakespeare play',a:['Hamlet','Macbeth','Romeo and Juliet','Othello','King Lear','Julius Caesar','The Tempest|Tempest','Twelfth Night','A Midsummer Night’s Dream|Midsummer Night’s Dream','Much Ado About Nothing','The Merchant of Venice|Merchant of Venice','As You Like It','Richard III','Henry V','Antony and Cleopatra','The Taming of the Shrew','Coriolanus','Cymbeline','Pericles','Titus Andronicus','Timon of Athens','Troilus and Cressida']},
+ {s:'Arts',q:'Name a painter',a:['Picasso','Van Gogh','Leonardo da Vinci|Da Vinci','Monet','Rembrandt','Michelangelo','Dali','Frida Kahlo','Warhol','Munch','Vermeer','Klimt','Hokusai','Caravaggio','Goya','Pollock','Bosch','Rothko','Basquiat','Gentileschi','Remedios Varo','Hilma af Klint']},
+ {s:'Special Area',q:'Name a musical instrument',a:['Piano','Guitar','Violin','Drums','Flute','Trumpet','Saxophone','Harp','Cello','Clarinet','Accordion','Banjo','Trombone','Oboe','Harmonica','Ukulele','Sitar','Bagpipes','Xylophone','Didgeridoo','Theremin','Ocarina','Hurdy-gurdy','Shakuhachi','Glass harmonica','Nyckelharpa']},
+ {s:'Social Studies',q:'Name a river',a:['Nile','Amazon','Mississippi','Thames','Yangtze','Danube','Rhine','Seine','Ganges','Mekong','Volga','Colorado','Congo','Zambezi','Tigris','Euphrates','Indus','Orinoco','Murray','Limpopo','Irrawaddy','Yenisei','Lena','Amur','Okavango','Chao Phraya']},
+ {s:'Science',q:'Name an animal',a:['Dog','Cat','Lion','Elephant','Tiger','Horse','Dolphin','Penguin','Giraffe','Panda','Kangaroo','Octopus','Flamingo','Platypus','Sloth','Narwhal','Pangolin','Okapi','Quokka','Axolotl','Tardigrade','Dugong','Kakapo','Saiga','Fossa','Aye-aye','Pacarama','Gerenuk']}
+];
+SETS=FALLBACK.slice();
+
+/* ------------ matching ------------ */
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|a|an) /,'');
+function lev(a,b){const d=[];for(let i=0;i<=a.length;i++)d[i]=[i];
+  for(let j=1;j<=b.length;j++)d[0][j]=j;
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
+  return d[a.length][b.length]}
+function findAns(set,txt){
+  const t=norm(txt); if(!t)return null;
+  const L=set.a.length; let best=null;
+  set.a.forEach((entry,i)=>{
+    const forms=String(entry).split('|');
+    forms.forEach(f=>{
+      const m=norm(f); if(!m)return;
+      let d;
+      if(m===t)d=0;
+      else if(m===t+'s'||m+'s'===t||m===t+'es')d=0;
+      else d=lev(m,t);
+      if(!best||d<best.d)best={i,d};
+    });
+  });
+  const lim=t.length<=3?0:t.length<=7?1:2;
+  return best&&best.d<=lim?best.i:null;
+}
+const nm=(set,i)=>String(set.a[i]).split('|')[0];
+
+/* ------------ state ------------ */
+const S={scr:'boat',i:0,score:0,log:[],left:TIER_SECS,phase:'ready',timer:null,last:null,gems:0};
+let dives=0,best=0;
+try{dives=+localStorage.getItem('kr-dives')||0;best=+localStorage.getItem('kr-best')||0}catch(e){}
+const depthOf=pts=>pts*10;
+
+/* ------------ clock ------------ */
+function stopClock(){if(S.timer){clearInterval(S.timer);S.timer=null}}
+function startClock(){
+  stopClock();
+  if(!SET.timer){S.phase='off';S.left=0;paintClock();return}
+  S.phase='ready'; S.left=3;
+  paintClock();
+  S.timer=setInterval(()=>{
+    S.left--;
+    if(S.left>0){paintClock();beep(320,.06,.03);return}
+    if(S.left===0&&S.phase==='ready'){S.phase='play';S.left=TIER_SECS;paintClock();beep(520,.16,.05);return}
+    if(S.phase==='ready'){S.phase='play';S.left=TIER_SECS;paintClock();return}
+    S.left--;
+    if(S.left<=0){S.left=0;paintClock();stopClock();timeUp();return}
+    paintClock();
+    if(S.left<=3)beep(240,.06,.04);
+  },1000);
+}
+function paintClock(){
+  const el=$('clock'); if(!el)return;
+  if(S.phase==='off'){el.innerHTML='∞<small>timer off</small>';el.classList.remove('low');return}
+  if(S.phase==='ready'){el.innerHTML=S.left+'<small>the clock starts in</small>';el.classList.remove('low');return}
+  el.innerHTML=S.left+'<small>sec</small>';
+  el.classList.toggle('low',S.left<=5);
+}
+function timeUp(){
+  S.log.push({q:SETS[S.i].q,s:SETS[S.i].s,said:'',pts:0,tier:-1,timeout:true});
+  S.scr='reveal';S.last={pts:0,tier:-1,ans:'time',timeout:true,said:''};render();beep(140,.4,.06);
+}
+
+/* ------------ render ------------ */
+function hud(){
+  $('hDepth').textContent=depthOf(S.score).toLocaleString()+' m';
+  $('hScore').textContent=S.score.toLocaleString();
+  $('hPrompt').textContent=Math.min(S.i+1,SETS.length)+' OF '+SETS.length;
+  const t=Math.min(1,S.score/MAXPTS);
+  document.getElementById('sea').style.filter='brightness('+(1-.45*t)+') saturate('+(1-.25*t)+')';
+  document.body.style.background=(t>.5?'#01050a':'#03080f');
+}
+function tierLegend(){
+  return '<ul class="tiers">'+TIERS.map(t=>'<li><i style="background:'+t.hex+'"></i>'+t.n+' <b>'+t.p+'</b></li>').join('')+'</ul>';
+}
+function dots(cur){let o='<div class="dots">';for(let k=0;k<SETS.length;k++)o+='<i class="'+(k<cur?'on':k===cur?'cur':'')+'"></i>';return o+'</div>'}
+
+function viewBoat(){
+  const d=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  return '<div class="screen">'+
+    '<p class="kicker">World Scholar’s Cup <span class="sep">·</span> '+d+'</p>'+
+    '<h1 class="wordmark">KRILLION</h1>'+
+    '<p class="sub">'+SETS.length+' prompts <em>·</em> 25 seconds each <em>·</em> rarer answers sink deeper</p>'+
+    '<details class="howto"><summary>▸ HOW TO PLAY</summary><div>Type one answer to each prompt before the clock runs out. Only answers on this game’s list count, so if yours is not there you can try again. The rarer the answer, the more points you score and the deeper you sink. Every point is ten metres.</div></details>'+
+    tierLegend()+
+    '<p class="free">FREE · NO SIGN UP <a id="toBoard">LEADERBOARD</a></p>'+
+    '<button class="begin" id="begin">▼ BEGIN DESCENT ▼</button>'+
+    '<p class="stats"><span>DIVE #<b>'+(dives+1)+'</b></span><span>DIVES <b>'+dives+'</b></span><span>BEST <b>'+depthOf(best).toLocaleString()+' m</b></span></p>'+
+    '<div class="footrow"><button id="openSet">SETTINGS</button><span>KRILLION</span><button id="toBoard2">RANKS</button></div>'+
+  '</div>';
+}
+function viewDive(){
+  const set=SETS[S.i];
+  return '<div class="screen stage">'+
+    '<p class="kicker">'+esc(set.s)+' <span class="sep">·</span> PROMPT '+(S.i+1)+' OF '+SETS.length+'</p>'+
+    '<h2 class="prompt">'+esc(set.q)+'</h2>'+
+    '<div class="clock" id="clock">'+S.left+'</div>'+
+    dots(S.i)+
+    '<form class="answerbar" id="frm" autocomplete="off">'+
+      '<input id="ans" placeholder="type one answer…" autocomplete="off" autocapitalize="off" spellcheck="false">'+
+      '<button type="submit">DIVE</button>'+
+    '</form>'+
+    '<p class="err" id="err"></p>'+
+  '</div>';
+}
+function viewReveal(){
+  const r=S.last, t=r.tier>=0?TIERS[r.tier]:null;
+  const col=t?t.hex:'#5b7185';
+  return '<div class="screen stage">'+
+    '<p class="kicker">'+(r.timeout?'out of time':'answer locked')+'</p>'+
+    '<div class="reveal-ans" style="color:'+col+'">'+esc(r.ans)+'</div>'+
+    '<div><span class="tchips" style="color:'+col+'">'+(t?t.n:'NO ANSWER')+(t?' · '+t.p:' · 0')+'</span></div>'+
+    '<p class="plus">+'+depthOf(r.pts).toLocaleString()+' m<small>'+r.pts+' points · total '+depthOf(S.score).toLocaleString()+' m</small></p>'+
+    '<button class="btn" id="nxt">'+(S.i>=SETS.length-1?'SEE MY DIVE LOG':'SINK DEEPER ▼')+'</button>'+
+  '</div>';
+}
+function viewResult(){
+  const pct=Math.round(S.score/MAXPTS*100);
+  const rows=S.log.map((r,i)=>{
+    const t=r.tier>=0?TIERS[r.tier]:null;
+    return '<li><span class="dot" style="background:'+(t?t.hex:'#2b3b4a')+'"></span>'+
+      '<span class="txt"><span class="q">'+(i+1)+' · '+esc(r.s||'')+'</span>'+
+      '<div class="a">'+esc(r.said||'—')+'</div>'+
+      '<div class="meta">'+(t?t.n+' · '+t.p+' pts':'TIMED OUT')+(r.as&&norm(r.as)!==norm(r.said)?' · read as '+esc(r.as):'')+'</div></span>'+
+      '<span class="pts" style="color:'+(t?t.hex:'#5b7185')+'">'+(r.pts?'+'+r.pts:'0')+'</span></li>';
+  }).join('');
+  const spec=SETS.map((s,i)=>{
+    const L=s.a.length;
+    return '<div class="specrow"><h4>'+(i+1)+' · '+esc(s.q)+'</h4><p>'+
+      s.a.map((a,j)=>{const t=TIERS[tierOf(j,L)];return '<b style="color:'+t.hex+'">'+esc(nm(s,j))+'</b>'}).join(' · ')+
+    '</p></div>';
+  }).join('');
+  return '<div class="screen">'+
+    '<p class="kicker">DIVE #'+(dives+1)+' COMPLETE</p>'+
+    '<div class="big-score">'+depthOf(S.score).toLocaleString()+'<span>m</span></div>'+
+    '<p class="secline">'+S.score+' points · '+rankName(S.score)+' · DEEPER THAN '+pct+'% OF THE KRILLION</p>'+
+    (best===S.score&&S.score>0?'<p class="secline" style="color:#8ee6a4">NEW PERSONAL BEST</p>':'')+
+    '<ul class="log">'+rows+'</ul>'+
+    '<details class="allspec"><summary>▸ EVERY ANSWER ON THE LIST</summary><div class="wrap">'+spec+'</div></details>'+
+    '<div id="acct"></div>'+
+    '<div class="btnrow"><button class="btn" id="again">DIVE AGAIN</button><button class="btn ghost" id="boat" style="flex:0 0 40%">BOAT</button></div>'+
+  '</div>';
+}
+function viewBoard(){
+  const seen={},rows=[];
+  LB.forEach(r=>{const k=String(r.name||'').toLowerCase();if(seen[k])return;seen[k]=1;rows.push(r)});
+  const list=rows.slice(0,25).map((r,i)=>{
+    const mine=USER&&String(r.name).toLowerCase()===String(USER).toLowerCase();
+    return '<div class="lbrow'+(mine?' me':'')+'"><span class="rank">'+(i+1)+'</span>'+
+      '<span class="nm">'+esc(r.name)+'</span><span class="sc">'+(+r.score).toLocaleString()+' m</span></div>';
+  }).join('')||'<p class="secline">No dives yet — be the first.</p>';
+  return '<div class="screen">'+
+    '<p class="kicker">Season one</p>'+
+    '<h2 class="prompt" style="font-size:clamp(28px,8vw,38px)">LEADERBOARD</h2>'+
+    '<p class="secline" style="margin-bottom:6px">Best dive per player · all players</p>'+
+    list+
+    '<p class="secline" style="margin-top:16px">'+(USER?'SIGNED IN AS '+esc(USER).toUpperCase():'PLAYING AS A GUEST · SIGN IN ON THE RESULTS SCREEN')+'</p>'+
+    '<button class="btn ghost" id="boat">BACK TO THE BOAT</button>'+
+  '</div>';
+}
+function rankName(s){const p=s/MAXPTS;
+  return p>=.9?'SURFACE LEGEND':p>=.7?'DEEP DIVER':p>=.5?'SCHOOLER':p>=.3?'SWIMMER':p>0?'PLANKTON':'DRY DOCK'}
+
+/* ------------ render dispatch ------------ */
+function render(){
+  document.body.dataset.screen=S.scr;
+  const app=$('app');
+  if(S.scr==='boat')app.innerHTML=viewBoat();
+  else if(S.scr==='dive')app.innerHTML=viewDive();
+  else if(S.scr==='reveal')app.innerHTML=viewReveal();
+  else if(S.scr==='result')app.innerHTML=viewResult();
+  else if(S.scr==='board')app.innerHTML=viewBoard();
+  hud(); bind();
+}
+function bind(){
+  const b=$('begin'); if(b)b.onclick=beginDive;
+  const ao=$('openSet'); if(ao)ao.onclick=()=>$('modal').classList.add('on');
+  ['toBoard','toBoard2'].forEach(id=>{const el=$(id);if(el)el.onclick=()=>{S.scr='board';loadBoard(render)}});
+  const nxt=$('nxt'); if(nxt)nxt.onclick=()=>{S.i++;if(S.i>=SETS.length)finish();else{S.scr='dive';render();startClock()}};
+  const frm=$('frm');
+  if(frm){
+    const inp=$('ans'); inp.focus();
+    frm.onsubmit=e=>{e.preventDefault();submit()};
+    inp.addEventListener('input',()=>{$('err').textContent=''});
+  }
+  const ag=$('again'); if(ag)ag.onclick=beginDive;
+  const bt=$('boat'); if(bt)bt.onclick=()=>{S.scr='boat';render()};
+}
+
+/* ------------ play ------------ */
+function beginDive(){
+  stopClock();
+  S.scr='dive';S.i=0;S.score=0;S.log=[];S.left=TIER_SECS;S.phase='ready';
+  if(SETS.length>PROMPTS)SETS=SETS.slice(0,PROMPTS);
+  render(); startClock();
+}
+function submit(){
+  const inp=$('ans'), err=$('err');
+  const set=SETS[S.i];
+  const hit=findAns(set,inp.value);
+  if(hit===null){
+    err.textContent='Not on the list — try another answer.';
+    inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');
+    beep(160,.12,.05); inp.select(); return;
+  }
+  const L=set.a.length, t=tierOf(hit,L), tier=TIERS[t];
+  const pts=tier.p;
+  stopClock();
+  S.score+=pts;
+  S.log.push({q:set.q,s:set.s,said:inp.value.trim(),as:nm(set,hit),pts:pts,tier:t});
+  S.last={pts:pts,tier:t,ans:nm(set,hit),said:inp.value.trim()};
+  S.scr='reveal';render();
+  beep(360+t*90,.22,.06);
+  if(t===5)setTimeout(()=>beep(880,.3,.06),140);
+}
+function finish(){
+  stopClock();
+  dives++;
+  try{localStorage.setItem('kr-dives',dives);if(S.score>best){best=S.score;localStorage.setItem('kr-best',best)}}catch(e){}
+  if(S.score>best)best=S.score;
+  S.scr='result'; render();
+  paintAccount('dive');
+}
+
+/* ------------ supabase ------------ */
 let LB=[],TOKEN=null,USER=null;
 try{TOKEN=localStorage.getItem('kr-token');USER=localStorage.getItem('kr-user')}catch(e){}
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sbGet=q=>fetch(SB_URL+'/rest/v1/'+q,{headers:{apikey:SB_KEY},cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject());
-const rpc=(fn,args)=>fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(args||{}),cache:'no-store'}).then(async r=>{const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
-if(!r.ok){const m=(j&&(j.message||j.hint||j.error_description))||'Something went wrong.';throw new Error(m)}return j});
-function saveAuth(j){TOKEN=j.token;USER=j.username;try{localStorage.setItem('kr-token',TOKEN);localStorage.setItem('kr-user',USER)}catch(e){}}
-function dropAuth(){TOKEN=null;USER=null;try{localStorage.removeItem('kr-token');localStorage.removeItem('kr-user')}catch(e){}}
-function loadBoard(cb){sbGet('scores?select=name,score,mode,created_at&order=score.desc&limit=60').then(r=>{LB=Array.isArray(r)?r:[];if(cb)cb()}).catch(()=>{LB=[];if(cb)cb()})}
-function accountBox(){if(USER)return '<p class="sm" style="text-transform:none;letter-spacing:0">Signed in as <b>'+esc(USER)+'</b></p><div class="btns"><button id="ps">Post my score</button><button class="g" id="ao">Sign out</button></div><p class="sm" id="msg2" style="text-transform:none;letter-spacing:0;min-height:16px"></p>';
-return '<input id="un" maxlength="20" placeholder="Username" autocomplete="username" autocapitalize="off" spellcheck="false"><input id="pw2" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" style="margin-top:8px"><div class="btns"><button id="rg" style="margin:10px 0 0">Create account</button><button class="g" id="lg" style="margin:10px 0 0">Sign in</button></div><p class="sm" id="msg2" style="text-transform:none;letter-spacing:0;min-height:16px"></p>'}
-function mountAccount(md){const ps=$('ps');if(ps)ps.onclick=()=>submitScore(md);
-const ao=$('ao');if(ao)ao.onclick=()=>{dropAuth();toast('Signed out');render()};
-const rg=$('rg');if(rg)rg.onclick=()=>auth('kr_register',md);
-const lg=$('lg');if(lg)lg.onclick=()=>auth('kr_login',md);
-const pw=$('pw2');if(pw)pw.onkeydown=e=>{if(e.key==='Enter')auth('kr_login',md)}}
-function auth(fn,md){const u=($('un')?$('un').value:'').trim(),p=($('pw2')?$('pw2').value:''),m=$('msg2');
-if(u.length<3){if(m)m.textContent='Username needs at least 3 characters.';return}
-if(p.length<6){if(m)m.textContent='Password needs at least 6 characters.';return}
-if(m)m.textContent='Working…';
-rpc(fn,{p_username:u,p_password:p}).then(j=>{saveAuth(j);toast('Welcome, '+j.username);submitScore(md)}).catch(e=>{if($('msg2'))$('msg2').textContent=e.message})}
-function submitScore(md){if(!TOKEN){render();return}
-const m=$('msg2');if(m)m.textContent='Posting…';
-rpc('kr_submit_score',{p_token:TOKEN,p_score:total,p_mode:md}).then(()=>{loadBoard(()=>{mode='dive';scr='board';render();toast('Score posted')})})
-.catch(e=>{if(/sign in again|expired/i.test(e.message)){dropAuth();render();return}if($('msg2'))$('msg2').textContent=e.message})}
-loadBoard();
-const load=SB_URL.startsWith('https://')?Promise.all([sb('prompts'),sb('events')]):fetch('questions.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>[(j.prompts||[]).map(p=>({subject:p.s,question:p.q,answers:p.a})),(j.events||[]).map(e=>({year:e[0],description:e[1]}))]);
-load.then(([p,e])=>{if(scr!=='intro'||idx!==0)return;
-const P=p.filter(r=>r&&r.question&&r.subject&&Array.isArray(r.answers)&&r.answers.length>=5).map(r=>({s:r.subject,q:r.question,a:r.answers,d:r.play_date})),
-E=e.filter(r=>r&&typeof r.year==='number'&&typeof r.description==='string').map(r=>({y:r.year,t:r.description,d:r.play_date}));
-if(P.length)SETS=pick(P,7).map(x=>({s:x.s,q:x.q,a:x.a}));
-if(E.length)EV=pick(E,7).map(x=>[x.y,x.t]);
-render()}).catch(()=>{});
-setDepth();render();
+const sbGet=q=>fetch(SB_URL+'/rest/v1/'+q,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
+  .then(r=>r.ok?r.json():Promise.reject(new Error('net')));
+const rpc=(fn,args)=>fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',
+  headers:{apikey:SB_KEY,'Content-Type':'application/json'},
+  body:JSON.stringify(args||{}),cache:'no-store'})
+ .then(async r=>{const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
+   if(!r.ok){const m=(j&&(j.message||j.hint||j.error_description))||'Something went wrong.';throw new Error(m)}
+   return j});
+function loadBoard(cb){sbGet('scores?select=name,score,mode&order=score.desc&limit=60')
+  .then(r=>{LB=Array.isArray(r)?r:[];if(cb)cb()})
+  .catch(()=>{LB=[];if(cb)cb()})}
+function saveAuth(j){TOKEN=j.token;USER=j.username;
+  try{localStorage.setItem('kr-token',TOKEN);localStorage.setItem('kr-user',USER)}catch(e){}}
+function dropAuth(){TOKEN=null;USER=null;
+  try{localStorage.removeItem('kr-token');localStorage.removeItem('kr-user')}catch(e){}}
+function paintAccount(mode){
+  const box=$('acct'); if(!box)return;
+  if(USER){
+    box.innerHTML='<p class="secline" style="margin-top:20px">POST YOUR DIVE · SIGNED IN AS '+esc(USER).toUpperCase()+'</p>'+
+      '<div class="btnrow"><button class="btn" id="post">POST MY SCORE</button><button class="btn ghost" id="so" style="flex:0 0 40%">SIGN OUT</button></div>'+
+      '<p class="msg" id="amsg"></p>';
+    $('post').onclick=()=>postScore(mode);
+    $('so').onclick=()=>{dropAuth();toast('SIGNED OUT');render();paintAccount(mode)};
+  }else{
+    box.innerHTML='<p class="secline" style="margin-top:20px">JOIN THE LEADERBOARD</p>'+
+      '<label class="f" for="un">USERNAME</label><input class="inp" id="un" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="your name">'+
+      '<label class="f" for="pw">PASSWORD</label><input class="inp" id="pw" type="password" autocomplete="current-password" placeholder="6+ characters">'+
+      '<div class="btnrow"><button class="btn" id="reg">CREATE ACCOUNT</button><button class="btn ghost" id="log" style="flex:0 0 40%">SIGN IN</button></div>'+
+      '<p class="msg" id="amsg"></p>';
+    $('reg').onclick=()=>auth('kr_register',mode);
+    $('log').onclick=()=>auth('kr_login',mode);
+    $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')auth('kr_login',mode)});
+  }
+  if(TOKEN)postScore(mode,true);
+}
+function auth(fn,mode){
+  const u=($('un')?$('un').value:'').trim(), p=($('pw')?$('pw').value:''), m=$('amsg');
+  if(u.length<3){m.textContent='Username needs at least 3 characters.';return}
+  if(p.length<6){m.textContent='Password needs at least 6 characters.';return}
+  m.textContent='Working…'; m.className='msg';
+  rpc(fn,{p_username:u,p_password:p})
+   .then(j=>{saveAuth(j);toast('WELCOME, '+j.username);postScore(mode)})
+   .catch(e=>{m.textContent=e.message;m.className='msg'});
+}
+function postScore(mode,silent){
+  if(!TOKEN){if(!silent)paintAccount(mode);return}
+  const m=$('amsg'); if(m&&!silent){m.textContent='Posting…';m.className='msg'}
+  rpc('kr_submit_score',{p_token:TOKEN,p_score:depthOf(S.score),p_mode:mode||'dive'})
+   .then(()=>{if(m){m.textContent='Posted to the leaderboard.';m.className='msg ok'}
+     loadBoard(()=>{if(S.scr==='board')render()}); if(!silent)toast('SCORE POSTED')})
+   .catch(e=>{
+     if(/sign in again|expired/i.test(e.message)){dropAuth();paintAccount(mode);return}
+     if(m&&!silent){m.textContent=e.message;m.className='msg'}
+   });
+}
+
+/* ------------ boot ------------ */
+(function particles(){
+  const sea=$('sea');
+  for(let i=0;i<34;i++){
+    const d=document.createElement('div');d.className='pt';
+    d.style.left=(Math.random()*100)+'%';
+    d.style.top=(100+Math.random()*20)+'%';
+    d.style.opacity=(.15+Math.random()*.4).toFixed(2);
+    d.style.animationDuration=(16+Math.random()*22)+'s';
+    d.style.animationDelay=(-Math.random()*30)+'s';
+    sea.appendChild(d);
+  }
+})();
+paintSet();
+render();
+loadBoard(()=>{if(S.scr==='board')render()});
+fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
+  {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
+ .then(r=>r.ok?r.json():Promise.reject())
+ .then(rows=>{
+   const P=rows.filter(r=>r&&r.question&&r.subject&&Array.isArray(r.answers)&&r.answers.length>=5)
+     .map(r=>({s:r.subject,q:r.question,a:r.answers,d:r.play_date}));
+   if(P.length>=PROMPTS&&S.scr==='boat'){
+     SETS=pickToday(P,PROMPTS).map(x=>({s:x.s,q:x.q,a:x.a}));
+     render();
+   }
+ }).catch(()=>{});
 </script></body></html>
