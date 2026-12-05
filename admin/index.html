@@ -544,13 +544,15 @@ async function loadPeople(){
   }catch(e){say('pmsg','COULD NOT LOAD ACCOUNTS: '+e.message,'bad')}
 }
 function paintPeople(){
+  const me=String(localStorage.getItem('kr-em')||'').toLowerCase();
   $('people').innerHTML=(PEOPLE.length?PEOPLE.map(p=>{
     const role=ROLES.indexOf(String(p.role))>=0?String(p.role):'none';
-    const locked=role==='owner';
+    const isMe=String(p.email||'').toLowerCase()===me;
+    const locked=role==='owner'||isMe;
     const best=(p.best!=null&&p.best!=='')?'BEST '+Number(p.best).toLocaleString():'NO BOARD RUNS';
     const seen=p.last_seen?'LAST IN '+new Date(p.last_seen).toLocaleString():'NEVER SIGNED IN';
     let ctl;
-    if(locked)ctl='<span class="lock">LOCKED · OWNER</span>';
+    if(locked)ctl='<span class="lock">'+(role==='owner'?'LOCKED · OWNER':'THIS IS YOU')+'</span>';
     else{
       const opts=['viewer','editor','admin','none'].map(r=>{
         const dis=(r==='admin'&&ROLE!=='owner')||(role==='admin'&&ROLE!=='owner');
