@@ -124,6 +124,7 @@ body[data-screen="reveal"] #app{justify-content:flex-start;padding-top:calc(env(
 /* reveal */
 .reveal-ans{margin:8px 0 0;font-family:"Tiny5",monospace;font-size:clamp(34px,9.5vw,54px);
   line-height:1.1;letter-spacing:.03em;word-break:break-word;text-shadow:0 0 22px currentColor}
+.said{margin:14px 0 0;font-family:"Tiny5",monospace;font-size:12px;letter-spacing:.16em;color:var(--dim)}
 .tchips{display:inline-block;margin-top:20px;padding:8px 16px;--step:3px;clip-path:var(--notch);
   border:0;box-shadow:inset 0 0 0 2px currentColor;
   font-family:"Tiny5",monospace;font-size:12px;letter-spacing:.3em}
@@ -273,28 +274,51 @@ SETS=FALLBACK.slice();
 
 /* ------------ matching ------------ */
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
-  .replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|a|an) /,'');
-function lev(a,b){const d=[];for(let i=0;i<=a.length;i++)d[i]=[i];
-  for(let j=1;j<=b.length;j++)d[0][j]=j;
-  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)
-    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
-  return d[a.length][b.length]}
+  .replace(/&/g,' and ').replace(/[’']/g,'')
+  .replace(/[^a-z0-9]+/g,' ').trim().replace(/^(the|a|an) /,'');
+
+/* Damerau-Levenshtein — a swapped pair of letters ("hmlet") costs 1, not 2,
+   because that is exactly the slip a person makes while typing fast. */
+function dist(a,b){
+  const n=a.length,m=b.length;
+  if(!n)return m; if(!m)return n;
+  const d=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=0;i<=n;i++)d[i][0]=i;
+  for(let j=0;j<=m;j++)d[0][j]=j;
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){
+    const c=a[i-1]===b[j-1]?0:1;
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);
+  }
+  return d[n][m];
+}
+const wordsOf=s=>new Set(s.split(' ').filter(Boolean));
+
 function findAns(set,txt){
   const t=norm(txt); if(!t)return null;
-  const L=set.a.length; let best=null;
+  const tw=wordsOf(t);
+  let best=null;
   set.a.forEach((entry,i)=>{
-    const forms=String(entry).split('|');
-    forms.forEach(f=>{
+    String(entry).split('|').forEach(f=>{
       const m=norm(f); if(!m)return;
       let d;
-      if(m===t)d=0;
-      else if(m===t+'s'||m+'s'===t||m===t+'es')d=0;
-      else d=lev(m,t);
-      if(!best||d<best.d)best={i,d};
+      // plural / singular and "nile" vs "river nile" style padding are not typos
+      if(m===t||m===t+'s'||m+'s'===t||m===t+'es'||m+'es'===t)d=0;
+      else if(m.length>2&&t.length>2){
+        const mw=wordsOf(m);
+        const padded = mw.size<=tw.size ? [...mw].every(w=>tw.has(w)) : [...tw].every(w=>mw.has(w));
+        d = padded ? 0 : dist(m,t);
+      }
+      else d=dist(m,t);
+      const score=d/Math.max(m.length,1);
+      if(!best||score<best.score-1e-9||(Math.abs(score-best.score)<1e-9&&d<best.d))best={i,d,score,m};
     });
   });
-  const lim=t.length<=3?0:t.length<=7?1:2;
-  return best&&best.d<=lim?best.i:null;
+  if(!best)return null;
+  const len=best.m.length;
+  // room for sloppy typing, scaled to how long the answer is
+  const lim = len<=2?0 : len<=4?1 : len<=8?2 : 3;
+  return best.d<=lim?best.i:null;
 }
 const nm=(set,i)=>String(set.a[i]).split('|')[0];
 
@@ -354,7 +378,7 @@ function viewBoat(){
     '<p class="kicker">World Scholar’s Cup <span class="sep">·</span> '+d+'</p>'+
     '<h1 class="wordmark">KRILLION</h1>'+
     '<p class="sub">'+SETS.length+' prompts <em>·</em> 25 seconds each <em>·</em> rarer answers sink deeper</p>'+
-    '<details class="howto"><summary>▸ HOW TO PLAY</summary><div>Type one answer to each prompt before the clock runs out. Only answers on this game’s list count, so if yours is not there you can try again. The rarer the answer, the more points you score and the deeper you sink. Every point is ten metres.</div></details>'+
+    '<details class="howto"><summary>▸ HOW TO PLAY</summary><div>Type one answer to each prompt before the clock runs out. Only answers on this game’s list count, so if yours is not there you can try again. Spelling does not have to be perfect — a slip of a letter or two, a swapped pair, a missing accent or a stray “the” still counts as the answer you meant. The rarer the answer, the more points you score and the deeper you sink. Every point is ten metres.</div></details>'+
     tierLegend()+
     '<p class="free">FREE · NO SIGN UP <a id="toBoard">LEADERBOARD</a></p>'+
     '<button class="begin" id="begin">▼ BEGIN DESCENT ▼</button>'+
@@ -382,6 +406,7 @@ function viewReveal(){
   return '<div class="screen stage">'+
     '<p class="kicker">'+(r.timeout?'out of time':'answer locked')+'</p>'+
     '<div class="reveal-ans" style="color:'+col+'">'+esc(r.ans)+'</div>'+
+    (r.said&&norm(r.said)!==norm(r.ans)?'<p class="said">you typed “'+esc(r.said)+'” · read as “'+esc(r.ans)+'”</p>':'')+
     '<div><span class="tchips" style="color:'+col+'">'+(t?t.n:'NO ANSWER')+(t?' · '+t.p:' · 0')+'</span></div>'+
     '<p class="plus">+'+depthOf(r.pts).toLocaleString()+' m<small>'+r.pts+' points · total '+depthOf(S.score).toLocaleString()+' m</small></p>'+
     '<button class="btn" id="nxt">'+(S.i>=SETS.length-1?'SEE MY DIVE LOG':'SINK DEEPER ▼')+'</button>'+
