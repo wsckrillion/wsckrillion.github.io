@@ -375,6 +375,30 @@ function dist(a,b){
 }
 const wordsOf=s=>new Set(s.split(' ').filter(Boolean));
 
+/* Letters people actually swap when they type fast or spell by ear.
+   A substitution inside a group ("irak" for "iraq") is worth 0.6 of a
+   real edit, which is enough to break ties between two similar answers
+   without ever accepting a word that is further away. */
+const CONF=[['c','k','q'],['s','z'],['i','y'],['f','v'],['b','p'],['d','t'],['m','n'],['a','e'],['o','u'],['r','l'],['g','j']];
+function confCost(x,y){
+  if(x===y)return 0;
+  for(const g of CONF)if(g.indexOf(x)>=0&&g.indexOf(y)>=0)return .6;
+  return 1;
+}
+function wdist(a,b){
+  const n=a.length,m=b.length;
+  if(!n)return m; if(!m)return n;
+  const d=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=0;i<=n;i++)d[i][0]=i;
+  for(let j=0;j<=m;j++)d[0][j]=j;
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){
+    const c=confCost(a[i-1],b[j-1]);
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+c);
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+.6);
+  }
+  return d[n][m];
+}
+
 function findAns(set,txt){
   const t=norm(txt); if(!t)return null;
   const tw=wordsOf(t);
@@ -391,8 +415,9 @@ function findAns(set,txt){
         d = padded ? 0 : dist(m,t);
       }
       else d=dist(m,t);
-      const score=d/Math.max(m.length,1);
-      if(!best||score<best.score-1e-9||(Math.abs(score-best.score)<1e-9&&d<best.d))best={i,d,score,m};
+      const w=d===0?0:wdist(m,t);   // 0 also covers plurals and nile / river nile padding
+      const score=w/Math.max(m.length,1);
+      if(!best||score<best.score-1e-9||(Math.abs(score-best.score)<1e-9&&d<best.d))best={i,d,w,score,m};
     });
   });
   if(!best)return null;
