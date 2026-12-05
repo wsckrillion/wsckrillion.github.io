@@ -185,6 +185,63 @@ label.f{display:block;margin-top:14px;font-family:"Tiny5",monospace;font-size:10
   background:#0d1e37;box-shadow:inset 0 0 0 2px var(--line);color:#fff;
   font-family:"Tiny5",monospace;font-size:12px;letter-spacing:.22em;padding:12px 20px;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* ================= deeper water ================= */
+.ray{display:block;position:absolute;top:-35%;width:22vw;height:150%;
+  background:linear-gradient(180deg,rgba(130,220,255,.20),rgba(130,220,255,0) 74%);
+  filter:blur(16px);transform-origin:top center;animation:sway 15s ease-in-out infinite alternate;opacity:.8}
+@keyframes sway{from{transform:rotate(-8deg) translateX(-2vw)}to{transform:rotate(8deg) translateX(2vw)}}
+.sea:after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle at 28% 38%,rgba(125,225,255,.13),transparent 44%),
+                   radial-gradient(circle at 72% 60%,rgba(125,225,255,.10),transparent 46%),
+                   radial-gradient(circle at 45% 84%,rgba(125,225,255,.09),transparent 42%);
+  background-size:170% 170%;animation:caustic 24s ease-in-out infinite alternate}
+@keyframes caustic{from{transform:translate3d(-3%,-2%,0) scale(1.04)}to{transform:translate3d(3%,2%,0) scale(1.12)}}
+.pt{box-shadow:0 0 6px rgba(150,225,255,.7)}
+/* logo glitch */
+.wordmark{position:relative;animation:glitch 8s steps(1) infinite}
+@keyframes glitch{
+  0%,90%,100%{text-shadow:-4px 0 0 rgba(255,79,139,.95),4px 0 0 rgba(63,211,255,.95),0 8px 30px rgba(10,40,80,.35);transform:none}
+  91%{text-shadow:-9px 0 0 rgba(255,79,139,.95),9px 0 0 rgba(63,211,255,.95);transform:translateX(2px) skewX(-1.4deg)}
+  93%{text-shadow:-2px 0 0 rgba(255,79,139,.95),2px 0 0 rgba(63,211,255,.95);transform:translateX(-3px)}
+  95%{text-shadow:-11px 0 0 rgba(255,79,139,.9),11px 0 0 rgba(63,211,255,.9);transform:translateX(1px) skewX(1deg)}
+  97%{text-shadow:-4px 0 0 rgba(255,79,139,.95),4px 0 0 rgba(63,211,255,.95);transform:none}
+}
+/* glass-ish card with corner brackets */
+.stage{position:relative;
+  background:linear-gradient(180deg,rgba(14,32,60,.96),rgba(7,16,32,.97));
+  box-shadow:inset 0 0 0 1px rgba(96,158,220,.26),0 30px 70px -38px rgba(0,190,255,.75)}
+.stage:before,.stage:after{content:"";position:absolute;width:16px;height:16px;pointer-events:none;
+  border:2px solid rgba(63,211,255,.7)}
+.stage:before{top:7px;left:7px;border-right:0;border-bottom:0}
+.stage:after{bottom:7px;right:7px;border-left:0;border-top:0}
+.prompt{text-shadow:0 2px 24px rgba(60,150,220,.35)}
+/* button sheen */
+.begin{position:relative;overflow:hidden}
+.begin:after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(100deg,transparent 32%,rgba(150,240,255,.18) 46%,transparent 62%);
+  transform:translateX(-130%);animation:sheen 5s ease-in-out infinite}
+@keyframes sheen{0%,62%{transform:translateX(-130%)}84%,100%{transform:translateX(130%)}}
+/* clock progress rail */
+.clock{position:relative;--p:1;padding-bottom:14px}
+.clock:after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:0;height:3px;
+  width:min(220px,58vw);background:rgba(31,58,102,.9)}
+.clock:before{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:0;height:3px;z-index:1;
+  width:calc(min(220px,58vw) * var(--p,1));
+  background:linear-gradient(90deg,var(--cyan),var(--pink));
+  box-shadow:0 0 10px rgba(63,211,255,.65);transition:width .85s linear}
+/* hud hairline + pips */
+.hud:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(63,211,255,.55),transparent)}
+.dots i.on{box-shadow:inset 0 0 0 2px #ffe08a,0 0 10px rgba(255,207,74,.65)}
+.dots i.cur{box-shadow:inset 0 0 0 2px #ff8fb4,0 0 14px rgba(255,79,139,.8);animation:pip 1.1s infinite}
+.tiers i{box-shadow:0 0 8px currentColor}
+.badge{display:inline-block;margin:6px 0 0;padding:7px 14px;--step:3px;clip-path:var(--notch);
+  font-family:"Tiny5",monospace;font-size:11px;letter-spacing:.3em;color:#062438;background:var(--cyan)}
+.log li{transition:background .2s}
+.log li:hover{background:rgba(63,211,255,.05)}
+.answerbar{box-shadow:0 -30px 60px -30px rgba(0,170,255,.35)}
+body.reduce *{animation-duration:0s!important;animation-iteration-count:1!important;transition:none!important}
+
 @media(min-width:640px){#app{padding-top:46px}}
 @media(max-width:360px){.answerbar{gap:6px}.answerbar button{padding:0 16px;font-size:12px}}
 
@@ -259,6 +316,13 @@ const today=new Date().toISOString().slice(0,10);
 const dayN=Math.floor(Date.now()/864e5);
 const sample=(a,n)=>{if(a.length<=n)return a.slice();const o=[];for(let k=0;k<n;k++)o.push(a[(dayN*n+k)%a.length]);return o};
 const pickToday=(a,n)=>{const t=a.filter(x=>x.d===today).slice(0,n);return t.concat(sample(a.filter(x=>x.d!==today),n-t.length)).slice(0,n)};
+/* auto-cycle OFF → freeze on the newest hand-picked set instead of today’s rows */
+const pickLatest=(a,n)=>{
+  const ds=a.map(x=>x.d).filter(Boolean).sort().pop();
+  const t=ds?a.filter(x=>x.d===ds):[];
+  return t.slice(0,n).concat(sample(a.filter(x=>x.d!==ds),Math.max(0,n-t.length))).slice(0,n);
+};
+let SETMODE='auto';
 
 let SETS=[];
 const FALLBACK=[
@@ -348,9 +412,10 @@ function startClock(){
 }
 function paintClock(){
   const el=$('clock'); if(!el)return;
-  if(S.phase==='off'){el.innerHTML='∞<small>timer off</small>';el.classList.remove('low');return}
-  if(S.phase==='ready'){el.innerHTML=S.left+'<small>the clock starts in</small>';el.classList.remove('low');return}
+  if(S.phase==='off'){el.innerHTML='∞<small>timer off</small>';el.classList.remove('low');el.style.setProperty('--p',0);return}
+  if(S.phase==='ready'){el.innerHTML=S.left+'<small>the clock starts in</small>';el.classList.remove('low');el.style.setProperty('--p',1);return}
   el.innerHTML=S.left+'<small>sec</small>';
+  el.style.setProperty('--p',Math.max(0,Math.min(1,S.left/TIER_SECS)));
   el.classList.toggle('low',S.left<=5);
 }
 function timeUp(){
@@ -382,7 +447,7 @@ function viewBoat(){
     tierLegend()+
     '<p class="free">FREE · NO SIGN UP <a id="toBoard">LEADERBOARD</a></p>'+
     '<button class="begin" id="begin">▼ BEGIN DESCENT ▼</button>'+
-    '<p class="stats"><span>DIVE #<b>'+(dives+1)+'</b></span><span>DIVES <b>'+dives+'</b></span><span>BEST <b>'+depthOf(best).toLocaleString()+' m</b></span></p>'+
+    '<p class="stats"><span>DIVE #<b>'+(dives+1)+'</b></span><span>DIVES <b>'+dives+'</b></span><span>BEST <b>'+depthOf(best).toLocaleString()+' m</b></span><span>SET <b>'+(SETMODE==='auto'?'AUTO':'MANUAL')+'</b></span></p>'+
     '<div class="footrow"><button id="openSet">SETTINGS</button><span>KRILLION</span><button id="toBoard2">RANKS</button></div>'+
   '</div>';
 }
@@ -431,7 +496,8 @@ function viewResult(){
   return '<div class="screen">'+
     '<p class="kicker">DIVE #'+dives+' COMPLETE</p>'+
     '<div class="big-score">'+depthOf(S.score).toLocaleString()+'<span>m</span></div>'+
-    '<p class="secline">'+S.score+' points · '+rankName(S.score)+' · DEEPER THAN '+pct+'% OF THE KRILLION</p>'+
+    '<p class="secline"><span class="badge">'+rankName(S.score)+'</span></p>'+
+    '<p class="secline">'+S.score+' points · DEEPER THAN '+pct+'% OF THE KRILLION</p>'+
     (best===S.score&&S.score>0?'<p class="secline" style="color:#8ee6a4">NEW PERSONAL BEST</p>':'')+
     '<ul class="log">'+rows+'</ul>'+
     '<details class="allspec"><summary>▸ EVERY ANSWER ON THE LIST</summary><div class="wrap">'+spec+'</div></details>'+
@@ -602,9 +668,16 @@ fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
  .then(rows=>{
    const P=rows.filter(r=>r&&r.question&&r.subject&&Array.isArray(r.answers)&&r.answers.length>=5)
      .map(r=>({s:r.subject,q:r.question,a:r.answers,d:r.play_date}));
-   if(P.length>=PROMPTS&&S.scr==='boat'){
-     SETS=pickToday(P,PROMPTS).map(x=>({s:x.s,q:x.q,a:x.a}));
-     render();
-   }
+   return fetch(SB_URL+'/rest/v1/app_state?select=value&key=eq.auto_cycle',
+     {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
+     .then(r=>r.ok?r.json():[]).catch(()=>[])
+     .then(st=>{
+       SETMODE=(!st||!st.length||st[0].value!=='off')?'auto':'manual';
+       document.body.dataset.mode=SETMODE;
+       if(P.length>=PROMPTS&&S.scr==='boat'){
+         SETS=(SETMODE==='auto'?pickToday(P,PROMPTS):pickLatest(P,PROMPTS)).map(x=>({s:x.s,q:x.q,a:x.a}));
+         render();
+       }
+     });
  }).catch(()=>{});
 </script></body></html>
