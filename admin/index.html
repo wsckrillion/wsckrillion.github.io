@@ -132,9 +132,11 @@ td.n{white-space:nowrap;font-family:"Tiny5",monospace;font-size:11px;letter-spac
 <div id="login" class="card">
   <h2>SIGN IN</h2>
   <p class="hint">Control room accounts only. The public game stays open to everyone.</p>
-  <label>Email</label><input id="em" type="email" value="cp03034@outlook.com" autocomplete="username">
-  <label>Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="Password">
-  <button id="si">SIGN IN</button>
+  <form id="loginForm" autocomplete="on">
+    <label for="em">Email</label><input id="em" name="email" type="email" value="cp03034@outlook.com" autocomplete="username" required>
+    <label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" placeholder="Password" required>
+    <button id="si" type="submit">SIGN IN</button>
+  </form>
   <div id="lmsg" class="msg"></div>
 </div>
 
@@ -609,7 +611,7 @@ async function doGenerate(){
   catch(e){say('msg','GENERATE FAILED: '+e.message,'bad')}
 }
 
-$('si').onclick=signIn;
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();signIn();});
 $('pw').onkeydown=e=>{if(e.key==='Enter')signIn()};
 $('sw').onclick=toggleCycle;
 $('ref').onclick=loadAll;$('rot').onclick=doRotate;$('gen').onclick=doGenerate;$('add').onclick=addQuestion;
