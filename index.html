@@ -45,6 +45,17 @@ body[data-screen="dive"] .hud,body[data-screen="reveal"] .hud{opacity:1;transfor
 .hcell span{display:block;font-family:"Tiny5",monospace;font-size:10px;letter-spacing:.34em;color:var(--dim)}
 .hcell b{display:block;font-family:"Tiny5",monospace;font-weight:400;font-size:22px;letter-spacing:.06em;margin-top:3px;color:#fff}
 .hcell.mid{text-align:center}.hcell.right{text-align:right}
+/* top-right icon dock */
+.dock{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:40;display:flex;gap:8px;
+  opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .25s,transform .25s}
+body[data-screen="boat"] .dock,body[data-screen="board"] .dock,body[data-screen="result"] .dock{opacity:1;transform:none;pointer-events:auto}
+.ico{width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;cursor:pointer;
+  background:rgba(8,20,40,.86);--step:3px;clip-path:var(--notch);color:#bfe6ff;
+  box-shadow:inset 0 0 0 1.5px rgba(63,211,255,.42);transition:color .18s,box-shadow .18s,transform .1s}
+.ico svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ico:hover,.ico:focus-visible{color:#fff;outline:none;box-shadow:inset 0 0 0 1.5px var(--cyan),0 0 20px -4px rgba(63,211,255,.85)}
+.ico:active{transform:translateY(1px)}
+.footline{margin:26px 0 0;text-align:center;font-family:"Tiny5",monospace;font-size:10px;letter-spacing:.4em;color:var(--dimmer)}
 /* layout */
 #app{position:relative;z-index:10;max-width:640px;margin:0 auto;
   padding:calc(env(safe-area-inset-top,0px) + 34px) 16px calc(env(safe-area-inset-bottom,0px) + 30px);
@@ -251,7 +262,51 @@ label.f{display:block;margin-top:14px;font-family:"Tiny5",monospace;font-size:10
 body.reduce *{animation-duration:0s!important;animation-iteration-count:1!important;transition:none!important}
 
 @media(min-width:640px){#app{padding-top:46px}}
-@media(max-width:360px){.answerbar{gap:6px}.answerbar button{padding:0 16px;font-size:12px}}
+/* ---------- mobile mode ---------- */
+@media(max-width:640px){
+  body{min-height:100dvh}
+  #app{min-height:100dvh;padding-left:14px;padding-right:14px;
+    padding-top:calc(env(safe-area-inset-top,0px) + 74px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 32px)}
+  body[data-screen="dive"] #app{padding-top:calc(env(safe-area-inset-top,0px) + 78px);padding-bottom:170px}
+  .hud{padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px}
+  .hcell span{font-size:9px;letter-spacing:.24em}
+  .hcell b{font-size:19px;margin-top:2px}
+  .wordmark{font-size:clamp(44px,16.5vw,72px);text-shadow:-3px 0 0 rgba(255,79,139,.9),3px 0 0 rgba(63,211,255,.9)}
+  .kicker{font-size:10px;letter-spacing:.26em}
+  .sub{font-size:14px;line-height:1.55}
+  .modeline{font-size:10px;letter-spacing:.16em;margin:8px 0 16px}
+  .prompt{font-size:clamp(25px,7.4vw,38px);line-height:1.16}
+  .clock{font-size:clamp(46px,15vw,70px);margin:20px 0 2px}
+  .dots{gap:4px}
+  .dots i{width:16px;height:16px}
+  .tiers{grid-template-columns:1fr;gap:6px}
+  .tiers li{font-size:11px;letter-spacing:.06em}
+  .stats{flex-wrap:wrap;gap:10px 16px;font-size:11px;letter-spacing:.2em}
+  .teleports{flex-direction:column;gap:8px}
+  .teleport{width:100%;text-align:center;box-sizing:border-box}
+  .begin{padding:clamp(17px,3vh,24px) 8px;font-size:clamp(15px,4.6vw,20px)}
+  .log .a{font-size:15px;line-height:1.45}
+  .log .pts{font-size:15px}
+  .answerbar{gap:8px;padding:16px 12px calc(14px + env(safe-area-inset-bottom))}
+  .answerbar input{font-size:16px;padding:14px 14px}
+  .answerbar button{padding:0 18px;font-size:12px;letter-spacing:.22em}
+  .modal{padding:14px;align-items:flex-end}
+  .modal .box{max-width:none;padding:20px}
+  .ico{width:38px;height:38px}
+  .ico svg{width:18px;height:18px}
+  .dock{top:calc(env(safe-area-inset-top,0px) + 8px);right:10px;gap:7px}
+}
+@media(max-width:400px){
+  .wordmark{font-size:clamp(38px,15.5vw,54px)}
+  .hcell.mid span{letter-spacing:.16em}
+  .hcell b{font-size:17px}
+  .free{font-size:10px;gap:10px;flex-wrap:wrap}
+  .stats b{font-size:11px}
+}
+@media(hover:none){
+  .begin:after{animation:none}
+  .ico:hover{box-shadow:inset 0 0 0 1.5px rgba(63,211,255,.42)}
+}
 
 </style></head><body data-screen="boat">
 <div class="sea" id="sea"><div class="ray" style="left:22%"></div><div class="ray" style="left:58%;animation-delay:-4s"></div><div class="ray" style="left:78%;animation-delay:-8s"></div></div>
@@ -259,6 +314,14 @@ body.reduce *{animation-duration:0s!important;animation-iteration-count:1!import
   <div class="hcell"><span>DEPTH</span><b id="hDepth">0 m</b></div>
   <div class="hcell mid"><span>PROMPT</span><b id="hPrompt">1 OF 7</b></div>
   <div class="hcell right"><span>SCORE</span><b id="hScore">0</b></div>
+</div>
+<div class="dock" id="dock">
+  <button class="ico" id="icoRanks" type="button" aria-label="Leaderboard" title="Ranks">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M8.2 13.9 7 22l5-3 5 3-1.2-8.1"/></svg>
+  </button>
+  <button class="ico" id="icoSet" type="button" aria-label="Settings" title="Settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
 </div>
 <main id="app"></main>
 <div class="modal" id="modal"><div class="box">
@@ -494,7 +557,7 @@ function viewBoat(){
     '<div class="teleports"><a class="teleport" href="/arcade/">⇄ ARCADE · ALL GAMES</a>'+
     '<a class="teleport" href="/abyss/">▼ KRILLION ABYSS · ENDLESS DIVE</a></div>'+
     '<p class="stats"><span>DIVE #<b>'+(dives+1)+'</b></span><span>DIVES <b>'+dives+'</b></span><span>BEST <b>'+depthOf(best).toLocaleString()+' m</b></span><span>SET <b>'+(SETMODE==='auto'?'AUTO':'MANUAL')+'</b></span></p>'+
-    '<div class="footrow"><button id="openSet">SETTINGS</button><span>KRILLION</span><button id="toBoard2">RANKS</button></div>'+
+    '<p class="footline">KRILLION · WORLD SCHOLAR’S CUP</p>'+
   '</div>';
 }
 function viewDive(){
@@ -602,6 +665,8 @@ function render(){
 function bind(){
   const b=$('begin'); if(b)b.onclick=beginDive;
   const ao=$('openSet'); if(ao)ao.onclick=()=>$('modal').classList.add('on');
+  const is=$('icoSet'); if(is)is.onclick=()=>$('modal').classList.add('on');
+  const ir=$('icoRanks'); if(ir)ir.onclick=()=>{S.scr='board';render();loadBoard(()=>{if(S.scr==='board')render()})};
   ['toBoard','toBoard2'].forEach(id=>{const el=$(id);if(el)el.onclick=()=>{S.scr='board';loadBoard(render)}});
   const nxt=$('nxt'); if(nxt)nxt.onclick=()=>{S.i++;if(S.i>=SETS.length)finish();else{S.scr='dive';render();startClock()}};
   const frm=$('frm');
