@@ -660,7 +660,8 @@ const rpc=(fn,args)=>fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',
   headers:{apikey:SB_KEY,'Content-Type':'application/json'},
   body:JSON.stringify(args||{}),cache:'no-store'})
  .then(async r=>{const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
-   if(!r.ok){const m=(j&&(j.message||j.hint||j.error_description))||'Something went wrong.';throw new Error(m)}
+   if(!r.ok){const m=(j&&(j.message||j.hint||j.error_description||j.error))||'Something went wrong.';throw new Error(m)}
+   if(j&&j.ok===false)throw new Error(j.error||'That did not work - try again.');
    return j});
 function loadBoard(cb){sbGet('scores?select=name,score,mode&mode=in.(dive,time)&order=score.desc&limit=60')
   .then(r=>{LB=Array.isArray(r)?r:[];if(cb)cb()})
