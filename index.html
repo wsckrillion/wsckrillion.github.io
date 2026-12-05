@@ -533,7 +533,7 @@ function viewBoard(){
   const list=rows.slice(0,25).map((r,i)=>{
     const mine=USER&&String(r.name).toLowerCase()===String(USER).toLowerCase();
     return '<div class="lbrow'+(mine?' me':'')+'"><span class="rank">'+(i+1)+'</span>'+
-      '<span class="nm">'+esc(r.name)+'</span><span class="sc">'+(+r.score).toLocaleString()+' m</span></div>';
+      '<span class="nm">'+esc(r.name)+'</span><span class="sc">'+(+r.score).toLocaleString()+(r.mode==='time'?' pts':' m')+'</span></div>';
   }).join('')||'<p class="secline">No dives yet — be the first.</p>';
   return '<div class="screen">'+
     '<p class="kicker">Season one</p>'+
