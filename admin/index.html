@@ -87,6 +87,9 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .qmeta{font-family:"Tiny5",monospace;font-size:9.5px;letter-spacing:.16em;color:var(--dimmer);margin-top:6px}
 .qans{font-size:12.5px;color:#8fb0cc;margin-top:7px;line-height:1.6;word-break:break-word}
 .qrow button{margin:0;flex:none;padding:8px 12px;font-size:10px}
+.qrow.editing{background:rgba(24,52,88,.55);padding:14px 12px;border-left:2px solid var(--cyan)}
+.qrow.editing .qbody{display:grid;gap:6px}
+.lbl{font-size:10px;letter-spacing:.16em;color:var(--dim)}
 .today{color:var(--gold)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:9px 6px;border-bottom:1px solid rgba(31,58,102,.7);vertical-align:top}
@@ -149,6 +152,8 @@ td.n{white-space:nowrap;font-family:"Tiny5",monospace;font-size:11px;letter-spac
       <button class="g" id="ref">REFRESH</button>
       <button class="g" id="rot">ROTATE TODAY NOW</button>
       <button class="g" id="gen">GENERATE 2 QUESTIONS</button>
+      <button class="g" id="exjson">EXPORT LIBRARY</button>
+      <button class="g" id="excsv">EXPORT BOARD CSV</button>
       <button class="d" id="so">SIGN OUT</button>
     </div>
     <div id="msg" class="msg"></div>
@@ -225,6 +230,28 @@ td.n{white-space:nowrap;font-family:"Tiny5",monospace;font-size:11px;letter-spac
     <div id="lbmsg" class="msg"></div>
     <table><thead><tr><th>#</th><th>NAME</th><th>SCORE</th><th>MODE</th><th>WHEN</th><th></th></tr></thead><tbody id="lb"></tbody></table>
   </div>
+
+  <div class="card" id="playerscard">
+    <h2>GAME ACCOUNTS</h2>
+    <p class="hint">Everyone who signed up inside the game. Reset a password when someone is locked out — that also signs them out everywhere — or delete the account and its board runs together. Control-room logins live above, in PEOPLE &amp; ROLES.</p>
+    <div class="toolbar">
+      <input id="psearch" placeholder="search players…">
+      <span class="pill" id="plcount">0</span>
+      <button class="g" id="prref">REFRESH</button>
+    </div>
+    <table><thead><tr><th>NAME</th><th>JOINED</th><th>LAST IN</th><th>RUNS</th><th>BEST</th><th></th></tr></thead><tbody id="plist"></tbody></table>
+    <div id="plmsg" class="msg"></div>
+  </div>
+
+  <div class="card" id="logcard">
+    <h2>ACTIVITY</h2>
+    <p class="hint">Every change made from this room, newest first — useful when more than one person has a role.</p>
+    <div class="toolbar">
+      <span class="pill" id="logcount">0</span>
+      <button class="g" id="logref">REFRESH</button>
+    </div>
+    <table><thead><tr><th>WHEN</th><th>WHO</th><th>WHAT</th><th>DETAIL</th></tr></thead><tbody id="log"></tbody></table>
+  </div>
 </div>
 </main>
 <script>
@@ -287,6 +314,8 @@ function applyRole(){
   $('peoplecard').classList.toggle('hide',!canManage());
   $('lbaddrow').classList.toggle('hide',!canManage());
   $('addcard').classList.toggle('hide',!canEdit());
+  $('playerscard').classList.toggle('hide',!canManage());
+  $('logcard').classList.toggle('hide',!canManage());
   $('gen').classList.toggle('hide',!canEdit());
   const adm=$('nrole').querySelector('option[value="admin"]');
   if(adm){adm.disabled=ROLE!=='owner';if(adm.disabled&&$('nrole').value==='admin')$('nrole').value='viewer'}
@@ -295,7 +324,7 @@ function lock(message){
   clearTimeout(IDLE);IDLE=null;ROLE='none';
   $('panel').classList.add('hide');$('login').classList.remove('hide');
   $('pw').value='';$('stats').innerHTML='';$('qlist').innerHTML='';$('lb').innerHTML='';
-  $('people').innerHTML='';$('me').innerHTML='';PEOPLE=[];
+  $('people').innerHTML='';$('me').innerHTML='';PEOPLE=[];PLAYERS=[];$('plist').innerHTML='';$('log').innerHTML='';
   if(message)say('lmsg',message,'bad');
 }
 function armIdle(){
@@ -349,6 +378,7 @@ async function loadAll(){
   await loadPrompts();
   if(canManage())await loadPeople();
   await loadBoard();
+  if(canManage()){await loadPlayers();await loadLog();}
 }
 async function loadCycle(){
   try{
@@ -387,13 +417,28 @@ function paintPrompts(){
   $('qcount').textContent=rows.length+' / '+PROMPTS.length+' QUESTIONS';
   $('qlist').innerHTML=rows.map(p=>{
     const today=p.play_date?' <span class="today">· IN TODAY’S SET</span>':'';
+    if(EDIT_ID===p.id){
+      return '<div class="qrow editing"><div class="qid">#'+p.id+'</div><div class="qbody">'+
+        '<label class="lbl">QUESTION</label>'+
+        '<input id="eq" value="'+esc(p.question)+'">'+
+        '<label class="lbl">ANSWERS — one per line, most likely first</label>'+
+        '<textarea id="ea">'+esc((p.answers||[]).join('\n'))+'</textarea>'+
+        '<div class="toolbar"><button class="g" data-save="'+p.id+'">SAVE CHANGES</button>'+
+        '<button class="g" data-cancel="1">CANCEL</button></div>'+
+        '<div class="msg" id="emsg"></div>'+
+      '</div></div>';
+    }
     return '<div class="qrow"><div class="qid">#'+p.id+'</div><div class="qbody">'+
       '<div class="qq">'+esc(p.question)+'</div>'+
       '<div class="qmeta">'+esc(p.subject).toUpperCase()+' · '+(p.answers||[]).length+' ANSWERS'+today+'</div>'+
       '<div class="qans">'+(p.answers||[]).map(a=>esc(a)).join(' · ')+'</div>'+
-    '</div>'+(canEdit()?'<button class="d" data-del="'+p.id+'">DELETE</button>':'')+'</div>';
+    '</div>'+(canEdit()?'<button class="g" data-edit="'+p.id+'">EDIT</button><button class="d" data-del="'+p.id+'">DELETE</button>':'')+'</div>';
   }).join('')||'<p class="hint">Nothing matches.</p>';
   Array.from(document.querySelectorAll('[data-del]')).forEach(b=>b.onclick=()=>delPrompt(b.getAttribute('data-del'),b));
+  Array.from(document.querySelectorAll('[data-edit]')).forEach(b=>b.onclick=()=>startEdit(Number(b.getAttribute('data-edit'))));
+  Array.from(document.querySelectorAll('[data-save]')).forEach(b=>b.onclick=()=>savePrompt(b.getAttribute('data-save')));
+  const cb=document.querySelector('[data-cancel]');if(cb)cb.onclick=cancelEdit;
+  const ed=$('ea');if(ed)ed.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();savePrompt(EDIT_ID)}});
 }
 let UNDO_ROW=null,UNDO_T=null;
 function offerUndo(p){
@@ -421,6 +466,7 @@ async function delPrompt(id,btn){
   try{
     await api('/rest/v1/prompts?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}});
     PROMPTS=PROMPTS.filter(x=>String(x.id)!==String(id));paintPrompts();
+    note('prompt.delete','#'+id+' '+(p?p.question:''));
     offerUndo(p);
   }catch(e){btn.disabled=false;say('qmsg','DELETE FAILED: '+e.message,'bad')}
 }
@@ -492,6 +538,10 @@ function growAns(){
 async function addQuestion(){
   if($('add').disabled)return;
   const subject=$('subj').value,q=$('q').value.trim(),{list:answers}=parseAns();
+  if(q.length<3){say('amsg','THE QUESTION IS TOO SHORT.','bad');return}
+  if(!answers.length){say('amsg','ADD AT LEAST ONE ANSWER.','bad');return}
+  const dup=PROMPTS.find(x=>String(x.question).trim().toLowerCase()===q.toLowerCase());
+  if(dup&&!confirm('This already exists as #'+dup.id+':\n“'+dup.question+'”\n\nAdd it again anyway?'))return;
   say('amsg','ADDING…');
   try{
     const r=await fetch(SB_URL+'/rest/v1/prompts',{method:'POST',
@@ -500,6 +550,7 @@ async function addQuestion(){
     if(!r.ok){const t=await r.text();throw new Error(t.slice(0,160))}
     $('q').value='';$('ans').value='';$('ans').style.height='';paintAdd();
     say('amsg','ADDED “'+q+'” · '+answers.length+' ANSWERS. SUBJECT KEPT — TYPE THE NEXT ONE.','ok');
+    note('prompt.add',q);
     HIGHLIGHT=q.toLowerCase();
     await loadPrompts();
     const row=Array.from(document.querySelectorAll('#qlist .qrow'))
@@ -611,6 +662,118 @@ async function doGenerate(){
   catch(e){say('msg','GENERATE FAILED: '+e.message,'bad')}
 }
 
+/* ---------- activity note ---------- */
+const note=(action,detail)=>{
+  if(!canEdit())return;
+  api('/rest/v1/rpc/admin_note',{method:'POST',body:JSON.stringify({p_action:action,p_detail:detail||''})}).catch(()=>{});
+};
+
+/* ---------- export ---------- */
+function download(name,text,type){
+  const b=new Blob([text],{type:type||'application/json;charset=utf-8'});
+  const u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+const stamp=()=>new Date().toISOString().slice(0,10);
+function exportLibrary(){
+  download('krillion-library-'+stamp()+'.json',JSON.stringify({exported_at:new Date().toISOString(),count:PROMPTS.length,prompts:PROMPTS},null,2));
+  say('msg','EXPORTED '+PROMPTS.length+' QUESTIONS AS JSON.','ok');
+}
+function csvCell(v){const s=String(v==null?'':v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+async function exportBoard(){
+  try{
+    const rows=await api('/rest/v1/scores?select=name,score,mode,created_at&order=score.desc&limit=1000');
+    const lines=['rank,name,score,unit,mode,when'];
+    (rows||[]).forEach((r,i)=>lines.push([i+1,r.name,r.score,r.mode==='time'?'pts':'m',r.mode,r.created_at].map(csvCell).join(',')));
+    download('krillion-board-'+stamp()+'.csv',lines.join('\n'),'text/csv;charset=utf-8');
+    say('msg','EXPORTED '+(rows||[]).length+' BOARD ROWS AS CSV.','ok');
+  }catch(e){say('msg','EXPORT FAILED: '+e.message,'bad')}
+}
+
+/* ---------- game accounts ---------- */
+let PLAYERS=[];
+async function loadPlayers(){
+  if(!canManage())return;
+  try{
+    const rows=await api('/rest/v1/rpc/admin_players',{method:'POST',body:'{}'});
+    PLAYERS=Array.isArray(rows)?rows:[];paintPlayers();
+  }catch(e){say('plmsg','COULD NOT LOAD PLAYERS: '+e.message,'bad')}
+}
+function paintPlayers(){
+  const q=($('psearch').value||'').trim().toLowerCase();
+  const rows=PLAYERS.filter(p=>!q||String(p.username).toLowerCase().includes(q));
+  $('plcount').textContent=rows.length+' / '+PLAYERS.length+' PLAYERS';
+  $('plist').innerHTML=rows.length?rows.map(p=>{
+    const joined=p.created_at?new Date(p.created_at).toLocaleDateString():'—';
+    const seen=p.last_login?new Date(p.last_login).toLocaleString():'NEVER';
+    const best=p.best==null?'—':Number(p.best).toLocaleString();
+    return '<tr><td><b>'+esc(p.username)+'</b></td><td class="n">'+esc(joined)+'</td><td class="n">'+esc(seen)+'</td>'+
+      '<td class="n">'+Number(p.runs||0)+'</td><td class="n">'+best+'</td>'+
+      '<td style="white-space:nowrap"><button class="g" data-pw="'+esc(p.id)+'" data-nm="'+esc(p.username)+'">RESET PW</button>'+
+      '<button class="d" data-pdel="'+esc(p.id)+'" data-nm="'+esc(p.username)+'">DELETE</button></td></tr>';
+  }).join(''):'<tr><td colspan="6" class="hint">No players match.</td></tr>';
+  Array.from(document.querySelectorAll('[data-pw]')).forEach(b=>b.onclick=()=>resetPlayer(b.getAttribute('data-pw'),b.getAttribute('data-nm')));
+  Array.from(document.querySelectorAll('[data-pdel]')).forEach(b=>b.onclick=()=>deletePlayer(b.getAttribute('data-pdel'),b.getAttribute('data-nm')));
+}
+async function resetPlayer(id,name){
+  const pw=prompt('New password for “'+name+'” — at least 6 characters.\nTheir old sessions are signed out.');
+  if(pw===null)return;
+  if(pw.length<6){say('plmsg','PASSWORD MUST BE AT LEAST 6 CHARACTERS.','bad');return}
+  say('plmsg','RESETTING…');
+  try{
+    await api('/rest/v1/rpc/admin_player_reset',{method:'POST',body:JSON.stringify({p_id:id,p_password:pw})});
+    say('plmsg','PASSWORD CHANGED FOR '+name+' — TELL THEM THE NEW ONE.','ok');
+  }catch(e){say('plmsg','RESET FAILED: '+e.message,'bad')}
+}
+async function deletePlayer(id,name){
+  if(!confirm('Delete the account “'+name+'” and every board row with that name? This cannot be undone.'))return;
+  say('plmsg','DELETING…');
+  try{
+    const r=await api('/rest/v1/rpc/admin_player_delete',{method:'POST',body:JSON.stringify({p_id:id})});
+    say('plmsg','DELETED '+name+' · '+(r.scores||0)+' BOARD ROW(S) REMOVED.','ok');
+    await loadPlayers();await loadBoard();await loadLog();
+  }catch(e){say('plmsg','DELETE FAILED: '+e.message,'bad')}
+}
+
+/* ---------- activity log ---------- */
+async function loadLog(){
+  if(!canManage())return;
+  try{
+    const rows=await api('/rest/v1/rpc/admin_log_list',{method:'POST',body:JSON.stringify({p_limit:40})});
+    const list=Array.isArray(rows)?rows:[];
+    $('logcount').textContent=list.length+' EVENTS';
+    $('log').innerHTML=list.length?list.map(r=>'<tr><td class="n">'+new Date(r.at).toLocaleString()+'</td><td>'+esc(r.actor||'—')+'</td><td>'+esc(r.action)+'</td><td>'+esc(r.detail||'')+'</td></tr>').join('')
+      :'<tr><td colspan="4" class="hint">Nothing logged yet.</td></tr>';
+  }catch(e){say('msg','LOG FAILED: '+e.message,'bad')}
+}
+
+/* ---------- question editing ---------- */
+let EDIT_ID=null;
+function startEdit(id){EDIT_ID=id;paintPrompts();const el=$('eq');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
+function cancelEdit(){EDIT_ID=null;paintPrompts()}
+async function savePrompt(id){
+  const q=$('eq').value.trim();
+  const answers=$('ea').value.split(/[\n;]+/).map(x=>x.trim()).filter(Boolean);
+  if(q.length<3){say('emsg','THE QUESTION IS TOO SHORT.','bad');return}
+  if(answers.length<2){say('emsg','KEEP AT LEAST 2 ANSWERS.','bad');return}
+  say('emsg','SAVING…');
+  try{
+    await api('/rest/v1/prompts?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({question:q,answers:answers})});
+    EDIT_ID=null;
+    say('qmsg','SAVED #'+id+' · '+answers.length+' ANSWERS.','ok');
+    note('prompt.update','#'+id+' '+q);
+    HIGHLIGHT=q.toLowerCase();
+    await loadPrompts();
+  }catch(e){say('emsg','SAVE FAILED: '+e.message,'bad')}
+}
+
+/* ---------- boot additions ---------- */
+$('exjson').onclick=exportLibrary;
+$('excsv').onclick=exportBoard;
+$('prref').onclick=loadPlayers;
+$('logref').onclick=loadLog;
+$('psearch').oninput=paintPlayers;
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();signIn();});
 $('pw').onkeydown=e=>{if(e.key==='Enter')signIn()};
 $('sw').onclick=toggleCycle;
