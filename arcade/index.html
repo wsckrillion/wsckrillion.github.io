@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Krillion Arcade — two cabinets, four modes. Teleport into any Krillion game.">
+<meta name="description" content="Krillion Arcade — two games: Krillion Deep and Krillion Abyss.">
 <title>Krillion Arcade · pick your cabinet</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Tiny5&family=Pixelify+Sans:wght@400;500;600;700&display=swap');
@@ -120,7 +120,7 @@ h1 em{font-style:normal;color:transparent;background:linear-gradient(180deg,#ffd
   </div>
 
   <header class="hero">
-    <p class="eyebrow">WORLD SCHOLAR’S CUP · TWO CABINETS · FOUR MODES</p>
+    <p class="eyebrow">WORLD SCHOLAR’S CUP · TWO GAMES · ONE TRENCH</p>
     <h1>PICK A<br><em>CABINET.</em></h1>
     <p class="lede">Two different games, one trench. <b>Deep</b> is the question game — type fast, spell loosely. <b>Abyss</b> is the reflex game — steer, dodge, do not blink. Play whichever you feel like today.</p>
   </header>
@@ -130,9 +130,6 @@ h1 em{font-style:normal;color:transparent;background:linear-gradient(180deg,#ffd
   <div class="sec">GAMES <span>THE ACTUAL GAMES · OPEN TO EVERYONE</span></div>
   <main class="list" id="games"></main>
 
-  <div class="sec">DEEP · DIVE MODES <span>ONE GAME, FOUR TEMPOS</span></div>
-  <main class="list" id="list"></main>
-
   <div class="foot">
     <div>
       <a class="ghost" href="/">◂ BACK TO THE BOAT</a>
@@ -141,7 +138,7 @@ h1 em{font-style:normal;color:transparent;background:linear-gradient(180deg,#ffd
       &nbsp;
       <a class="ghost" href="/#board">RANKS</a>
     </div>
-    <div class="hint">PRESS <kbd>1</kbd><kbd>2</kbd> FOR A GAME · <kbd>3</kbd>–<kbd>6</kbd> FOR A MODE · <kbd>ESC</kbd> TO STAY PUT</div>
+    <div class="hint">PRESS <kbd>1</kbd> OR <kbd>2</kbd> TO PICK A GAME · <kbd>ESC</kbd> TO STAY PUT</div>
   </div>
 </div>
 
@@ -153,20 +150,9 @@ const GAMES=[
   {k:'abyss',i:'02', n:'KRILLION ABYSS', href:'/abyss/', b:'The reflex game. You are a krill in a trench: steer, swallow plankton, dodge jellyfish. The current never stops speeding up.',
    meta:['ENDLESS','ONE LIFE','KEYBOARD OR TOUCH'],tag:'NEW'}
 ];
-const MODES=[
-  {k:'classic' ,i:'01',n:'CLASSIC DIVE',b:'The everyday run. Seven prompts, thirty seconds each — long enough to think, short enough to panic.',
-   meta:['7 PROMPTS','30S EACH'],tag:''},
-  {k:'blitz'   ,i:'02',n:'BLITZ',b:'Fourteen seconds a prompt. No second thoughts, no time to spell it twice. Pure reflex.',
-   meta:['7 PROMPTS','14S EACH'],tag:'FAST'},
-  {k:'marathon',i:'03',n:'MARATHON',b:'Fourteen prompts at forty-five seconds. Stamina test — the clock stops being the enemy, fatigue is.',
-   meta:['14 PROMPTS','45S EACH'],tag:'LONG'},
-  {k:'zen'     ,i:'04',n:'ZEN',b:'No clock at all. Sit with the question, build the best answer you can, sink at your own pace.',
-   meta:['7 PROMPTS','NO TIMER'],tag:'CALM'}
-];
 const $=id=>document.getElementById(id);
 /* ticker */
 (()=>{const line=GAMES.map(m=>'<span>'+m.i+' '+m.n+'</span><b>◆</b>').join('')+
-  MODES.map(m=>'<span>'+m.i+' '+m.n+'</span><b>◆</b>').join('')+
   '<span>SPELLING DOES NOT HAVE TO BE PERFECT</span><b>◆</b><span>RARER ANSWERS SINK DEEPER</span><b>◆</b>'+
   '<span>ONE POINT = TEN METRES IN DEEP</span><b>◆</b>';
   $('tk').innerHTML=line+line;})();
@@ -179,23 +165,12 @@ $('games').innerHTML=GAMES.map(m=>
       '<span class="meta">'+m.meta.map(x=>'<span>'+x+'</span>').join('')+'</span>'+
     '</span>'+
     '<span class="go">PLAY <i>→</i></span></a>').join('');
-/* modes */
-$('list').innerHTML=MODES.map(m=>{
-  return '<a class="row small" href="/?mode='+m.k+'" data-k="'+m.k+'">'+
-    '<span class="idx">'+m.i+'</span>'+
-    '<span class="body"><span class="name">'+m.n+(m.tag?'<span class="tag">'+m.tag+'</span>':'')+'</span>'+
-      '<p class="blurb">'+m.b+'</p>'+
-      '<span class="meta">'+m.meta.map(x=>'<span>'+x+'</span>').join('')+'<span>YOUR BEST · <b id="best-'+m.k+'">—</b></span></span>'+
-    '</span>'+
-    '<span class="go">TELEPORT <i>→</i></span></a>';
-}).join('');
-
 /* personal bests from the games' shared storage */
 try{
   const best=+(localStorage.getItem('kr-best')||0);
   if(best>0){
-    const m=best*10;
-    document.querySelectorAll('[id^="best-"]').forEach(el=>el.textContent=m.toLocaleString()+' m');
+    const deep=document.querySelector('[data-g="deep"] .meta');
+    if(deep)deep.insertAdjacentHTML('beforeend','<span style="color:var(--gold)">YOUR BEST · '+(best*10).toLocaleString()+' m</span>');
   }
   const ab=+(localStorage.getItem('kr-abyss-best')||0);
   if(ab>0){
@@ -209,7 +184,6 @@ document.addEventListener('keydown',e=>{
   const n=parseInt(e.key,10);
   if(n===1)location.href=GAMES[0].href;
   if(n===2)location.href=GAMES[1].href;
-  if(n>=3&&n<=6)location.href='/?mode='+MODES[n-3].k;
   if(e.key==='Escape')location.href='/';
 });
 </script>
