@@ -23,6 +23,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
   background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,transparent 1px 3px)}
 
 /* ---------- hud ---------- */
+.hud .mid{position:absolute;left:50%;top:0;transform:translateX(-50%);text-align:center}
 .hud{position:fixed;z-index:6;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;
   gap:14px;padding:16px 18px;pointer-events:none;font-family:"Tiny5",monospace}
 .hud .blk{letter-spacing:.24em}
@@ -71,6 +72,7 @@ a{color:var(--cyan)}
 
 <div class="hud">
   <div class="blk"><span class="k">DEPTH</span><span class="v" id="hDepth">0<i>M</i></span></div>
+  <div class="blk mid"><span class="k">CURRENT</span><span class="v" id="hSpeed">0<i>%</i></span></div>
   <div class="blk right"><span class="k">BEST</span><span class="v" id="hBest">0<i>M</i></span></div>
 </div>
 
@@ -150,8 +152,9 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 let drag=null;
-cv.addEventListener('pointerdown',e=>{drag=e.clientX});
-cv.addEventListener('pointermove',e=>{if(drag!=null)S.x=(e.clientX-PAD)/(W-PAD*2)});
+addEventListener('pointerdown',e=>{drag=e.clientX});
+addEventListener('pointermove',e=>{if(drag!=null)S.x=(e.clientX-PAD)/(W-PAD*2)},{passive:true});
+addEventListener('pointercancel',()=>{drag=null});
 addEventListener('pointerup',()=>{drag=null});
 
 /* ---------- spawn ---------- */
@@ -182,19 +185,34 @@ function jelly(j,t){
   ctx.restore();
 }
 function krill(x,y,t){
-  const L=13;
+  const L=19;
   ctx.save();ctx.translate(x,y);
-  // trail
-  const tg=ctx.createLinearGradient(0,-40,0,6);
-  tg.addColorStop(0,'rgba(63,211,255,0)');tg.addColorStop(1,'rgba(63,211,255,.35)');
-  ctx.fillStyle=tg;ctx.fillRect(-1.2,-40,2.4,44);
+  // halo
+  const hg=ctx.createRadialGradient(0,0,1,0,0,L*2.6);
+  hg.addColorStop(0,'rgba(120,235,255,.30)');hg.addColorStop(.5,'rgba(63,211,255,.10)');hg.addColorStop(1,'rgba(63,211,255,0)');
+  ctx.fillStyle=hg;ctx.beginPath();ctx.arc(0,0,L*2.6,0,6.2832);ctx.fill();
+  // wake
+  const tg=ctx.createLinearGradient(0,-70,0,4);
+  tg.addColorStop(0,'rgba(63,211,255,0)');tg.addColorStop(1,'rgba(63,211,255,.42)');
+  ctx.fillStyle=tg;ctx.beginPath();ctx.moveTo(-2.6,-70);ctx.lineTo(2.6,-70);ctx.lineTo(1.2,4);ctx.lineTo(-1.2,4);ctx.closePath();ctx.fill();
   ctx.rotate(Math.sin(t*4)*.06);
-  ctx.fillStyle='#eaf9ff';
-  ctx.beginPath();ctx.moveTo(0,-L*.7);ctx.lineTo(L*.52,L*.55);ctx.lineTo(0,L*.95);ctx.lineTo(-L*.52,L*.55);ctx.closePath();ctx.fill();
-  ctx.fillStyle='rgba(63,211,255,.9)';
-  ctx.beginPath();ctx.moveTo(0,-L*.35);ctx.lineTo(L*.22,L*.35);ctx.lineTo(-L*.22,L*.35);ctx.closePath();ctx.fill();
-  ctx.strokeStyle='rgba(63,211,255,.75)';ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(0,L*.8);ctx.lineTo(Math.sin(t*8)*4,L*1.5);ctx.stroke();
+  // side fins
+  ctx.fillStyle='rgba(63,211,255,.55)';
+  for(const sgn of [-1,1]){
+    ctx.beginPath();ctx.moveTo(sgn*L*.4,L*.1);
+    ctx.quadraticCurveTo(sgn*L*1.05,L*.45,sgn*L*.34,L*.7);ctx.closePath();ctx.fill();
+  }
+  // carapace
+  ctx.fillStyle='#f2fcff';
+  ctx.beginPath();ctx.moveTo(0,-L*.8);ctx.lineTo(L*.55,L*.5);ctx.lineTo(0,L*1.02);ctx.lineTo(-L*.55,L*.5);ctx.closePath();ctx.fill();
+  // inner core
+  ctx.fillStyle='rgba(63,211,255,.92)';
+  ctx.beginPath();ctx.moveTo(0,-L*.42);ctx.lineTo(L*.26,L*.34);ctx.lineTo(-L*.26,L*.34);ctx.closePath();ctx.fill();
+  // eye
+  ctx.fillStyle='#04121c';ctx.beginPath();ctx.arc(0,-L*.62,L*.13,0,6.2832);ctx.fill();
+  // tail flick
+  ctx.strokeStyle='rgba(63,211,255,.8)';ctx.lineWidth=2.4;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(0,L*.92);ctx.lineTo(Math.sin(t*9)*5,L*1.65);ctx.stroke();
   ctx.restore();
 }
 
@@ -241,6 +259,7 @@ function frame(ts){
       if(dx*dx+dy*dy < 24*24){ DOTS.splice(i,1); S.plank++; S.depth+=2.2; }
     }
     $('hDepth').innerHTML=Math.floor(S.depth)+'<i>M</i>';
+    if($('hSpeed'))$('hSpeed').innerHTML=Math.round(S.speed/620*100)+'<i>%</i>';
   }
 
   // plankton
