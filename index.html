@@ -543,6 +543,7 @@ function postScore(mode,silent){
 })();
 paintSet();
 render();
+if(location.hash==='#dive')setTimeout(beginDive,60);
 loadBoard(()=>{if(S.scr==='board')render()});
 fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
   {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
