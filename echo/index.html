@@ -134,7 +134,7 @@ body.reduce *{animation:none!important;transition:none!important}
 
 <div class="wrap">
   <div class="bar">
-    <a href="/arcade/">◂ ARCADE</a>
+    <a href="/">◂ ARCADE</a>
     <span class="mid">KRILLION</span>
     <button class="sound" id="snd" type="button">SOUND ON</button>
   </div>
@@ -348,7 +348,7 @@ function gameOver(){
 
 /* ---------- input ---------- */
 document.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){ location.href='/arcade/'; return }
+  if(e.key==='Escape'){ location.href='/'; return }
   if(/^[1-9]$/.test(e.key)){
     if(!$('game').classList.contains('hide')){ e.preventDefault(); press(+e.key-1) }
   }
@@ -364,8 +364,8 @@ buildGrid();
 paintSound(); paintBest();
 $('start').onclick=startGame;
 $('again').onclick=startGame;
-$('quit').onclick=()=>{ location.href='/arcade/' };
-$('back').onclick=()=>{ location.href='/arcade/' };
+$('quit').onclick=()=>{ location.href='/' };
+$('back').onclick=()=>{ location.href='/' };
 $('snd').onclick=()=>{ sound=!sound; try{localStorage.setItem('kr-echo-snd',sound?'on':'off')}catch(e){} paintSound(); if(sound)blip(0,90) };
 if(REDUCED)document.body.classList.add('reduce');
 </script>
