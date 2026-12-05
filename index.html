@@ -378,7 +378,7 @@ function viewResult(){
     '</p></div>';
   }).join('');
   return '<div class="screen">'+
-    '<p class="kicker">DIVE #'+(dives+1)+' COMPLETE</p>'+
+    '<p class="kicker">DIVE #'+dives+' COMPLETE</p>'+
     '<div class="big-score">'+depthOf(S.score).toLocaleString()+'<span>m</span></div>'+
     '<p class="secline">'+S.score+' points · '+rankName(S.score)+' · DEEPER THAN '+pct+'% OF THE KRILLION</p>'+
     (best===S.score&&S.score>0?'<p class="secline" style="color:#8ee6a4">NEW PERSONAL BEST</p>':'')+
