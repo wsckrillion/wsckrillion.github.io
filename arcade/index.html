@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Krillion Arcade — four ways to sink. Teleport into any Krillion game.">
+<title>Krillion Arcade · pick your dive</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tiny5&family=Pixelify+Sans:wght@400;500;600;700&display=swap');
+:root{
+  --ink:#eaf5ff;--dim:#7f9ebe;--dimmer:#4d6b8b;
+  --cyan:#3fd3ff;--pink:#ff4f8b;--gold:#ffcf4a;--green:#8ef5b4;
+  --bg:#03080f;--line:rgba(90,140,200,.22);--line2:rgba(90,140,200,.4);
+  --step:6px;
+  --notch:polygon(var(--step) 0,100% 0,100% calc(100% - var(--step)),calc(100% - var(--step)) 100%,0 100%,0 var(--step));
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+body{font-family:"Pixelify Sans",system-ui,sans-serif;font-size:17px;line-height:1.5;overflow-x:hidden;
+  min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(900px 520px at 12% -10%,rgba(63,211,255,.16),transparent 65%),
+    radial-gradient(760px 480px at 92% 8%,rgba(255,79,139,.10),transparent 62%),
+    linear-gradient(180deg,#03080f 0%,#040d18 55%,#02060c 100%)}
+body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.16;
+  background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 1px,transparent 1px 3px)}
+.grid{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:min(22vw,240px) 100%}
+.wrap{position:relative;z-index:2;max-width:1180px;margin:0 auto;padding:28px 26px 90px}
+
+/* ---------- top bar ---------- */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:18px;
+  font-family:"Tiny5",monospace;font-size:11px;letter-spacing:.26em;color:var(--dim)}
+.bar a{color:var(--dim);text-decoration:none;border-bottom:1px solid transparent;transition:.18s}
+.bar a:hover{color:var(--cyan);border-color:var(--cyan)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink)}
+.brand b{font-family:"Tiny5",monospace;font-size:14px;letter-spacing:.3em}
+.dot{width:7px;height:7px;background:var(--cyan);box-shadow:0 0 12px var(--cyan);animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 18px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:"Tiny5",monospace;font-size:11px;letter-spacing:.3em;color:var(--cyan);margin:0 0 18px}
+h1{margin:0;font-family:"Tiny5",monospace;font-weight:400;line-height:.86;
+  font-size:clamp(52px,13vw,148px);letter-spacing:-.01em;
+  background:linear-gradient(180deg,#ffffff 0%,#bfe9ff 46%,#3fd3ff 72%,#1b6f96 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 42px rgba(63,211,255,.18)}
+h1 em{font-style:normal;color:transparent;background:linear-gradient(180deg,#ffd9e6,#ff4f8b);-webkit-background-clip:text;background-clip:text}
+.lede{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:baseline;margin:26px 0 0;
+  font-size:clamp(15px,2vw,19px);color:#a9c6e2;max-width:70ch}
+.lede b{color:var(--ink);font-weight:600}
+.micro{font-family:"Tiny5",monospace;font-size:10.5px;letter-spacing:.24em;color:var(--dimmer)}
+
+/* ---------- ticker ---------- */
+.ticker{margin:0 0 8px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  overflow:hidden;padding:9px 0;background:rgba(6,16,32,.5)}
+.ticker div{display:flex;gap:38px;white-space:nowrap;width:max-content;animation:slide 26s linear infinite;
+  font-family:"Tiny5",monospace;font-size:11.5px;letter-spacing:.28em;color:var(--dimmer)}
+.ticker b{color:var(--cyan);font-weight:400}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ---------- mode rows ---------- */
+.list{margin:34px 0 0;border-top:1px solid var(--line)}
+.row{position:relative;display:grid;grid-template-columns:74px 1fr auto;gap:22px;align-items:start;
+  padding:26px 6px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit;
+  transition:background .22s,padding .22s}
+.row:before{content:"";position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgba(63,211,255,.16),transparent);
+  transition:width .28s}
+.row:hover:before,.row:focus-visible:before{width:100%}
+.row:hover,.row:focus-visible{padding-left:18px;outline:none}
+.idx{font-family:"Tiny5",monospace;font-size:15px;letter-spacing:.1em;color:var(--dimmer);transition:color .2s;padding-top:4px}
+.row:hover .idx{color:var(--cyan)}
+.name{font-family:"Tiny5",monospace;font-size:clamp(26px,4.4vw,44px);line-height:1;color:#dff1ff;transition:.2s}
+.row:hover .name{color:#fff;text-shadow:0 0 26px rgba(63,211,255,.45)}
+.blurb{margin:8px 0 0;font-size:14.5px;color:var(--dim)}
+.meta{display:flex;gap:14px;margin-top:10px;font-family:"Tiny5",monospace;font-size:10px;letter-spacing:.2em;color:var(--dimmer)}
+.meta span{white-space:nowrap}
+.tag{display:inline-block;padding:2px 7px;margin-left:8px;font-family:"Tiny5",monospace;font-size:9px;letter-spacing:.2em;
+  color:#062438;background:var(--gold);vertical-align:middle;--step:3px;clip-path:var(--notch)}
+.go{display:flex;align-items:center;gap:10px;margin-top:6px;padding:12px 20px;font-family:"Tiny5",monospace;font-size:11px;letter-spacing:.24em;
+  color:#062438;background:var(--cyan);--step:4px;clip-path:var(--notch);transition:transform .18s,filter .18s;white-space:nowrap}
+.row:hover .go{transform:translateX(4px);filter:brightness(1.1)}
+.go i{font-style:normal;transition:transform .2s}
+.row:hover .go i{transform:translateX(3px)}
+
+/* ---------- footer ---------- */
+.foot{display:flex;flex-wrap:wrap;gap:16px 30px;justify-content:space-between;align-items:flex-end;
+  margin-top:64px;padding-top:22px;border-top:1px solid var(--line)}
+.ghost{display:inline-block;padding:11px 18px;font-family:"Tiny5",monospace;font-size:10.5px;letter-spacing:.22em;
+  color:var(--ink);text-decoration:none;box-shadow:inset 0 0 0 1px var(--line2);--step:4px;clip-path:var(--notch);transition:.18s}
+.ghost:hover{color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+.hint{font-family:"Tiny5",monospace;font-size:10px;letter-spacing:.2em;color:var(--dimmer)}
+.hint kbd{font-family:"Tiny5",monospace;color:var(--cyan);padding:1px 5px;box-shadow:inset 0 0 0 1px var(--line2)}
+
+@media(max-width:720px){
+  .wrap{padding:20px 16px 70px}
+  .row{grid-template-columns:44px 1fr;gap:14px;padding:20px 2px}
+  .go{grid-column:2;justify-content:center;margin-top:14px}
+  .hero{padding:40px 0 14px}
+  .bar{font-size:9.5px;letter-spacing:.18em}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<div class="grid"></div>
+<div class="wrap">
+
+  <div class="bar">
+    <div class="brand"><span class="dot"></span><b>KRILLION ARCADE</b></div>
+    <div><a href="/">CLASSIC SITE</a> &nbsp;·&nbsp; <a href="/#board" id="ranks">LEADERBOARD</a></div>
+  </div>
+
+  <header class="hero">
+    <p class="eyebrow">WORLD SCHOLAR’S CUP · DAILY PRACTICE · FOUR CABINETS</p>
+    <h1>PICK YOUR<br><em>DIVE.</em></h1>
+    <p class="lede">Same question bank, same sinking feeling. <b>Four ways to play it</b> — pick a cabinet, teleport in, and see how deep you get before the clock bites.</p>
+  </header>
+
+  <div class="ticker"><div id="tk"></div></div>
+
+  <main class="list" id="list"></main>
+
+  <div class="foot">
+    <div>
+      <a class="ghost" href="/">◂ BACK TO THE BOAT</a>
+      &nbsp;
+      <a class="ghost" href="/#board">RANKS</a>
+    </div>
+    <div class="hint">PRESS <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> TO TELEPORT · <kbd>ESC</kbd> TO STAY PUT</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const MODES=[
+  {k:'classic' ,i:'01',n:'CLASSIC DIVE',b:'The everyday run. Seven prompts, thirty seconds each — long enough to think, short enough to panic.',
+   meta:['7 PROMPTS','30S EACH'],tag:''},
+  {k:'blitz'   ,i:'02',n:'BLITZ',b:'Fourteen seconds a prompt. No second thoughts, no time to spell it twice. Pure reflex.',
+   meta:['7 PROMPTS','14S EACH'],tag:'FAST'},
+  {k:'marathon',i:'03',n:'MARATHON',b:'Fourteen prompts at forty-five seconds. Stamina test — the clock stops being the enemy, fatigue is.',
+   meta:['14 PROMPTS','45S EACH'],tag:'LONG'},
+  {k:'zen'     ,i:'04',n:'ZEN',b:'No clock at all. Sit with the question, build the best answer you can, sink at your own pace.',
+   meta:['7 PROMPTS','NO TIMER'],tag:'CALM'}
+];
+const $=id=>document.getElementById(id);
+/* ticker */
+(()=>{const line=MODES.map(m=>'<span>'+m.i+' '+m.n+'</span><b>◆</b>').join('')+
+  '<span>SPELLING DOES NOT HAVE TO BE PERFECT</span><b>◆</b><span>RARER ANSWERS SINK DEEPER</span><b>◆</b>'+
+  '<span>ONE POINT = TEN METRES</span><b>◆</b>';
+  $('tk').innerHTML=line+line;})();
+/* rows */
+$('list').innerHTML=MODES.map(m=>{
+  return '<a class="row" href="/?mode='+m.k+'" data-k="'+m.k+'">'+
+    '<span class="idx">'+m.i+'</span>'+
+    '<span class="body"><span class="name">'+m.n+(m.tag?'<span class="tag">'+m.tag+'</span>':'')+'</span>'+
+      '<p class="blurb">'+m.b+'</p>'+
+      '<span class="meta">'+m.meta.map(x=>'<span>'+x+'</span>').join('')+'<span>YOUR BEST · <b id="best-'+m.k+'">—</b></span></span>'+
+    '</span>'+
+    '<span class="go">TELEPORT <i>→</i></span></a>';
+}).join('');
+
+/* personal best from the game's shared storage */
+try{
+  const best=+(localStorage.getItem('kr-best')||0);
+  if(best>0){
+    const m=best*10;
+    document.querySelectorAll('[id^="best-"]').forEach(el=>el.textContent=m.toLocaleString()+' m');
+  }
+}catch(e){}
+
+/* keyboard teleport */
+document.addEventListener('keydown',e=>{
+  const n=parseInt(e.key,10);
+  if(n>=1&&n<=MODES.length){location.href='/?mode='+MODES[n-1].k}
+  if(e.key==='Escape')location.href='/';
+});
+</script>
+</body></html>
