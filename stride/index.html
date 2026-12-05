@@ -39,6 +39,7 @@ body:after{content:"";position:fixed;inset:0;z-index:98;pointer-events:none;
   max-width:760px;margin:0 auto;
   padding:calc(env(safe-area-inset-top,0px) + 52px) 14px calc(env(safe-area-inset-bottom,0px) + 18px)}
 .screen{animation:rise .4s cubic-bezier(.2,.8,.25,1);display:flex;flex-direction:column;flex:1}
+body[data-screen="walk"] .screen{justify-content:center;gap:4px}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 /* ---------- intro ---------- */
@@ -50,12 +51,12 @@ h1{margin:0;font-family:"Tiny5",monospace;font-weight:400;line-height:.9;letter-
 h1 em{font-style:normal;color:var(--cyan);text-shadow:0 0 26px rgba(63,211,255,.7)}
 .lede{margin:16px 0 0;max-width:52ch;font-size:15px;color:#a9c6e2}
 .lede b{color:var(--ink)}
-.rules{list-style:none;margin:20px 0 0;padding:0;max-width:440px;
+.rules{list-style:none;margin:20px 0 0;padding:0;max-width:min(440px,100%);
   font-family:"Tiny5",monospace;font-size:10.5px;letter-spacing:.14em;color:var(--dim)}
 .rules li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .rules li:last-child{border:0}
 .rules i{font-style:normal;color:var(--cyan);flex:none}
-.cta{margin:22px 0 0;width:100%;max-width:440px;padding:clamp(18px,3vh,24px) 12px;border:0;cursor:pointer;
+.cta{margin:22px 0 0;width:100%;max-width:min(440px,100%);padding:clamp(18px,3vh,24px) 12px;border:0;cursor:pointer;
   font-family:"Tiny5",monospace;font-size:16px;letter-spacing:.26em;color:#fff;
   background:linear-gradient(180deg,#16304f,#0d1e37);--step:6px;clip-path:var(--notch);
   box-shadow:inset 0 0 0 2px rgba(63,211,255,.38);transition:transform .15s,filter .15s}
@@ -77,20 +78,20 @@ h1 em{font-style:normal;color:var(--cyan);text-shadow:0 0 26px rgba(63,211,255,.
   background:radial-gradient(120% 80% at 50% -20%,rgba(63,211,255,.18),transparent 62%)}
 .scene:after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;z-index:1;pointer-events:none;
   background:linear-gradient(180deg,transparent,rgba(2,7,15,.85))}
-.world{position:absolute;inset:0;z-index:2;will-change:transform}
-.prop{position:absolute;bottom:18%;opacity:.6}
+.world{position:absolute;top:0;bottom:0;left:26%;right:auto;z-index:2;will-change:transform}
+.prop{position:absolute;bottom:20%;opacity:.6}
 .prop.rock{background:#123254;box-shadow:inset -3px 0 0 rgba(63,211,255,.18)}
-.prop.kelp{width:5px;background:linear-gradient(180deg,rgba(63,211,255,.5),rgba(20,80,120,.2));border-radius:3px;bottom:16%}
-.ground{position:absolute;left:0;right:0;bottom:0;height:22%;z-index:2;
+.prop.kelp{width:5px;background:linear-gradient(180deg,rgba(63,211,255,.5),rgba(20,80,120,.2));border-radius:3px;bottom:20%}
+.ground{position:absolute;left:0;right:0;bottom:0;height:20%;z-index:2;
   background:linear-gradient(180deg,#0d2743,#06121f);
   box-shadow:0 -1px 0 rgba(63,211,255,.35)}
-.ground i{position:absolute;top:8px;height:2px;background:rgba(63,211,255,.35);display:block}
+.ground i{position:absolute;top:0;height:2px;background:rgba(63,211,255,.35);display:block}
 .marker{position:absolute;bottom:22%;z-index:2;font-family:"Tiny5",monospace;font-size:8px;letter-spacing:.16em;
   color:rgba(125,156,188,.55);white-space:nowrap}
 .marker:before{content:"";position:absolute;left:0;bottom:-10px;width:1px;height:10px;background:rgba(125,156,188,.35)}
 
 /* walker */
-.walker{position:absolute;bottom:calc(22% - 2px);left:26%;width:40px;height:64px;z-index:3;
+.walker{position:absolute;bottom:20%;left:26%;width:40px;height:64px;z-index:3;
   transform:translateX(-50%);transition:none}
 .walker .fk{position:absolute;inset:0;transform-origin:50% 100%}
 .w-head{position:absolute;left:10px;top:0;width:20px;height:18px;background:#cfe9ff;
@@ -112,9 +113,10 @@ h1 em{font-style:normal;color:var(--cyan);text-shadow:0 0 26px rgba(63,211,255,.
 @keyframes legB{0%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}100%{transform:rotate(-22deg)}}
 .walker.stumble{animation:stum .5s ease}
 @keyframes stum{0%{transform:translateX(-50%) rotate(0)}30%{transform:translateX(calc(-50% - 8px)) rotate(-9deg)}70%{transform:translateX(calc(-50% + 4px)) rotate(5deg)}100%{transform:translateX(-50%) rotate(0)}}
-.beam{position:absolute;left:34px;bottom:34px;width:120px;height:56px;z-index:2;pointer-events:none;
-  background:linear-gradient(90deg,rgba(63,211,255,.26),rgba(63,211,255,0) 82%);
-  clip-path:polygon(0 42%,100% 0,100% 100%,0 58%);filter:blur(1px)}
+.beam{position:absolute;left:calc(26% + 18px);bottom:calc(20% + 34px);width:42%;height:74px;z-index:2;pointer-events:none;
+  background:linear-gradient(90deg,rgba(63,211,255,.30),rgba(63,211,255,.06) 60%,rgba(63,211,255,0) 92%);
+  clip-path:polygon(0 38%,100% 0,100% 100%,0 62%);filter:blur(1px);animation:sway 5.5s ease-in-out infinite}
+@keyframes sway{0%,100%{opacity:.85;transform:translateY(0)}50%{opacity:1;transform:translateY(3px)}}
 
 /* distance readout pinned in the scene */
 .scenehud{position:absolute;right:12px;top:10px;z-index:4;text-align:right;font-family:"Tiny5",monospace}
@@ -197,11 +199,15 @@ label.f{display:block;margin:12px 0 0;font-family:"Tiny5",monospace;font-size:9.
 
 @media(max-width:520px){
   #app{padding-left:10px;padding-right:10px}
+  .bar{padding-left:12px;padding-right:12px;font-size:9px;letter-spacing:.16em}
+  .bar .mid{display:none}
   .scene{height:clamp(170px,30vh,240px)}
   .answ{flex-wrap:nowrap}
   .answ button{padding:0 14px;font-size:11px}
   .rules{font-size:10px}
+  .rules,.cta{max-width:100%}
   .log{max-height:30vh}
+  h1{font-size:clamp(40px,15vw,64px)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head>
@@ -413,8 +419,7 @@ function viewBoat(){
     '<button class="cta" id="go">▸ BEGIN THE WALK ▸</button>'+
     '<p class="best">PERSONAL BEST · <b>'+best.toLocaleString()+' m</b></p>'+
     '<div class="btnrow"><a class="ghost" href="/krillion/">⇄ KRILLION DEEP</a><a class="ghost" href="/">ARCADE</a></div>'+
-    '<div class="btnrow"><button class="btn g" id="board" style="flex:0 0 46%">LEADERBOARD</button>'+
-      '<button class="btn g" id="snd" style="flex:0 0 46%">SOUND '+(SND?'ON':'OFF')+'</button></div>'+
+    '<div class="btnrow"><button class="btn g" id="board">LEADERBOARD</button></div>'+
   '</div></div>';
 }
 
