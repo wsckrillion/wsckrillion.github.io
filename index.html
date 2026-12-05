@@ -637,7 +637,7 @@ const rpc=(fn,args)=>fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',
  .then(async r=>{const txt=await r.text();let j=null;try{j=txt?JSON.parse(txt):null}catch(e){}
    if(!r.ok){const m=(j&&(j.message||j.hint||j.error_description))||'Something went wrong.';throw new Error(m)}
    return j});
-function loadBoard(cb){sbGet('scores?select=name,score,mode&order=score.desc&limit=60')
+function loadBoard(cb){sbGet('scores?select=name,score,mode&mode=in.(dive,time)&order=score.desc&limit=60')
   .then(r=>{LB=Array.isArray(r)?r:[];if(cb)cb()})
   .catch(()=>{LB=[];if(cb)cb()})}
 function saveAuth(j){TOKEN=j.token;USER=j.username;
