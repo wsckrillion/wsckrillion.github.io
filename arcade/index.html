@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Krillion Arcade — two games: Krillion Deep and Krillion Abyss.">
+<meta name="description" content="Krillion Arcade — the Krillion games, all in one trench.">
 <title>Krillion Arcade · pick your cabinet</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Tiny5&family=Pixelify+Sans:wght@400;500;600;700&display=swap');
@@ -120,9 +120,9 @@ h1 em{font-style:normal;color:transparent;background:linear-gradient(180deg,#ffd
   </div>
 
   <header class="hero">
-    <p class="eyebrow">WORLD SCHOLAR’S CUP · TWO GAMES · ONE TRENCH</p>
+    <p class="eyebrow">WORLD SCHOLAR’S CUP · ONE TRENCH · ONE GAME</p>
     <h1>PICK A<br><em>CABINET.</em></h1>
-    <p class="lede">Two different games, one trench. <b>Deep</b> is the question game — type fast, spell loosely. <b>Abyss</b> is the reflex game — steer, dodge, do not blink. Play whichever you feel like today.</p>
+    <p class="lede">One trench, one cabinet for now. <b>Deep</b> is the question game — type fast, spell loosely, the rarer the answer the deeper you sink. More cabinets get lowered in as they are built.</p>
   </header>
 
   <div class="ticker"><div id="tk"></div></div>
@@ -134,11 +134,10 @@ h1 em{font-style:normal;color:transparent;background:linear-gradient(180deg,#ffd
     <div>
       <a class="ghost" href="/">◂ BACK TO THE BOAT</a>
       &nbsp;
-      <a class="ghost" href="/abyss/">KRILLION ABYSS</a>
       &nbsp;
       <a class="ghost" href="/#board">RANKS</a>
     </div>
-    <div class="hint">PRESS <kbd>1</kbd> OR <kbd>2</kbd> TO PICK A GAME · <kbd>ESC</kbd> TO STAY PUT</div>
+    <div class="hint">PRESS <kbd>1</kbd> TO PLAY · <kbd>ESC</kbd> TO STAY PUT</div>
   </div>
 </div>
 
@@ -146,9 +145,7 @@ h1 em{font-style:normal;color:transparent;background:linear-gradient(180deg,#ffd
 "use strict";
 const GAMES=[
   {k:'deep', i:'01', n:'KRILLION DEEP', href:'/', b:'The question game. Seven prompts, pick a tempo, type an answer — spelling is forgiven, and the deepest answers score most.',
-   meta:['TYPING','WORLD SCHOLAR’S CUP','4 MODES'],tag:''},
-  {k:'abyss',i:'02', n:'KRILLION ABYSS', href:'/abyss/', b:'The reflex game. You are a krill in a trench: steer, swallow plankton, dodge jellyfish. The current never stops speeding up.',
-   meta:['ENDLESS','ONE LIFE','KEYBOARD OR TOUCH'],tag:'NEW'}
+   meta:['TYPING','WORLD SCHOLAR’S CUP','4 MODES'],tag:''}
 ];
 const $=id=>document.getElementById(id);
 /* ticker */
@@ -172,18 +169,12 @@ try{
     const deep=document.querySelector('[data-g="deep"] .meta');
     if(deep)deep.insertAdjacentHTML('beforeend','<span style="color:var(--gold)">YOUR BEST · '+(best*10).toLocaleString()+' m</span>');
   }
-  const ab=+(localStorage.getItem('kr-abyss-best')||0);
-  if(ab>0){
-    const go=document.querySelector('[data-g="abyss"] .meta');
-    if(go)go.insertAdjacentHTML('beforeend','<span style="color:var(--gold)">YOUR BEST · '+ab.toLocaleString()+' m</span>');
-  }
 }catch(e){}
 
 /* keyboard teleport */
 document.addEventListener('keydown',e=>{
   const n=parseInt(e.key,10);
   if(n===1)location.href=GAMES[0].href;
-  if(n===2)location.href=GAMES[1].href;
   if(e.key==='Escape')location.href='/';
 });
 </script>
