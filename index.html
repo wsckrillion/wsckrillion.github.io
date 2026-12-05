@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="wsckrillion.github.io — two cabinets: KRILLION DEEP (questions) and KRILLION ECHO (memory).">
+<meta name="description" content="wsckrillion.github.io — two question cabinets: KRILLION DEEP (sink by answering) and KRILLION STRIDE (walk by answering).">
 <meta name="theme-color" content="#03080f">
 <link rel="canonical" href="https://wsckrillion.github.io/">
 <title>wsckrillion.github.io</title>
@@ -139,16 +139,16 @@ h1.wordmark em{font-style:normal;color:var(--cyan);text-shadow:0 0 26px rgba(63,
   <div class="bar">
     <div class="brand"><span class="dot"></span><b>WSCKRILLION.GITHUB.IO</b></div>
     <nav>
-      <a href="/krillion/">KRILLION</a>
+      <a href="/krillion/">KRILLION DEEP</a>
+      <a href="/stride/">KRILLION STRIDE</a>
       <a href="/krillion/#board">LEADERBOARD</a>
-      <a href="/echo/">ECHO</a>
     </nav>
   </div>
 
   <header class="hero">
-    <p class="kicker">WORLD SCHOLAR’S CUP · TWO CABINETS · ONE TRENCH</p>
-    <h1 class="wordmark">PICK A<br><em>CABINET.</em></h1>
-    <p class="lede">Two cabinets, one trench. <b>Deep</b> is the question game — type fast, spell loosely, the rarer the answer the deeper you sink. <b>Echo</b> is the memory game — watch the lights, play them back, survive the speeding dark.</p>
+    <p class="kicker">WORLD SCHOLAR’S CUP · TWO CABINETS · ONE RULE</p>
+    <h1 class="wordmark">ANSWER<br><em>TO MOVE.</em></h1>
+    <p class="lede">Two cabinets, one rule: <b>you only move by getting questions right.</b> <b>Deep</b> sinks you with rare answers — the deeper the name, the more it's worth. <b>Stride</b> walks a diver down the trench, one correct answer at a time, with three lamps between him and the dark.</p>
   </header>
 
   <div class="ticker"><div id="tk"></div></div>
@@ -159,6 +159,7 @@ h1.wordmark em{font-style:normal;color:var(--cyan);text-shadow:0 0 26px rgba(63,
   <div class="foot">
     <div>
       <a class="ghost" href="/krillion/">◂ BACK TO THE BOAT</a>
+      <a class="ghost" href="/stride/">KRILLION STRIDE ▸</a>
       <a class="ghost" href="/krillion/#board">RANKS</a>
     </div>
     <div class="hintrow">PRESS <kbd>1</kbd> OR <kbd>2</kbd> TO PICK A GAME · <kbd>ESC</kbd> TO STAY PUT</div>
@@ -172,17 +173,17 @@ const GAMES=[
   {k:'deep', i:'01', n:'KRILLION DEEP', href:'/krillion/', tag:'',
    b:'The question game. Seven prompts, pick a tempo, type an answer — spelling is forgiven, and the deepest answers score most.',
    meta:['TYPING','WORLD SCHOLAR’S CUP','4 MODES']},
-  {k:'echo', i:'02', n:'KRILLION ECHO', href:'/echo/', tag:'NEW',
-   b:'The memory game. Nine pads flash a pattern — repeat it. One more pulse every round, and the flashes keep getting shorter.',
-   meta:['MEMORY','9 PADS','KEYBOARD OR TOUCH']}
+  {k:'stride', i:'02', n:'KRILLION STRIDE', href:'/stride/', tag:'NEW',
+   b:'The walking game. Seven prompts, twenty-five seconds each — every correct answer walks the diver further down the trench. Three wrong, or three slow, and the lamps go out.',
+   meta:['QUESTIONS','7 PROMPTS','25S EACH']}
 ];
 const $=id=>document.getElementById(id);
 
 /* ticker */
 (()=>{
   const line=GAMES.map(m=>'<span>'+m.i+' '+m.n+'</span><b>◆</b>').join('')+
-    '<span>SPELLING DOES NOT HAVE TO BE PERFECT</span><b>◆</b><span>RARER ANSWERS SINK DEEPER</span><b>◆</b>'+
-    '<span>ONE POINT = TEN METRES IN DEEP</span><b>◆</b>';
+    '<span>EVERY GAME IS ANSWER-TO-MOVE</span><b>◆</b><span>SPELLING DOES NOT HAVE TO BE PERFECT</span><b>◆</b>'+
+    '<span>RARER ANSWERS SINK DEEPER</span><b>◆</b><span>RIGHT ANSWER = 100 METRES IN STRIDE</span><b>◆</b>';
   $('tk').innerHTML=line+line;
 })();
 
@@ -201,7 +202,12 @@ try{
   const best=+(localStorage.getItem('kr-best')||0);
   if(best>0){
     const deep=document.querySelector('[data-g="deep"] .meta');
-    if(deep)deep.insertAdjacentHTML('beforeend','<span class="hot">YOUR BEST · '+(best*10).toLocaleString()+' m</span>');
+    if(deep)deep.insertAdjacentHTML('beforeend','<span class="hot">YOUR DEEPEST · '+(best*10).toLocaleString()+' m</span>');
+  }
+  const sbest=+(localStorage.getItem('kr-stride-best')||0);
+  if(sbest>0){
+    const st=document.querySelector('[data-g="stride"] .meta');
+    if(st)st.insertAdjacentHTML('beforeend','<span class="hot">YOUR FURTHEST · '+sbest.toLocaleString()+' m</span>');
   }
 }catch(e){}
 
