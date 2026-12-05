@@ -89,6 +89,7 @@ body[data-screen="dive"] .hud,body[data-screen="reveal"] .hud{opacity:1;transfor
   letter-spacing:.2em;color:var(--dim);text-decoration:none;box-shadow:inset 0 0 0 1px rgba(63,211,255,.28);
   transition:color .18s,box-shadow .18s,transform .18s;--step:4px;clip-path:var(--notch)}
 .teleport:hover{color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan);transform:translateY(-1px)}
+.teleports{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .footrow{display:flex;justify-content:space-between;align-items:center;margin-top:28px;
   font-family:"Tiny5",monospace;font-size:11px;letter-spacing:.28em;color:var(--dimmer)}
 .footrow button{background:none;border:0;color:var(--dim);font:inherit;font-size:11px;letter-spacing:.28em;cursor:pointer;padding:6px 0}
@@ -465,7 +466,8 @@ function viewBoat(){
     tierLegend()+
     '<p class="free">FREE · NO SIGN UP <a id="toBoard">LEADERBOARD</a></p>'+
     '<button class="begin" id="begin">▼ BEGIN DESCENT ▼</button>'+
-    '<a class="teleport" href="/arcade/">⇄ TELEPORT TO OTHER KRILLION GAMES</a>'+
+    '<div class="teleports"><a class="teleport" href="/arcade/">⇄ ARCADE · ALL GAMES</a>'+
+    '<a class="teleport" href="/abyss/">▼ KRILLION ABYSS · ENDLESS DIVE</a></div>'+
     '<p class="stats"><span>DIVE #<b>'+(dives+1)+'</b></span><span>DIVES <b>'+dives+'</b></span><span>BEST <b>'+depthOf(best).toLocaleString()+' m</b></span><span>SET <b>'+(SETMODE==='auto'?'AUTO':'MANUAL')+'</b></span></p>'+
     '<div class="footrow"><button id="openSet">SETTINGS</button><span>KRILLION</span><button id="toBoard2">RANKS</button></div>'+
   '</div>';
