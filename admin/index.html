@@ -95,15 +95,43 @@ td.n{white-space:nowrap;font-family:"Tiny5",monospace;font-size:11px;letter-spac
 .pill{display:inline-block;padding:5px 10px;--step:3px;clip-path:var(--notch);
   font-family:"Tiny5",monospace;font-size:9.5px;letter-spacing:.18em;background:rgba(20,40,72,.95);color:var(--dim)}
 .pill.on{background:rgba(20,70,50,.9);color:var(--green)}
-@media(max-width:520px){.qrow{flex-wrap:wrap}.qid{display:none}}
+/* roles, people, inline tools */
+.role{display:inline-block;padding:5px 9px;--step:3px;clip-path:var(--notch);font-family:"Tiny5",monospace;
+  font-size:9px;letter-spacing:.16em;background:rgba(20,40,72,.95);color:var(--dim);white-space:nowrap}
+.role.owner{background:rgba(92,62,8,.92);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(255,207,74,.45)}
+.role.admin{background:rgba(64,18,86,.92);color:#e2b6ff;box-shadow:inset 0 0 0 1px rgba(200,140,255,.35)}
+.role.editor{background:rgba(12,60,82,.95);color:var(--cyan)}
+.role.viewer{background:rgba(20,40,72,.95);color:var(--dim)}
+.role.none{background:rgba(60,18,28,.9);color:#ff9fb0}
+.me{font-family:"Tiny5",monospace;font-size:10px;letter-spacing:.18em;color:var(--dimmer);margin-top:12px}
+.me b{color:var(--ink);font-weight:400}
+.acct{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid rgba(31,58,102,.7);flex-wrap:wrap}
+.acct:last-child{border-bottom:0}
+.acct .who{flex:1;min-width:170px}
+.acct .em{font-size:14px;color:#f4fbff;word-break:break-all}
+.acct .meta{font-family:"Tiny5",monospace;font-size:9px;letter-spacing:.13em;color:var(--dimmer);margin-top:5px}
+.acct select{width:auto;min-width:132px;margin:0;padding:8px 10px;font-size:12px;--step:3px}
+.acct .lock{font-family:"Tiny5",monospace;font-size:9px;letter-spacing:.16em;color:var(--gold)}
+#people{max-height:46vh;overflow:auto;padding-right:6px}
+#people::-webkit-scrollbar{width:8px}
+#people::-webkit-scrollbar-track{background:rgba(10,22,44,.8)}
+#people::-webkit-scrollbar-thumb{background:var(--line2)}
+.lbadd{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:4px}
+.lbadd .f{flex:1;min-width:108px}
+.lbadd label{margin:0 0 5px}
+.lbadd input,.lbadd select,.lbadd button{margin:0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.tag{display:inline-block;padding:3px 7px;--step:2px;clip-path:var(--notch);margin-left:7px;
+  font-family:"Tiny5",monospace;font-size:8.5px;letter-spacing:.14em;background:rgba(20,70,50,.9);color:var(--green)}
+@media(max-width:520px){.qrow{flex-wrap:wrap}.qid{display:none}.grid2{grid-template-columns:1fr}}
 </style></head>
 <body><main>
 <h1>KRILLION · CONTROL ROOM</h1>
-<div class="sub">WORLD SCHOLAR’S CUP · QUESTIONS · ROTATION · LEADERBOARD</div>
+<div class="sub">WORLD SCHOLAR’S CUP · QUESTIONS · ROTATION · LEADERBOARD · PEOPLE</div>
 
 <div id="login" class="card">
   <h2>SIGN IN</h2>
-  <p class="hint">Admin only. The public game stays open to everyone.</p>
+  <p class="hint">Control room accounts only. The public game stays open to everyone.</p>
   <label>Email</label><input id="em" type="email" value="cp03034@outlook.com" autocomplete="username">
   <label>Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="Password">
   <button id="si">SIGN IN</button>
@@ -114,6 +142,7 @@ td.n{white-space:nowrap;font-family:"Tiny5",monospace;font-size:11px;letter-spac
   <div class="card">
     <h2>OVERVIEW</h2>
     <div class="stats" id="stats"></div>
+    <div class="me" id="me"></div>
     <div style="margin-top:14px">
       <button class="g" id="ref">REFRESH</button>
       <button class="g" id="rot">ROTATE TODAY NOW</button>
@@ -123,7 +152,7 @@ td.n{white-space:nowrap;font-family:"Tiny5",monospace;font-size:11px;letter-spac
     <div id="msg" class="msg"></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="cyclecard">
     <h2>AUTO CYCLE</h2>
     <p class="hint">On: the daily cron swaps in a fresh set of seven every midnight. Off: the set freezes on the last chosen seven and keeps serving them until you turn it back on. Either way you can still rotate by hand.</p>
     <div class="cycle">
@@ -160,8 +189,38 @@ td.n{white-space:nowrap;font-family:"Tiny5",monospace;font-size:11px;letter-spac
     <div id="amsg" class="msg"></div>
   </div>
 
+  <div class="card" id="peoplecard">
+    <h2>PEOPLE &amp; ROLES</h2>
+    <p class="hint">Every account that can reach this room, connected in one list with their board score. VIEWER reads the dashboard · EDITOR also adds and deletes questions · ADMIN runs everything. The owner row is locked: no other admin can change it, demote it or take it away.</p>
+    <div id="people"></div>
+    <div id="pmsg" class="msg"></div>
+
+    <h2 style="margin-top:20px">ADD AN ACCOUNT</h2>
+    <p class="hint">Creates a real login right here — sign-up stays closed to the public, so this is the only door in. Hand the person the email and password you set.</p>
+    <div class="grid2">
+      <div><label>Email</label><input id="nem" type="email" placeholder="friend@example.com" autocomplete="off"></div>
+      <div><label>Password · 8+ characters</label><input id="npw" type="text" placeholder="temporary password" autocomplete="off"></div>
+    </div>
+    <label>Privileges</label>
+    <select id="nrole">
+      <option value="viewer">VIEWER — read the dashboard only</option>
+      <option value="editor">EDITOR — add and delete questions</option>
+      <option value="admin">ADMIN — full control (owner only)</option>
+    </select>
+    <button id="nadd">CREATE ACCOUNT</button>
+    <div id="nmsg" class="msg"></div>
+  </div>
+
   <div class="card">
     <h2>LEADERBOARD</h2>
+    <p class="hint">Every run that reached the board. Entries whose name matches an account above are tagged. Add or remove rows by hand to fix test runs or put someone on the board.</p>
+    <div class="lbadd" id="lbaddrow">
+      <div class="f"><label>Name</label><input id="lbname" placeholder="Player name" autocomplete="off"></div>
+      <div class="f" style="max-width:118px"><label>Score</label><input id="lbscore" type="number" min="0" step="1" placeholder="0"></div>
+      <div class="f" style="max-width:132px"><label>Mode</label><select id="lbmode"><option value="dive">dive · m</option><option value="time">time · pts</option></select></div>
+      <button id="lbadd">ADD ENTRY</button>
+    </div>
+    <div id="lbmsg" class="msg"></div>
     <table><thead><tr><th>#</th><th>NAME</th><th>SCORE</th><th>MODE</th><th>WHEN</th><th></th></tr></thead><tbody id="lb"></tbody></table>
   </div>
 </div>
@@ -170,7 +229,7 @@ td.n{white-space:nowrap;font-family:"Tiny5",monospace;font-size:11px;letter-spac
 const SB_URL='https://ohmjscjcfcuselgcrtna.supabase.co';
 const SB_KEY='sb_publishable_phEgvH6Jz_EfFpWZxt-C-g_cgABFXn7';
 const $=id=>document.getElementById(id);
-let JWT=null,CYCLE='on',PROMPTS=[];
+let JWT=null,CYCLE='on',PROMPTS=[],PEOPLE=[],ROLE='none';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=(id,t,cls)=>{const el=$(id);if(!el)return;el.textContent=t;el.className='msg'+(cls?' '+cls:'')};
 
@@ -208,14 +267,33 @@ async function ensureToken(){
   return false;
 }
 let FAILS=0,LOCK_UNTIL=0,IDLE=null;
-async function verifyAdmin(){
-  try{return (await api('/rest/v1/rpc/is_admin',{method:'POST',body:'{}'}))===true}
-  catch(e){return false}
+const ROLES=['owner','admin','editor','viewer'];
+const canEdit=()=>ROLE==='owner'||ROLE==='admin'||ROLE==='editor';
+const canManage=()=>ROLE==='owner'||ROLE==='admin';
+async function myRole(){
+  try{
+    const r=await api('/rest/v1/rpc/my_role',{method:'POST',body:'{}'});
+    return ROLES.indexOf(String(r))>=0?String(r):'none';
+  }catch(e){return 'none'}
+}
+async function verifyAdmin(){ROLE=await myRole();return ROLE!=='none'}
+function applyRole(){
+  const em=localStorage.getItem('kr-em')||'';
+  $('me').innerHTML='SIGNED IN AS <b>'+esc(em)+'</b> · <span class="role '+ROLE+'">'+ROLE.toUpperCase()+'</span>';
+  $('cyclecard').classList.toggle('hide',!canManage());
+  $('rot').classList.toggle('hide',!canManage());
+  $('peoplecard').classList.toggle('hide',!canManage());
+  $('lbaddrow').classList.toggle('hide',!canManage());
+  $('addcard').classList.toggle('hide',!canEdit());
+  $('gen').classList.toggle('hide',!canEdit());
+  const adm=$('nrole').querySelector('option[value="admin"]');
+  if(adm){adm.disabled=ROLE!=='owner';if(adm.disabled&&$('nrole').value==='admin')$('nrole').value='viewer'}
 }
 function lock(message){
-  clearTimeout(IDLE);IDLE=null;
+  clearTimeout(IDLE);IDLE=null;ROLE='none';
   $('panel').classList.add('hide');$('login').classList.remove('hide');
   $('pw').value='';$('stats').innerHTML='';$('qlist').innerHTML='';$('lb').innerHTML='';
+  $('people').innerHTML='';$('me').innerHTML='';PEOPLE=[];
   if(message)say('lmsg',message,'bad');
 }
 function armIdle(){
@@ -244,7 +322,7 @@ async function signIn(){
     if(!(await verifyAdmin())){
       try{await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+j.access_token}})}catch(e){}
       clearSession();
-      say('lmsg','THIS ACCOUNT IS NOT AN ADMIN. SIGN-IN REJECTED.','bad');
+      say('lmsg','THIS ACCOUNT HAS NO CONTROL-ROOM ACCESS. ASK THE OWNER FOR A ROLE.','bad');
       return;
     }
     FAILS=0;localStorage.setItem('kr-em',em);
@@ -254,18 +332,20 @@ async function signIn(){
 }
 function open(){
   $('login').classList.add('hide');$('panel').classList.remove('hide');
-  armIdle();loadAll();
+  applyRole();armIdle();loadAll();
 }
 
 /* ---------- data ---------- */
 async function loadAll(){
   try{
     const s=await api('/rest/v1/rpc/admin_stats',{method:'POST',body:'{}'});
-    $('stats').innerHTML=[['PROMPTS',s.prompts],['EVENTS',s.events],['SCORES',s.scores],['PROMPTS TODAY',s.prompts_today]]
+    $('stats').innerHTML=[['PROMPTS',s.prompts],['EVENTS',s.events],['SCORES',s.scores],['IN TODAY’S SET',s.today],[ROLE.toUpperCase(),'']]
+      .filter(x=>x[1]!=='')
       .map(([k,v])=>'<div class="stat"><b>'+v+'</b><span>'+k+'</span></div>').join('');
   }catch(e){say('msg','STATS FAILED: '+e.message,'bad')}
-  await loadCycle();
+  if(canManage())await loadCycle();
   await loadPrompts();
+  if(canManage())await loadPeople();
   await loadBoard();
 }
 async function loadCycle(){
@@ -309,7 +389,7 @@ function paintPrompts(){
       '<div class="qq">'+esc(p.question)+'</div>'+
       '<div class="qmeta">'+esc(p.subject).toUpperCase()+' · '+(p.answers||[]).length+' ANSWERS'+today+'</div>'+
       '<div class="qans">'+(p.answers||[]).map(a=>esc(a)).join(' · ')+'</div>'+
-    '</div><button class="d" data-del="'+p.id+'">DELETE</button></div>';
+    '</div>'+(canEdit()?'<button class="d" data-del="'+p.id+'">DELETE</button>':'')+'</div>';
   }).join('')||'<p class="hint">Nothing matches.</p>';
   Array.from(document.querySelectorAll('[data-del]')).forEach(b=>b.onclick=()=>delPrompt(b.getAttribute('data-del'),b));
 }
@@ -430,11 +510,85 @@ async function addQuestion(){
 async function loadBoard(){
   try{
     const rows=await api('/rest/v1/scores?select=id,name,score,mode,created_at&order=score.desc&limit=200');
-    $('lb').innerHTML=(rows&&rows.length?rows.map((r,i)=>
-      '<tr><td class="n">'+(i+1)+'</td><td>'+esc(r.name)+'</td><td class="n"><b>'+Number(r.score).toLocaleString()+'</b> '+(r.mode==='time'?'pts':'m')+'</td><td class="n">'+esc(r.mode)+'</td><td class="n">'+new Date(r.created_at).toLocaleString()+'</td><td><button class="d" data-sdel="'+r.id+'">DELETE</button></td></tr>').join('')
+    const linked=new Set(PEOPLE.map(p=>String(p.email||'').split('@')[0].toLowerCase()).filter(Boolean));
+    const del=canManage();
+    $('lb').innerHTML=(rows&&rows.length?rows.map((r,i)=>{
+      const tag=linked.has(String(r.name).toLowerCase())?'<span class="tag">ACCOUNT</span>':'';
+      return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(r.name)+tag+'</td><td class="n"><b>'+Number(r.score).toLocaleString()+'</b> '+(r.mode==='time'?'pts':'m')+'</td><td class="n">'+esc(r.mode)+'</td><td class="n">'+new Date(r.created_at).toLocaleString()+'</td><td>'+(del?'<button class="d" data-sdel="'+r.id+'">DELETE</button>':'')+'</td></tr>';
+    }).join('')
       :'<tr><td colspan="6" class="hint">No scores yet.</td></tr>');
     Array.from(document.querySelectorAll('[data-sdel]')).forEach(b=>b.onclick=()=>delScore(b.getAttribute('data-sdel')));
   }catch(e){say('msg','LEADERBOARD FAILED: '+e.message,'bad')}
+}
+async function addScore(){
+  if(!canManage())return;
+  const name=$('lbname').value.trim(),raw=$('lbscore').value.trim(),score=Number(raw),mode=$('lbmode').value;
+  if(!name){say('lbmsg','A NAME IS REQUIRED.','bad');return}
+  if(raw===''||!Number.isFinite(score)||score<0){say('lbmsg','A SCORE OF 0 OR MORE IS REQUIRED.','bad');return}
+  $('lbadd').disabled=true;say('lbmsg','ADDING…');
+  try{
+    await api('/rest/v1/rpc/admin_lb_add',{method:'POST',body:JSON.stringify({p_name:name,p_score:Math.round(score),p_mode:mode})});
+    $('lbname').value='';$('lbscore').value='';
+    say('lbmsg','ADDED '+name+' · '+Math.round(score).toLocaleString()+(mode==='time'?' pts':' m')+'.','ok');
+    await loadBoard();
+  }catch(e){say('lbmsg','ADD FAILED: '+e.message,'bad')}
+  finally{$('lbadd').disabled=false}
+}
+
+/* ---------- people & roles ---------- */
+async function loadPeople(){
+  if(!canManage())return;
+  try{
+    const rows=await api('/rest/v1/rpc/admin_people',{method:'POST',body:'{}'});
+    PEOPLE=Array.isArray(rows)?rows:[];paintPeople();
+  }catch(e){say('pmsg','COULD NOT LOAD ACCOUNTS: '+e.message,'bad')}
+}
+function paintPeople(){
+  $('people').innerHTML=(PEOPLE.length?PEOPLE.map(p=>{
+    const role=ROLES.indexOf(String(p.role))>=0?String(p.role):'none';
+    const locked=role==='owner';
+    const best=(p.best!=null&&p.best!=='')?'BEST '+Number(p.best).toLocaleString():'NO BOARD RUNS';
+    const seen=p.last_seen?'LAST IN '+new Date(p.last_seen).toLocaleString():'NEVER SIGNED IN';
+    let ctl;
+    if(locked)ctl='<span class="lock">LOCKED · OWNER</span>';
+    else{
+      const opts=['viewer','editor','admin','none'].map(r=>{
+        const dis=(r==='admin'&&ROLE!=='owner')||(role==='admin'&&ROLE!=='owner');
+        return '<option value="'+r+'"'+(r===role?' selected':'')+(dis?' disabled':'')+'>'+(r==='none'?'REMOVE ACCESS':r.toUpperCase())+'</option>';
+      }).join('');
+      ctl='<select data-role="'+esc(p.id)+'">'+opts+'</select>';
+    }
+    return '<div class="acct"><div class="who"><div class="em">'+esc(p.email||'(no email)')+'</div>'+
+      '<div class="meta">'+esc(seen)+' · '+esc(best)+'</div></div>'+
+      '<span class="role '+role+'">'+role.toUpperCase()+'</span>'+ctl+'</div>';
+  }).join(''):'<p class="hint">No accounts yet.</p>');
+  Array.from(document.querySelectorAll('[data-role]')).forEach(sel=>{
+    sel.onchange=()=>setRole(sel.getAttribute('data-role'),sel.value,sel);
+  });
+}
+async function setRole(id,role,sel){
+  if(!canManage())return;
+  if(role==='none'&&!confirm('Remove control-room access from this account? They keep the login but lose the room.')){loadPeople();return}
+  sel.disabled=true;
+  try{
+    await api('/rest/v1/rpc/admin_set_role',{method:'POST',body:JSON.stringify({p_user:id,p_role:role})});
+    say('pmsg','SAVED · '+(role==='none'?'ACCESS REMOVED':'NOW '+role.toUpperCase())+'.','ok');
+    await loadPeople();await loadBoard();
+  }catch(e){say('pmsg','COULD NOT CHANGE ROLE: '+e.message,'bad');sel.disabled=false;loadPeople()}
+}
+async function createAccount(){
+  if(!canManage())return;
+  const em=$('nem').value.trim(),pw=$('npw').value,role=$('nrole').value;
+  if(!em||!pw){say('nmsg','EMAIL AND PASSWORD ARE REQUIRED.','bad');return}
+  if(pw.length<8){say('nmsg','PASSWORD MUST BE AT LEAST 8 CHARACTERS.','bad');return}
+  $('nadd').disabled=true;say('nmsg','CREATING…');
+  try{
+    const r=await api('/rest/v1/rpc/admin_create_account',{method:'POST',body:JSON.stringify({p_email:em,p_password:pw,p_role:role})});
+    $('nem').value='';$('npw').value='';$('nrole').value='viewer';applyRole();
+    say('nmsg','CREATED '+r.email+' AS '+String(r.role||role).toUpperCase()+' — GIVE THEM THE PASSWORD YOU TYPED.','ok');
+    await loadPeople();
+  }catch(e){say('nmsg','CREATE FAILED: '+e.message,'bad')}
+  finally{$('nadd').disabled=false}
 }
 async function delScore(id){
   if(!confirm('Delete this score?'))return;
@@ -457,6 +611,9 @@ $('si').onclick=signIn;
 $('pw').onkeydown=e=>{if(e.key==='Enter')signIn()};
 $('sw').onclick=toggleCycle;
 $('ref').onclick=loadAll;$('rot').onclick=doRotate;$('gen').onclick=doGenerate;$('add').onclick=addQuestion;
+$('lbadd').onclick=addScore;$('nadd').onclick=createAccount;
+$('lbname').onkeydown=e=>{if(e.key==='Enter')addScore()};
+$('lbscore').onkeydown=e=>{if(e.key==='Enter')addScore()};
 $('search').oninput=paintPrompts;
 $('so').onclick=async()=>{
   try{await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+JWT}})}catch(e){}
@@ -466,7 +623,7 @@ $('so').onclick=async()=>{
 (async function boot(){
   if(!STORE.getItem('kr-jwt')&&!STORE.getItem('kr-rt'))return;
   if(!(await ensureToken())){clearSession();return}
-  if(!(await verifyAdmin())){clearSession();lock('STORED SESSION IS NOT AN ADMIN — SIGN IN AGAIN.');return}
+  if(!(await verifyAdmin())){clearSession();lock('STORED SESSION HAS NO CONTROL-ROOM ACCESS — SIGN IN AGAIN.');return}
   open();
 })();
 ['mousemove','keydown','pointerdown','visibilitychange'].forEach(ev=>
