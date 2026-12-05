@@ -34,7 +34,7 @@ input,textarea,select{width:100%;font-family:"Pixelify Sans",system-ui,sans-seri
   color:var(--ink);background:rgba(6,16,32,.95);border:0;outline:none;--step:4px;clip-path:var(--notch);
   box-shadow:inset 0 0 0 2px var(--line)}
 input:focus,textarea:focus,select:focus{box-shadow:inset 0 0 0 2px var(--cyan)}
-textarea{min-height:140px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.6}
+textarea{min-height:104px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px;line-height:1.6}
 button{font-family:"Tiny5",monospace;font-size:12px;letter-spacing:.2em;padding:11px 16px;margin:12px 8px 0 0;
   border:0;cursor:pointer;--step:4px;clip-path:var(--notch);background:var(--cyan);color:#062438;transition:filter .15s}
 button:hover{filter:brightness(1.12)}
@@ -57,7 +57,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 #ansbar{display:flex;justify-content:space-between;gap:10px;margin-top:8px;
   font-family:"Tiny5",monospace;font-size:10px;letter-spacing:.14em;color:var(--dim)}
 #ansinfo.low{color:var(--gold)}
-#addhint{display:block;font-size:8px;letter-spacing:.18em;margin-top:5px;opacity:.8}
+#addhint{font-family:"Tiny5",monospace;font-size:9px;letter-spacing:.18em;margin-top:9px;color:var(--dim)}
 .qrow.flash{animation:flashrow 1.8s ease-out}
 @keyframes flashrow{0%,100%{background:transparent}18%,62%{background:rgba(63,211,255,.15)}}
 /* cycle switch */
@@ -153,7 +153,8 @@ td.n{white-space:nowrap;font-family:"Tiny5",monospace;font-size:11px;letter-spac
     <label>Answers — one per line, or paste them comma-separated · most common first · “alias1|alias2” · min 5</label>
     <textarea id="ans" placeholder="China&#10;India&#10;…&#10;Nauru"></textarea>
     <div id="ansbar"><span id="ansinfo">0 ANSWERS</span><span id="anstier"></span></div>
-    <button id="add">ADD QUESTION<span id="addhint">QUESTION + 5 ANSWERS</span></button>
+    <button id="add">ADD QUESTION</button>
+    <div id="addhint">QUESTION + 5 ANSWERS</div>
     <div id="amsg" class="msg"></div>
   </div>
 
@@ -351,7 +352,7 @@ function paintAdd(){
 }
 function growAns(){
   const t=$('ans');t.style.height='auto';
-  t.style.height=Math.min(t.scrollHeight,Math.round(window.innerHeight*.42))+'px';
+  t.style.height=Math.min(t.scrollHeight,Math.round(window.innerHeight*.3))+'px';
 }
 (async function initAdd(){
   const box=$('subjchips');
