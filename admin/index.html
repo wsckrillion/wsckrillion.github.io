@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://ohmjscjcfcuselgcrtna.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
 <title>Krillion · Control Room</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Tiny5&family=Pixelify+Sans:wght@400;500;600&display=swap');
@@ -182,15 +184,16 @@ async function api(path,opt,retried){
   return j;
 }
 
+const STORE=sessionStorage;            /* tokens live only as long as this tab */
 function saveSession(j){
-  JWT=j.access_token;localStorage.setItem('kr-jwt',JWT);
-  if(j.refresh_token)localStorage.setItem('kr-rt',j.refresh_token);
-  localStorage.setItem('kr-exp',String(Date.now()+(Number(j.expires_in||3600)*1000)-60000));
+  JWT=j.access_token;STORE.setItem('kr-jwt',JWT);
+  if(j.refresh_token)STORE.setItem('kr-rt',j.refresh_token);
+  STORE.setItem('kr-exp',String(Date.now()+(Number(j.expires_in||3600)*1000)-60000));
 }
-function clearSession(){['kr-jwt','kr-rt','kr-exp'].forEach(k=>localStorage.removeItem(k));JWT=null}
+function clearSession(){['kr-jwt','kr-rt','kr-exp'].forEach(k=>STORE.removeItem(k));JWT=null}
 function jwtExpired(t){try{const p=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return (p.exp*1000)<Date.now()+30000}catch(e){return true}}
 async function refreshToken(){
-  const rt=localStorage.getItem('kr-rt');if(!rt)return false;
+  const rt=STORE.getItem('kr-rt');if(!rt)return false;
   try{
     const r=await fetch(SB_URL+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
     if(!r.ok){clearSession();return false}
@@ -198,25 +201,60 @@ async function refreshToken(){
   }catch(e){return false}
 }
 async function ensureToken(){
-  const t=localStorage.getItem('kr-jwt');
+  const t=STORE.getItem('kr-jwt');
   if(t&&!jwtExpired(t)){JWT=t;return true}
   if(await refreshToken())return true;
   if(t){JWT=t;return true}
   return false;
 }
+let FAILS=0,LOCK_UNTIL=0,IDLE=null;
+async function verifyAdmin(){
+  try{return (await api('/rest/v1/rpc/is_admin',{method:'POST',body:'{}'}))===true}
+  catch(e){return false}
+}
+function lock(message){
+  clearTimeout(IDLE);IDLE=null;
+  $('panel').classList.add('hide');$('login').classList.remove('hide');
+  $('pw').value='';$('stats').innerHTML='';$('qlist').innerHTML='';$('lb').innerHTML='';
+  if(message)say('lmsg',message,'bad');
+}
+function armIdle(){
+  clearTimeout(IDLE);
+  IDLE=setTimeout(async()=>{
+    try{await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+JWT}})}catch(e){}
+    clearSession();lock('SIGNED OUT AFTER 20 MINUTES IDLE.');
+  },20*60*1000);
+}
 async function signIn(){
+  if(Date.now()<LOCK_UNTIL){
+    say('lmsg','LOCKED — TRY AGAIN IN '+Math.ceil((LOCK_UNTIL-Date.now())/1000)+'s','bad');return;
+  }
   const em=$('em').value.trim(),pw=$('pw').value;
+  if(!em||!pw){say('lmsg','EMAIL AND PASSWORD REQUIRED.','bad');return}
   say('lmsg','SIGNING IN…');
   try{
     const r=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw})});
     const j=await r.json();
-    if(!r.ok)throw new Error(j.error_description||j.msg||'Sign-in failed');
-    saveSession(j);localStorage.setItem('kr-em',em);open();
+    if(!r.ok){
+      FAILS++;
+      if(FAILS>=5){LOCK_UNTIL=Date.now()+60000;FAILS=0;throw new Error('TOO MANY ATTEMPTS — LOCKED FOR 60 SECONDS.')}
+      throw new Error(j.error_description||j.msg||'Sign-in failed');
+    }
+    saveSession(j);
+    if(!(await verifyAdmin())){
+      try{await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+j.access_token}})}catch(e){}
+      clearSession();
+      say('lmsg','THIS ACCOUNT IS NOT AN ADMIN. SIGN-IN REJECTED.','bad');
+      return;
+    }
+    FAILS=0;localStorage.setItem('kr-em',em);
+    $('pw').value='';
+    open();
   }catch(e){say('lmsg',e.message,'bad')}
 }
 function open(){
   $('login').classList.add('hide');$('panel').classList.remove('hide');
-  loadAll();
+  armIdle();loadAll();
 }
 
 /* ---------- data ---------- */
@@ -420,11 +458,17 @@ $('pw').onkeydown=e=>{if(e.key==='Enter')signIn()};
 $('sw').onclick=toggleCycle;
 $('ref').onclick=loadAll;$('rot').onclick=doRotate;$('gen').onclick=doGenerate;$('add').onclick=addQuestion;
 $('search').oninput=paintPrompts;
-$('so').onclick=()=>{clearSession();$('panel').classList.add('hide');$('login').classList.remove('hide');say('lmsg','SIGNED OUT.')};
+$('so').onclick=async()=>{
+  try{await fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+JWT}})}catch(e){}
+  clearSession();lock('SIGNED OUT.');
+};
 
 (async function boot(){
-  if(!localStorage.getItem('kr-jwt')&&!localStorage.getItem('kr-rt'))return;
-  if(await ensureToken()){open();return}
-  clearSession();
+  if(!STORE.getItem('kr-jwt')&&!STORE.getItem('kr-rt'))return;
+  if(!(await ensureToken())){clearSession();return}
+  if(!(await verifyAdmin())){clearSession();lock('STORED SESSION IS NOT AN ADMIN — SIGN IN AGAIN.');return}
+  open();
 })();
+['mousemove','keydown','pointerdown','visibilitychange'].forEach(ev=>
+  document.addEventListener(ev,()=>{if(JWT)armIdle()},{passive:true}));
 </script></body></html>
