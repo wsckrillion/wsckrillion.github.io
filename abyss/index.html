@@ -95,7 +95,7 @@ a{color:var(--cyan)}
   <div class="rowline"><span>PLANKTON <b id="oPlank">0</b></span><span>BEST <b id="oBest">0</b></span><span>RANK <b id="oRank">—</b></span></div>
   <div class="act">
     <button id="btnAgain">DIVE AGAIN</button>
-    <button class="ghost" id="btnPost">POST TO BOARD</button>
+    <a class="ghost" id="btnQuiz" href="/" style="text-decoration:none;display:inline-flex;align-items:center">SCORE ON THE QUIZ BOARD ▸</a>
     <button class="ghost" id="btnArcade2">◂ ARCADE</button>
   </div>
   <div class="msg" id="omsg"></div>
@@ -110,9 +110,7 @@ const $=id=>document.getElementById(id);
 /* ---------- shared Krillion player ---------- */
 let TOKEN=null,USER=null;
 try{TOKEN=localStorage.getItem('kr-token');USER=localStorage.getItem('kr-user')}catch(e){}
-try{document.getElementById('whoami').innerHTML=USER
-  ? 'SIGNED IN AS <b style="color:var(--ink)">'+USER.replace(/[<>&]/g,'')+'</b> · SCORES POST AS THAT NAME'
-  : 'NOT SIGNED IN · YOU CAN STILL DIVE, BUT THE BOARD NEEDS A NAME — <a href="/">SIGN IN ON THE MAIN SITE</a>';}catch(e){}
+try{document.getElementById('whoami').innerHTML='YOUR DEPTH IS SAVED ON THIS DEVICE ONLY — THE KRILLION BOARD COUNTS THE QUESTION GAME';}catch(e){}
 
 /* ---------- best ---------- */
 const BKEYD='kr-abyss-best';
@@ -297,24 +295,9 @@ function die(){
   if(m>BEST){BEST=m;try{localStorage.setItem(BKEYD,String(m))}catch(e){}; $('hBest').innerHTML=BEST+'<i>M</i>'}
   $('oBest').textContent=Math.max(BEST,m).toLocaleString();
   $('oKill').textContent=m>=800?'THAT IS DEEP. RESPECT.':(m>=400?'THE PRESSURE NOTICED YOU.':'THE TRENCH KEEPS YOU');
-  S.sc=sc;
-  $('omsg').textContent='';$('omsg').className='msg';$('btnPost').disabled=!TOKEN;
 }
-async function post(){
-  if(!TOKEN){$('omsg').textContent='SIGN IN ON THE MAIN SITE TO POST A SCORE.';$('omsg').className='msg bad';return}
-  $('btnPost').disabled=true;$('omsg').textContent='POSTING…';$('omsg').className='msg';
-  try{
-    const r=await fetch(SB_URL+'/rest/v1/rpc/kr_submit_score',{method:'POST',
-      headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,'Content-Type':'application/json'},
-      body:JSON.stringify({p_token:TOKEN,p_score:S.sc,p_mode:'dash'})});
-    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error(j.message||('HTTP '+r.status))}
-    $('omsg').textContent='ON THE BOARD AS '+USER+' · '+S.sc+' PTS';$('omsg').className='msg ok';
-  }catch(e){$('omsg').textContent=e.message.toUpperCase();$('omsg').className='msg bad';$('btnPost').disabled=false}
-}
-
 $('btnStart').onclick=()=>reset();
 $('btnAgain').onclick=()=>reset();
-$('btnPost').onclick=post;
 $('btnArcade').onclick=()=>location.href='/arcade/';
 $('btnArcade2').onclick=()=>location.href='/arcade/';
 addEventListener('keydown',e=>{if(e.key==='Escape')location.href='/arcade/'});
