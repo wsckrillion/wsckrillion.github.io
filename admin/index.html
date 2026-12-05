@@ -262,14 +262,33 @@ function paintPrompts(){
   }).join('')||'<p class="hint">Nothing matches.</p>';
   Array.from(document.querySelectorAll('[data-del]')).forEach(b=>b.onclick=()=>delPrompt(b.getAttribute('data-del'),b));
 }
+let UNDO_ROW=null,UNDO_T=null;
+function offerUndo(p){
+  clearTimeout(UNDO_T);
+  const el=$('qmsg'); if(!el||!p)return;
+  el.className='msg ok';
+  el.innerHTML='DELETED #'+p.id+' <button class="d" id="undobtn" style="margin-left:10px">UNDO</button>';
+  $('undobtn').onclick=async()=>{
+    clearTimeout(UNDO_T);UNDO_ROW=null;
+    el.textContent='RESTORING…';
+    try{
+      const r=await fetch(SB_URL+'/rest/v1/prompts',{method:'POST',
+        headers:authH({'Content-Type':'application/json',Prefer:'return=minimal'}),
+        body:JSON.stringify({subject:p.subject,question:p.question,answers:p.answers,play_date:p.play_date})});
+      if(!r.ok)throw new Error((await r.text()).slice(0,140));
+      say('qmsg','RESTORED.','ok');loadPrompts();
+    }catch(e){say('qmsg','RESTORE FAILED: '+e.message,'bad')}
+  };
+  UNDO_T=setTimeout(()=>{if($('undobtn'))say('qmsg','DELETED.','ok')},12000);
+}
 async function delPrompt(id,btn){
   const p=PROMPTS.find(x=>String(x.id)===String(id));
-  if(!confirm('Delete “'+(p?p.question:'')+'”? This cannot be undone.'))return;
+  if(!confirm('Delete “'+(p?p.question:'')+'”? You can undo for 12 seconds.'))return;
   btn.disabled=true;
   try{
     await api('/rest/v1/prompts?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}});
     PROMPTS=PROMPTS.filter(x=>String(x.id)!==String(id));paintPrompts();
-    say('qmsg','DELETED.','ok');
+    offerUndo(p);
   }catch(e){btn.disabled=false;say('qmsg','DELETE FAILED: '+e.message,'bad')}
 }
 
