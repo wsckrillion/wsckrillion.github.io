@@ -236,6 +236,17 @@ td.n{white-space:nowrap;font-family:"Tiny5",monospace;font-size:11px;letter-spac
       <button id="lbadd">ADD ENTRY</button>
     </div>
     <div id="lbmsg" class="msg"></div>
+    <div class="toolbar">
+      <input id="lbsearch" placeholder="search names…">
+      <select id="lbfilter" style="max-width:150px">
+        <option value="">ALL MODES</option>
+        <option value="dive">DIVE · m</option>
+        <option value="time">TIME · pts</option>
+        <option value="walk">WALK · m</option>
+      </select>
+      <span class="pill" id="lbcount">0</span>
+      <button class="g" id="lbref">REFRESH</button>
+    </div>
     <table><thead><tr><th>#</th><th>NAME</th><th>SCORE</th><th>MODE</th><th>WHEN</th><th></th></tr></thead><tbody id="lb"></tbody></table>
   </div>
 
@@ -378,8 +389,10 @@ function open(){
 async function loadAll(){
   try{
     const s=await api('/rest/v1/rpc/admin_stats',{method:'POST',body:'{}'});
-    $('stats').innerHTML=[['PROMPTS',s.prompts],['EVENTS',s.events],['SCORES',s.scores],['IN TODAY’S SET',s.today],[ROLE.toUpperCase(),'']]
-      .filter(x=>x[1]!=='')
+    $('stats').innerHTML=[['PROMPTS',s.prompts],['EVENTS',s.events],['SCORES',s.scores],['IN TODAY’S SET',s.today],
+        ['DEEP RUNS',s.dive_runs],['STRIDE RUNS',s.walk_runs],
+        [ROLE.toUpperCase(),'']]
+      .filter(x=>x[1]!==''&&x[1]!=null)
       .map(([k,v])=>'<div class="stat"><b>'+v+'</b><span>'+k+'</span></div>').join('');
   }catch(e){say('msg','STATS FAILED: '+e.message,'bad')}
   if(canManage())await loadCycle();
@@ -568,18 +581,27 @@ async function addQuestion(){
   }catch(e){say('amsg','ADD FAILED: '+e.message,'bad')}
 }
 
+let LBROWS=[];
 async function loadBoard(){
   try{
     const rows=await api('/rest/v1/scores?select=id,name,score,mode,created_at&order=score.desc&limit=200');
-    const linked=new Set(PEOPLE.map(p=>String(p.email||'').split('@')[0].toLowerCase()).filter(Boolean));
-    const del=canManage();
-    $('lb').innerHTML=(rows&&rows.length?rows.map((r,i)=>{
-      const tag=linked.has(String(r.name).toLowerCase())?'<span class="tag">ACCOUNT</span>':'';
-      return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(r.name)+tag+'</td><td class="n"><b>'+Number(r.score).toLocaleString()+'</b> '+(r.mode==='time'?'pts':'m')+'</td><td class="n">'+esc(r.mode)+'</td><td class="n">'+new Date(r.created_at).toLocaleString()+'</td><td>'+(del?'<button class="d" data-sdel="'+r.id+'">DELETE</button>':'')+'</td></tr>';
-    }).join('')
-      :'<tr><td colspan="6" class="hint">No scores yet.</td></tr>');
-    Array.from(document.querySelectorAll('[data-sdel]')).forEach(b=>b.onclick=()=>delScore(b.getAttribute('data-sdel')));
+    LBROWS=rows||[];
+    renderBoard();
   }catch(e){say('msg','LEADERBOARD FAILED: '+e.message,'bad')}
+}
+function renderBoard(){
+  const q=($('lbsearch')?$('lbsearch').value:'').trim().toLowerCase();
+  const mode=$('lbfilter')?$('lbfilter').value:'';
+  const linked=new Set(PEOPLE.map(p=>String(p.email||'').split('@')[0].toLowerCase()).filter(Boolean));
+  const del=canManage();
+  const shown=LBROWS.filter(r=>(!mode||r.mode===mode)&&(!q||String(r.name).toLowerCase().includes(q)));
+  $('lbcount').textContent=shown.length+(shown.length===LBROWS.length?'':' / '+LBROWS.length);
+  $('lb').innerHTML=(shown.length?shown.map((r,i)=>{
+    const tag=linked.has(String(r.name).toLowerCase())?'<span class="tag">ACCOUNT</span>':'';
+    return '<tr><td class="n">'+(i+1)+'</td><td>'+esc(r.name)+tag+'</td><td class="n"><b>'+Number(r.score).toLocaleString()+'</b> '+(r.mode==='time'?'pts':'m')+'</td><td class="n">'+esc(r.mode)+'</td><td class="n">'+new Date(r.created_at).toLocaleString()+'</td><td>'+(del?'<button class="d" data-sdel="'+r.id+'">DELETE</button>':'')+'</td></tr>';
+  }).join('')
+    :'<tr><td colspan="6" class="hint">'+(LBROWS.length?'No runs match that filter.':'No scores yet.')+'</td></tr>');
+  Array.from(document.querySelectorAll('[data-sdel]')).forEach(b=>b.onclick=()=>delScore(b.getAttribute('data-sdel')));
 }
 async function addScore(){
   if(!canManage())return;
@@ -782,6 +804,9 @@ $('excsv').onclick=exportBoard;
 $('prref').onclick=loadPlayers;
 $('logref').onclick=loadLog;
 $('psearch').oninput=paintPlayers;
+$('lbref').onclick=loadBoard;
+$('lbsearch').oninput=renderBoard;
+$('lbfilter').onchange=renderBoard;
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();signIn();});
 $('pw').onkeydown=e=>{if(e.key==='Enter')signIn()};
 $('sw').onclick=toggleCycle;
