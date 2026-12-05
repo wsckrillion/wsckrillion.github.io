@@ -256,7 +256,7 @@ body.reduce *{animation-duration:0s!important;animation-iteration-count:1!import
 <div class="modal" id="modal"><div class="box">
   <h3>SETTINGS</h3>
   <div class="sw"><span>Sound effects</span><button id="swSound">ON</button></div>
-  <div class="sw"><span>Timer · 25s per prompt</span><button id="swTimer">ON</button></div>
+  <div class="sw"><span>Timer · 30s per prompt</span><button id="swTimer">ON</button></div>
   <div class="sw" style="border-bottom:0"><span>Reduce motion</span><button id="swMotion">OFF</button></div>
   <button class="btn ghost" id="closeSet" style="margin-top:18px">CLOSE</button>
 </div></div>
@@ -276,7 +276,7 @@ const TIERS=[
  {k:'krillion',n:'ONE IN A KRILLION',p:120,c:'var(--p120)',hex:'#d9a7ff'}
 ];
 const tierOf=(i,L)=>{const x=L<2?1:i/(L-1);return x<.30?0:x<.50?1:x<.70?2:x<.85?3:x<.95?4:5};
-const TIER_SECS=25, PROMPTS=7, MAXPTS=PROMPTS*120;
+const TIER_SECS=30, PROMPTS=7, MAXPTS=PROMPTS*120;
 
 /* ------------ settings ------------ */
 const SET={sound:true,timer:true,motion:false};
@@ -387,7 +387,7 @@ function findAns(set,txt){
 const nm=(set,i)=>String(set.a[i]).split('|')[0];
 
 /* ------------ state ------------ */
-const S={scr:'boat',i:0,score:0,log:[],left:TIER_SECS,phase:'ready',timer:null,last:null,gems:0};
+const S={scr:'boat',i:0,score:0,log:[],left:TIER_SECS,phase:'ready',timer:null,last:null,gems:0,run:0};
 let dives=0,best=0;
 try{dives=+localStorage.getItem('kr-dives')||0;best=+localStorage.getItem('kr-best')||0}catch(e){}
 const depthOf=pts=>pts*10;
@@ -419,6 +419,7 @@ function paintClock(){
   el.classList.toggle('low',S.left<=5);
 }
 function timeUp(){
+  S.run=0;
   S.log.push({q:SETS[S.i].q,s:SETS[S.i].s,said:'',pts:0,tier:-1,timeout:true});
   S.scr='reveal';S.last={pts:0,tier:-1,ans:'time',timeout:true,said:''};render();beep(140,.4,.06);
 }
@@ -427,7 +428,7 @@ function timeUp(){
 function hud(){
   $('hDepth').textContent=depthOf(S.score).toLocaleString()+' m';
   $('hScore').textContent=S.score.toLocaleString();
-  $('hPrompt').textContent=Math.min(S.i+1,SETS.length)+' OF '+SETS.length;
+  $('hPrompt').textContent=Math.min(S.i+1,SETS.length)+' OF '+SETS.length+(S.run>1?' · ×'+S.run+' RUN':'');
   const t=Math.min(1,S.score/MAXPTS);
   document.getElementById('sea').style.filter='brightness('+(1-.45*t)+') saturate('+(1-.25*t)+')';
   document.body.style.background=(t>.5?'#01050a':'#03080f');
@@ -442,7 +443,7 @@ function viewBoat(){
   return '<div class="screen">'+
     '<p class="kicker">World Scholar’s Cup <span class="sep">·</span> '+d+'</p>'+
     '<h1 class="wordmark">KRILLION</h1>'+
-    '<p class="sub">'+SETS.length+' prompts <em>·</em> 25 seconds each <em>·</em> rarer answers sink deeper</p>'+
+    '<p class="sub">'+SETS.length+' prompts <em>·</em> '+TIER_SECS+' seconds each <em>·</em> rarer answers sink deeper</p>'+
     '<details class="howto"><summary>▸ HOW TO PLAY</summary><div>Type one answer to each prompt before the clock runs out. Only answers on this game’s list count, so if yours is not there you can try again. Spelling does not have to be perfect — a slip of a letter or two, a swapped pair, a missing accent or a stray “the” still counts as the answer you meant. The rarer the answer, the more points you score and the deeper you sink. Every point is ten metres.</div></details>'+
     tierLegend()+
     '<p class="free">FREE · NO SIGN UP <a id="toBoard">LEADERBOARD</a></p>'+
@@ -474,6 +475,7 @@ function viewReveal(){
     (r.said&&norm(r.said)!==norm(r.ans)?'<p class="said">you typed “'+esc(r.said)+'” · read as “'+esc(r.ans)+'”</p>':'')+
     '<div><span class="tchips" style="color:'+col+'">'+(t?t.n:'NO ANSWER')+(t?' · '+t.p:' · 0')+'</span></div>'+
     '<p class="plus">+'+depthOf(r.pts).toLocaleString()+' m<small>'+r.pts+' points · total '+depthOf(S.score).toLocaleString()+' m</small></p>'+
+    (S.run>=3?'<p class="said">×'+S.run+' in a row</p>':'')+
     '<button class="btn" id="nxt">'+(S.i>=SETS.length-1?'SEE MY DIVE LOG':'SINK DEEPER ▼')+'</button>'+
   '</div>';
 }
@@ -502,7 +504,7 @@ function viewResult(){
     '<ul class="log">'+rows+'</ul>'+
     '<details class="allspec"><summary>▸ EVERY ANSWER ON THE LIST</summary><div class="wrap">'+spec+'</div></details>'+
     '<div id="acct"></div>'+
-    '<div class="btnrow"><button class="btn" id="again">DIVE AGAIN</button><button class="btn ghost" id="boat" style="flex:0 0 40%">BOAT</button></div>'+
+    '<div class="btnrow"><button class="btn" id="again">DIVE AGAIN</button><button class="btn" id="share">SHARE</button><button class="btn ghost" id="boat" style="flex:0 0 40%">BOAT</button></div>'+
   '</div>';
 }
 function viewBoard(){
@@ -521,6 +523,22 @@ function viewBoard(){
     '<p class="secline" style="margin-top:16px">'+(USER?'SIGNED IN AS '+esc(USER).toUpperCase():'PLAYING AS A GUEST · SIGN IN ON THE RESULTS SCREEN')+'</p>'+
     '<button class="btn ghost" id="boat">BACK TO THE BOAT</button>'+
   '</div>';
+}
+async function shareResult(){
+  const hits=S.log.filter(r=>r.tier>=0).length;
+  const txt='KRILLION · DIVE #'+dives+'\n'+depthOf(S.score).toLocaleString()+' m · '+rankName(S.score)+
+    '\n'+S.score+' pts · '+hits+'/'+S.log.length+' on the list\nhttps://wsckrillion.github.io/';
+  try{
+    if(navigator.share&&window.matchMedia&&matchMedia('(pointer:coarse)').matches){
+      await navigator.share({title:'KRILLION',text:txt});return;
+    }
+  }catch(e){}
+  try{await navigator.clipboard.writeText(txt);toast('Result copied')}
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');toast('Result copied')}catch(_){toast('Copy failed')}
+    ta.remove();
+  }
 }
 function rankName(s){const p=s/MAXPTS;
   return p>=.9?'SURFACE LEGEND':p>=.7?'DEEP DIVER':p>=.5?'SCHOOLER':p>=.3?'SWIMMER':p>0?'PLANKTON':'DRY DOCK'}
@@ -548,13 +566,14 @@ function bind(){
     inp.addEventListener('input',()=>{$('err').textContent=''});
   }
   const ag=$('again'); if(ag)ag.onclick=beginDive;
+  const sh=$('share'); if(sh)sh.onclick=shareResult;
   const bt=$('boat'); if(bt)bt.onclick=()=>{S.scr='boat';render()};
 }
 
 /* ------------ play ------------ */
 function beginDive(){
   stopClock();
-  S.scr='dive';S.i=0;S.score=0;S.log=[];S.left=TIER_SECS;S.phase='ready';
+  S.scr='dive';S.i=0;S.score=0;S.log=[];S.left=TIER_SECS;S.phase='ready';S.run=0;
   if(SETS.length>PROMPTS)SETS=SETS.slice(0,PROMPTS);
   render(); startClock();
 }
@@ -565,10 +584,11 @@ function submit(){
   if(hit===null){
     err.textContent='Not on the list — try another answer.';
     inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');
-    beep(160,.12,.05); inp.select(); return;
+    S.run=0; beep(160,.12,.05); inp.select(); return;
   }
   const L=set.a.length, t=tierOf(hit,L), tier=TIERS[t];
   const pts=tier.p;
+  S.run=(S.run||0)+1;
   stopClock();
   S.score+=pts;
   S.log.push({q:set.q,s:set.s,said:inp.value.trim(),as:nm(set,hit),pts:pts,tier:t});
