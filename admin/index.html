@@ -64,6 +64,10 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
 .toolbar input{flex:1;min-width:180px;margin:0}
 .qrow{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid rgba(31,58,102,.7)}
+#qlist{max-height:48vh;overflow:auto;padding-right:6px}
+#qlist::-webkit-scrollbar{width:8px}
+#qlist::-webkit-scrollbar-track{background:rgba(10,22,44,.8)}
+#qlist::-webkit-scrollbar-thumb{background:var(--line2)}
 .qrow:last-child{border-bottom:0}
 .qid{font-family:"Tiny5",monospace;font-size:10px;color:var(--dimmer);padding-top:4px;min-width:34px}
 .qbody{flex:1;min-width:0}
