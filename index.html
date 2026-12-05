@@ -82,6 +82,13 @@ body[data-screen="dive"] .hud,body[data-screen="reveal"] .hud{opacity:1;transfor
 .begin:active{transform:translateY(1px)}
 .stats{display:flex;gap:20px;margin:18px 0 0;font-family:"Tiny5",monospace;font-size:12px;letter-spacing:.28em;color:var(--dim)}
 .stats b{color:#fff;font-weight:400}
+.modeline{font-family:"Tiny5",monospace;font-size:11px;letter-spacing:.22em;color:var(--dim);margin:10px 0 20px;text-align:center}
+.modeline .modename{color:var(--cyan)}
+.modesep{opacity:.5;margin:0 4px}
+.teleport{display:inline-block;margin:14px auto 0;padding:9px 16px;font-family:"Tiny5",monospace;font-size:10.5px;
+  letter-spacing:.2em;color:var(--dim);text-decoration:none;box-shadow:inset 0 0 0 1px rgba(63,211,255,.28);
+  transition:color .18s,box-shadow .18s,transform .18s;--step:4px;clip-path:var(--notch)}
+.teleport:hover{color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan);transform:translateY(-1px)}
 .footrow{display:flex;justify-content:space-between;align-items:center;margin-top:28px;
   font-family:"Tiny5",monospace;font-size:11px;letter-spacing:.28em;color:var(--dimmer)}
 .footrow button{background:none;border:0;color:var(--dim);font:inherit;font-size:11px;letter-spacing:.28em;cursor:pointer;padding:6px 0}
@@ -276,10 +283,19 @@ const TIERS=[
  {k:'krillion',n:'ONE IN A KRILLION',p:120,c:'var(--p120)',hex:'#d9a7ff'}
 ];
 const tierOf=(i,L)=>{const x=L<2?1:i/(L-1);return x<.30?0:x<.50?1:x<.70?2:x<.85?3:x<.95?4:5};
-const TIER_SECS=30, PROMPTS=7, MAXPTS=PROMPTS*120;
+const MODES={
+  classic :{name:'CLASSIC DIVE',secs:30,n:7 ,timed:true ,blurb:'seven prompts · thirty seconds each'},
+  blitz   :{name:'BLITZ',      secs:14,n:7 ,timed:true ,blurb:'seven prompts · fourteen seconds · no second thoughts'},
+  marathon:{name:'MARATHON',   secs:45,n:14,timed:true ,blurb:'fourteen prompts · forty-five seconds each'},
+  zen     :{name:'ZEN',        secs:0 ,n:7 ,timed:false,blurb:'no clock · think it through'}
+};
+const MODE=(()=>{try{const k=(new URLSearchParams(location.search).get('mode')||'classic').toLowerCase();return MODES[k]?k:'classic'}catch(e){return 'classic'}})();
+const M=MODES[MODE];
+let TIER_SECS=M.secs||30, PROMPTS=M.n, MAXPTS=PROMPTS*120;
 
 /* ------------ settings ------------ */
 const SET={sound:true,timer:true,motion:false};
+if(!M.timed)SET.timer=false;
 try{Object.assign(SET,JSON.parse(localStorage.getItem('kr-set')||'{}'))}catch(e){}
 const saveSet=()=>{try{localStorage.setItem('kr-set',JSON.stringify(SET))}catch(e){}};
 function paintSet(){
@@ -443,11 +459,13 @@ function viewBoat(){
   return '<div class="screen">'+
     '<p class="kicker">World Scholar’s Cup <span class="sep">·</span> '+d+'</p>'+
     '<h1 class="wordmark">KRILLION</h1>'+
-    '<p class="sub">'+SETS.length+' prompts <em>·</em> '+TIER_SECS+' seconds each <em>·</em> rarer answers sink deeper</p>'+
+    '<p class="sub">'+SETS.length+' prompts <em>·</em> '+(SET.timer?TIER_SECS+' seconds each':'no clock')+' <em>·</em> rarer answers sink deeper</p>'+
+    '<p class="modeline"><span class="modename">'+M.name+'</span> <span class="modesep">·</span> '+M.blurb.toUpperCase()+'</p>'+
     '<details class="howto"><summary>▸ HOW TO PLAY</summary><div>Type one answer to each prompt before the clock runs out. Only answers on this game’s list count, so if yours is not there you can try again. Spelling does not have to be perfect — a slip of a letter or two, a swapped pair, a missing accent or a stray “the” still counts as the answer you meant. The rarer the answer, the more points you score and the deeper you sink. Every point is ten metres.</div></details>'+
     tierLegend()+
     '<p class="free">FREE · NO SIGN UP <a id="toBoard">LEADERBOARD</a></p>'+
     '<button class="begin" id="begin">▼ BEGIN DESCENT ▼</button>'+
+    '<a class="teleport" href="/arcade/">⇄ TELEPORT TO OTHER KRILLION GAMES</a>'+
     '<p class="stats"><span>DIVE #<b>'+(dives+1)+'</b></span><span>DIVES <b>'+dives+'</b></span><span>BEST <b>'+depthOf(best).toLocaleString()+' m</b></span><span>SET <b>'+(SETMODE==='auto'?'AUTO':'MANUAL')+'</b></span></p>'+
     '<div class="footrow"><button id="openSet">SETTINGS</button><span>KRILLION</span><button id="toBoard2">RANKS</button></div>'+
   '</div>';
@@ -701,3 +719,4 @@ fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
      });
  }).catch(()=>{});
 </script></body></html>
+
