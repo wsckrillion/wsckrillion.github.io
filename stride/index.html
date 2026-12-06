@@ -410,8 +410,21 @@ function toast(t){
 }
 
 /* ================= tuning ================= */
-const PER_RUN=7, LIMIT=25, METRES_PER_HIT=100, STREAK_BONUS=25, TRIES=3;
-const PX_PER_M=2.2;
+const PER_RUN=7, LIMIT=25, TRIES=3;
+/* metres earned per right answer / per streak step — the control room can change these */
+let PTS=100, BONUS=25;
+let PX_PER_M=2.2;
+const RUN_MAX=()=>PTS*7+BONUS*6;
+function recalcScale(){
+  const max=Math.max(1225,RUN_MAX());
+  PX_PER_M=2695/max;            /* a full run always covers about the same width on screen */
+}
+function fmtM(m){
+  m=Math.round(m);
+  if(m<1000)return m.toLocaleString()+' m';
+  const km=m/1000;
+  return (Number.isInteger(km)?km:km.toFixed(km<10?2:1))+' km';
+}
 
 /* ================= state ================= */
 const SETS={list:FALLBACK.slice(),mode:'auto'};
@@ -421,9 +434,10 @@ try{best=+localStorage.getItem('kr-stride-best')||0}catch(e){}
 
 /* ================= scene paint ================= */
 function buildProps(){
-  // deterministic rocks + kelp every ~37 m, out past the longest possible walk
+  // deterministic rocks + kelp, out past the longest walk the current scoring allows
+  const maxM=Math.ceil(RUN_MAX()/100)*100+200;
   let html='';
-  for(let m=60;m<=1400;m+=37){
+  for(let m=60;m<=maxM;m+=37){
     const seed=(m*7919)%1000/1000;
     if(seed<.45){
       const w=8+Math.round(seed*22),h=6+Math.round(seed*14);
@@ -433,15 +447,17 @@ function buildProps(){
       html+='<span class="prop kelp" style="left:'+(m*PX_PER_M)+'px;height:'+h+'px;opacity:'+(0.3+seed*.35)+'"></span>';
     }
   }
-  for(let m=100;m<=1400;m+=100){
-    html+='<span class="marker" style="left:'+(m*PX_PER_M)+'px">'+m+' M</span>';
+  const step=maxM>2500?500:100;
+  for(let m=step;m<=maxM;m+=step){
+    html+='<span class="marker" style="left:'+(m*PX_PER_M)+'px">'+(m>=1000?(m/1000)+' KM':m+' M')+'</span>';
   }
   return html;
 }
 function buildFar(){
   // slow layer: silhouettes drift at ~38% of the camera speed, so the deep feels far away
   const F=0.38; let html='';
-  for(let m=40;m<=1400;m+=54){
+  const maxM=Math.ceil(RUN_MAX()/100)*100+200;
+  for(let m=40;m<=maxM;m+=54){
     const seed=(m*104729)%1000/1000;
     const x=(m*PX_PER_M*F).toFixed(1);
     if(seed<.5){
@@ -538,7 +554,7 @@ function viewBoat(){
     '<p class="lede">Seven questions, one walker. <b>Every answer you get right carries him further down the trench.</b> Answer fast for a longer stride. Three dead lamps and the dark takes him.</p>'+
     '<ul class="rules">'+
       '<li><i>01</i><span>SEVEN PROMPTS · TWENTY-FIVE SECONDS EACH</span></li>'+
-      '<li><i>02</i><span>A RIGHT ANSWER = +100 M, PLUS A STREAK BONUS</span></li>'+
+      '<li><i>02</i><span>A RIGHT ANSWER = +'+PTS+' M, PLUS A STREAK BONUS</span></li>'+
       '<li><i>03</i><span>THREE MISSES ON ONE PROMPT, OR THE CLOCK RUNNING OUT, BURNS A LAMP</span></li>'+
       '<li><i>04</i><span>SPELLING IS FORGIVEN, LIKE EVERY OTHER CABINET</span></li>'+
     '</ul>'+
@@ -588,7 +604,7 @@ function viewResult(){
   const dead=S.lamps<=0;
   return '<div class="screen">'+
     '<p class="kicker">'+(dead?'THE DARK TOOK HIM':'WALK COMPLETE')+'</p>'+
-    '<div class="big">'+S.dist.toLocaleString()+'<span>m</span></div>'+
+    '<div class="big">'+fmtM(S.dist).split(' ')[0]+'<span>'+fmtM(S.dist).split(' ')[1]+'</span></div>'+
     '<p class="sub">'+S.hits+' OF '+S.log.length+' ON THE LIST · '+S.lamps+' LAMP'+(S.lamps===1?'':'S')+' LEFT</p>'+
     (best===S.dist&&S.dist>0?'<p class="sub"><em>NEW PERSONAL BEST</em></p>':'')+
     '<ul class="log">'+rows+'</ul>'+
@@ -603,7 +619,7 @@ function viewResult(){
 function viewBoard(){
   const rows=LB.slice(0,25).map((r,k)=>'<div class="lbrow'+(USER&&String(r.name).toLowerCase()===String(USER).toLowerCase()?' me':'')+'">'+
     '<span class="r">'+(k+1)+'</span><span class="n">'+esc(r.name)+'</span>'+
-    '<span class="s">'+(+r.score).toLocaleString()+' m</span></div>').join('')||
+    '<span class="s">'+fmtM(+r.score)+'</span></div>').join('')||
     '<p class="sub">NO WALKS YET — BE THE FIRST.</p>';
   return '<div class="screen">'+
     '<p class="kicker">SEASON ONE</p>'+
@@ -630,7 +646,7 @@ function render(){
     const from=S.prevDist; S.prevDist=S.dist;
     camTo(from,false);
     requestAnimationFrame(()=>camTo(S.dist,true));
-    const sd=$('sceneDist'); if(sd)sd.textContent=S.dist.toLocaleString()+' m';
+    const sd=$('sceneDist'); if(sd)sd.textContent=fmtM(S.dist);
     if(S.dist>from){
       walkFor(900);
       const crossed=Math.floor(S.dist/100)>Math.floor(from/100);
@@ -711,7 +727,7 @@ function submit(){
   const said=inp.value.trim();
   stopClock();
   S.streak++;
-  const gain=METRES_PER_HIT+STREAK_BONUS*Math.min(6,S.streak-1);
+  const gain=PTS+BONUS*Math.min(6,S.streak-1);
   S.prevDist=S.dist;
   S.dist+=gain;
   S.hits++;
@@ -844,7 +860,7 @@ function postScore(silent){
    });
 }
 function shareRun(){
-  const txt='KRILLION STRIDE · '+S.dist.toLocaleString()+' m\n'+
+  const txt='KRILLION STRIDE · '+fmtM(S.dist)+'\n'+
     S.hits+'/'+S.log.length+' answered · '+S.lamps+' lamps left\n'+
     'https://wsckrillion.github.io/stride/';
   try{
@@ -859,6 +875,7 @@ function shareRun(){
 }
 
 /* ================= boot ================= */
+recalcScale();
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&S.scr!=='walk')location.href='/';
 });
@@ -873,11 +890,18 @@ fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
    const P=rows.filter(r=>r&&r.question&&r.subject&&Array.isArray(r.answers)&&r.answers.length>=5)
      .map(r=>({s:r.subject,q:r.question,a:r.answers,d:r.play_date}));
    if(P.length<PER_RUN)return;
-   return fetch(SB_URL+'/rest/v1/app_state?select=value&key=eq.auto_cycle',
+   return fetch(SB_URL+'/rest/v1/app_state?select=key,value&key=in.(auto_cycle,points_per_hit,streak_bonus)',
      {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
     .then(r=>r.ok?r.json():[]).catch(()=>[])
     .then(st=>{
-      const mode=(!st||!st.length||st[0].value!=='off')?'auto':'manual';
+      const map={};
+      (st||[]).forEach(r=>{map[r.key]=r.value});
+      const pp=parseInt(map.points_per_hit,10);
+      const bb=parseInt(map.streak_bonus,10);
+      if(isFinite(pp)&&pp>=10)PTS=pp;
+      if(isFinite(bb)&&bb>=0)BONUS=bb;
+      recalcScale();
+      const mode=(map.auto_cycle!=='off')?'auto':'manual';
       const picked=(mode==='auto'?pickToday(P,PER_RUN):pickLatest(P,PER_RUN)).map(x=>({s:x.s,q:x.q,a:x.a}));
       if(picked.length>=PER_RUN&&S.scr==='boat'){
         SETS.list=picked;
