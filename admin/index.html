@@ -133,6 +133,14 @@ td.n{white-space:nowrap;font-family:"Tiny5",monospace;font-size:11px;letter-spac
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .tag{display:inline-block;padding:3px 7px;--step:2px;clip-path:var(--notch);margin-left:7px;
   font-family:"Tiny5",monospace;font-size:8.5px;letter-spacing:.14em;background:rgba(20,70,50,.9);color:var(--green)}
+.acc{display:flex;align-items:center;gap:10px;padding:11px 12px;margin-top:8px;cursor:pointer;
+  background:rgba(10,22,44,.95);box-shadow:inset 0 0 0 1px var(--line2);--step:4px;clip-path:var(--notch);
+  font-family:"Tiny5",monospace;font-size:11px;letter-spacing:.16em;color:var(--ink);transition:.18s}
+.acc:hover{box-shadow:inset 0 0 0 1px var(--cyan)}
+.acc b{font-weight:400;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc span{color:var(--dimmer);font-size:9px;letter-spacing:.14em;flex:none}
+.acc i{font-style:normal;color:var(--pink);flex:none;padding:0 3px;font-size:11px}
+.acc i:hover{color:#fff}
 @media(max-width:520px){.qrow{flex-wrap:wrap}.qid{display:none}.grid2{grid-template-columns:1fr}}
 </style></head>
 <body><main>
@@ -149,6 +157,11 @@ td.n{white-space:nowrap;font-family:"Tiny5",monospace;font-size:11px;letter-spac
     <button id="si" type="submit">SIGN IN</button>
   </form>
   <div id="lmsg" class="msg"></div>
+  <div id="acctwrap" class="hide">
+    <h2 style="margin-top:20px">SAVED ACCOUNTS</h2>
+    <p class="hint">Every account that has signed in on this browser. Tap one to fill the email, then type the password — passwords are never stored here, so only the browser’s own password manager can fill them.</p>
+    <div id="accounts"></div>
+  </div>
 </div>
 
 <div id="panel" class="hide">
@@ -356,6 +369,7 @@ function lock(message){
   $('pw').value='';$('stats').innerHTML='';$('qlist').innerHTML='';$('lb').innerHTML='';
   $('people').innerHTML='';$('me').innerHTML='';PEOPLE=[];PLAYERS=[];$('plist').innerHTML='';$('log').innerHTML='';
   if(message)say('lmsg',message,'bad');
+  paintAccounts();
 }
 function armIdle(){
   clearTimeout(IDLE);
@@ -386,7 +400,7 @@ async function signIn(){
       say('lmsg','THIS ACCOUNT HAS NO CONTROL-ROOM ACCESS. ASK THE OWNER FOR A ROLE.','bad');
       return;
     }
-    FAILS=0;localStorage.setItem('kr-em',em);
+    FAILS=0;localStorage.setItem('kr-em',em);saveAccount(em);
     $('pw').value='';
     open();
   }catch(e){say('lmsg',e.message,'bad')}
@@ -844,6 +858,47 @@ async function saveScoring(){
   finally{$('scsave').disabled=false}
 }
 
+
+/* ---------- saved accounts ---------- */
+const ACC_KEY='kr-admin-accounts';
+function loadAccounts(){
+  try{return JSON.parse(localStorage.getItem(ACC_KEY)||'[]').filter(a=>a&&a.email).slice(0,8)}catch(e){return []}
+}
+function saveAccount(email){
+  const list=loadAccounts().filter(a=>String(a.email).toLowerCase()!==email.toLowerCase());
+  list.unshift({email:email,at:Date.now()});
+  try{localStorage.setItem(ACC_KEY,JSON.stringify(list.slice(0,8)))}catch(e){}
+  paintAccounts();
+}
+function forgetAccount(email){
+  const list=loadAccounts().filter(a=>String(a.email).toLowerCase()!==String(email).toLowerCase());
+  try{localStorage.setItem(ACC_KEY,JSON.stringify(list))}catch(e){}
+  paintAccounts();
+}
+function ago(t){
+  const s=Math.max(1,Math.round((Date.now()-(t||0))/1000));
+  if(s<90)return 'JUST NOW';
+  const m=Math.round(s/60); if(m<90)return m+' MIN AGO';
+  const h=Math.round(m/60); if(h<48)return h+' H AGO';
+  return Math.round(h/24)+' D AGO';
+}
+function paintAccounts(){
+  const wrap=$('acctwrap'),box=$('accounts'); if(!wrap||!box)return;
+  const list=loadAccounts();
+  wrap.classList.toggle('hide',!list.length);
+  box.innerHTML=list.map(a=>'<div class="acc" data-em="'+esc(a.email)+'"><b>'+esc(a.email)+'</b>'+
+    '<span>'+ago(a.at)+'</span><i data-forget="'+esc(a.email)+'" title="remove">✕</i></div>').join('');
+  Array.from(box.querySelectorAll('.acc')).forEach(el=>{
+    el.onclick=ev=>{
+      const f=ev.target.getAttribute&&ev.target.getAttribute('data-forget');
+      if(f){forgetAccount(f);return}
+      $('em').value=el.getAttribute('data-em');
+      say('lmsg','');
+      $('pw').focus();
+    };
+  });
+}
+
 /* ---------- boot additions ---------- */
 $('exjson').onclick=exportLibrary;
 $('excsv').onclick=exportBoard;
@@ -872,6 +927,7 @@ $('so').onclick=async()=>{
   /* the control room always starts at the door — no stored session is ever reused */
   clearSession();
   lock();
+  paintAccounts();
   const em=$('em');
   if(em){em.value='';em.focus()}
 })();
