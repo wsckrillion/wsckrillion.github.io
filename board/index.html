@@ -123,7 +123,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 let BOARD={dive:[],walk:[]},TAB='dive';
-try{TAB=localStorage.getItem('kr-board-tab')==='walk'?'walk':'dive'}catch(e){}
+(function pickTab(){
+  let q=null; try{q=new URLSearchParams(location.search).get('tab')}catch(e){}
+  if(q==='walk'||q==='dive'){TAB=q;return}
+  try{TAB=localStorage.getItem('kr-board-tab')==='walk'?'walk':'dive'}catch(e){}
+})();
 
 let USER=null; try{USER=localStorage.getItem('kr-user')}catch(e){}
 let BEST={dive:0,walk:0};
