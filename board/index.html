@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Krillion leaderboards — one board per cabinet. Deep is metres sunk, Stride is metres walked.">
+<meta name="theme-color" content="#03080f">
+<title>Leaderboards · KRILLION</title>
+<link rel="canonical" href="https://wsckrillion.github.io/board/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KRILLION · leaderboards">
+<meta property="og:description" content="One board per cabinet. Deep counts metres sunk, Stride counts metres walked.">
+<meta property="og:url" content="https://wsckrillion.github.io/board/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiny5&family=Pixelify+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#e8f4ff;--dim:#7d9cbc;--dimmer:#4f6f91;--cyan:#3fd3ff;--pink:#ff4f8b;--gold:#ffcf4a;--green:#5ce6a0;
+  --line:#1f3a66;--line2:#2a4f85;
+  --notch:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(120% 70% at 50% -8%,#0d2b4a 0%,#071428 48%,#03080f 100%);
+  background-attachment:fixed;color:var(--ink);font-family:"Pixelify Sans",system-ui,sans-serif;font-size:17px;line-height:1.5;
+  min-height:100dvh;-webkit-tap-highlight-color:transparent}
+body:after{content:"";position:fixed;inset:0;z-index:98;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 1px,transparent 1px 3px),
+             radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.38) 100%)}
+.bar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 10px;
+  font-family:"Tiny5",monospace;font-size:10px;letter-spacing:.24em;color:var(--dim);
+  background:linear-gradient(180deg,rgba(4,11,22,.94),rgba(4,11,22,0))}
+.bar a{color:var(--dim);text-decoration:none;transition:.18s}
+.bar a:hover,.bar a:focus-visible{color:var(--cyan)}
+.bar .mid{display:inline-flex;align-items:center;gap:7px;color:var(--dimmer)}
+.bar .dot{width:6px;height:6px;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+main{position:relative;z-index:2;max-width:720px;margin:0 auto;
+  padding:calc(env(safe-area-inset-top,0px) + 56px) 16px calc(env(safe-area-inset-bottom,0px) + 28px)}
+.kicker{margin:0 0 8px;font-family:"Tiny5",monospace;font-size:10.5px;letter-spacing:.34em;color:var(--pink)}
+h1{margin:0;font-family:"Tiny5",monospace;font-weight:400;line-height:.92;font-size:clamp(40px,12vw,72px);color:#fff6ff;
+  text-shadow:-3px 0 0 rgba(255,79,139,.9),3px 0 0 rgba(63,211,255,.9)}
+h1 em{font-style:normal;color:var(--cyan);text-shadow:0 0 24px rgba(63,211,255,.6)}
+.lede{margin:12px 0 0;color:#a9c6e2;font-size:14.5px;max-width:52ch}
+.tabs{display:flex;gap:8px;margin:22px 0 0;flex-wrap:wrap}
+.tab{flex:1 1 140px;padding:13px 10px;border:0;cursor:pointer;text-align:center;text-decoration:none;
+  font-family:"Tiny5",monospace;font-size:12px;letter-spacing:.2em;color:var(--dim);
+  background:rgba(10,22,44,.9);box-shadow:inset 0 0 0 1px var(--line);--step:5px;clip-path:var(--notch);transition:.18s}
+.tab:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.tab.on{color:#fff;background:linear-gradient(180deg,#123a5c,#0b2038);box-shadow:inset 0 0 0 2px rgba(63,211,255,.55)}
+.tab.on[data-g="walk"]{box-shadow:inset 0 0 0 2px rgba(255,207,74,.55)}
+.tab small{display:block;margin-top:5px;font-size:9px;letter-spacing:.18em;color:var(--dimmer)}
+.table{margin:18px 0 0}
+.head,.row{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center}
+.head{padding:0 2px 8px;border-bottom:1px solid var(--line);
+  font-family:"Tiny5",monospace;font-size:9px;letter-spacing:.24em;color:var(--dimmer)}
+.row{padding:12px 2px;border-bottom:1px solid rgba(31,58,102,.55)}
+.row .r{font-family:"Tiny5",monospace;font-size:15px;color:var(--dimmer)}
+.row .n{font-size:16px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .s{font-family:"Tiny5",monospace;font-size:16px;color:var(--cyan);text-align:right}
+.row.top .r{color:var(--gold)}
+.row.top .n{color:#fff}
+.row.me{background:linear-gradient(90deg,rgba(63,211,255,.10),transparent)}
+.row.me .n:after{content:" · YOU";font-family:"Tiny5",monospace;font-size:9px;letter-spacing:.2em;color:var(--cyan)}
+.empty{padding:22px 2px;color:var(--dim);font-size:14px}
+.note{margin:18px 0 0;font-family:"Tiny5",monospace;font-size:10px;letter-spacing:.22em;color:var(--dimmer)}
+.mine{margin:14px 0 0;padding:12px 14px;background:rgba(10,22,44,.85);--step:5px;clip-path:var(--notch);
+  box-shadow:inset 0 0 0 1px var(--line);font-size:14px;color:#a9c6e2}
+.mine b{color:var(--gold);font-weight:400;font-family:"Tiny5",monospace;letter-spacing:.06em}
+.btnrow{display:flex;gap:10px;margin:22px 0 0;flex-wrap:wrap}
+.btn{flex:1 1 150px;display:flex;align-items:center;justify-content:center;padding:14px 12px;text-decoration:none;
+  font-family:"Tiny5",monospace;font-size:11.5px;letter-spacing:.22em;color:var(--ink);
+  background:rgba(10,22,44,.92);box-shadow:inset 0 0 0 1px var(--line2);--step:5px;clip-path:var(--notch);transition:.18s}
+.btn:hover{color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
+.btn.hot{color:#fff;background:linear-gradient(180deg,#0e3d5c,#0a2740);box-shadow:inset 0 0 0 2px rgba(63,211,255,.5)}
+.foot{margin:26px 0 0;font-family:"Tiny5",monospace;font-size:9.5px;letter-spacing:.26em;color:var(--dimmer)}
+@media(max-width:520px){
+  .bar{padding-left:12px;padding-right:12px;font-size:9px;letter-spacing:.16em}
+  .bar .mid{display:none}
+  .row{grid-template-columns:32px 1fr auto;gap:9px}
+  .row .s{font-size:15px}
+  .tab{flex:1 1 100px;font-size:10.5px;padding:12px 6px}
+}
+</style></head>
+<body>
+
+<div class="bar">
+  <a href="/">◂ ARCADE</a>
+  <span class="mid"><i class="dot"></i>KRILLION · BOARDS</span>
+  <a href="/admin/">CONTROL ▸</a>
+</div>
+
+<main>
+  <p class="kicker">SEASON ONE · ONE BOARD PER CABINET</p>
+  <h1>THE<em>.</em><br>BOARD.</h1>
+  <p class="lede">Each cabinet keeps its own table, so a walk never sits next to a dive. Best run per player only.</p>
+
+  <div class="tabs">
+    <button class="tab on" data-g="dive">KRILLION DEEP<small>BEST DIVE · METRES</small></button>
+    <button class="tab" data-g="walk">KRILLION STRIDE<small>FURTHEST WALK · METRES</small></button>
+  </div>
+
+  <div class="table">
+    <div class="head"><span>#</span><span>PLAYER</span><span id="unit">METRES</span></div>
+    <div id="rows"></div>
+  </div>
+
+  <div id="mine"></div>
+  <p class="note" id="note">DEEP · DIVE MODE ONLY</p>
+
+  <div class="btnrow">
+    <a class="btn hot" id="play" href="/krillion/">PLAY DEEP ▸</a>
+    <a class="btn" href="/">ALL CABINETS</a>
+  </div>
+  <p class="foot">KRILLION · WORLD SCHOLAR’S CUP</p>
+</main>
+
+<script>
+"use strict";
+const SB_URL='https://ohmjscjcfcuselgcrtna.supabase.co';
+const SB_KEY='sb_publishable_phEgvH6Jz_EfFpWZxt-C-g_cgABFXn7';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let BOARD={dive:[],walk:[]},TAB='dive';
+try{TAB=localStorage.getItem('kr-board-tab')==='walk'?'walk':'dive'}catch(e){}
+
+let USER=null; try{USER=localStorage.getItem('kr-user')}catch(e){}
+let BEST={dive:0,walk:0};
+try{BEST.dive=(+localStorage.getItem('kr-best')||0)*10;BEST.walk=+localStorage.getItem('kr-stride-best')||0}catch(e){}
+
+const COPY={
+  dive:{unit:'METRES',note:'DEEP · DIVE MODE ONLY · SPELLING FORGIVEN',play:'PLAY DEEP ▸',href:'/krillion/'},
+  walk:{unit:'METRES',note:'STRIDE · WALK MODE ONLY · SEVEN PROMPTS A RUN',play:'PLAY STRIDE ▸',href:'/stride/'}
+};
+
+function paint(){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.g===TAB));
+  $('unit').textContent=COPY[TAB].unit;
+  $('note').textContent=COPY[TAB].note;
+  $('play').textContent=COPY[TAB].play;
+  $('play').href=COPY[TAB].href;
+
+  const seen={},rows=[];
+  BOARD[TAB].forEach(r=>{
+    const k=String(r.name||'').toLowerCase(); if(!k||seen[k])return; seen[k]=1; rows.push(r);
+  });
+
+  $('rows').innerHTML=rows.length?rows.slice(0,30).map((r,i)=>{
+    const me=USER&&String(r.name).toLowerCase()===USER.toLowerCase();
+    return '<div class="row'+(i===0?' top':'')+(me?' me':'')+'">'+
+      '<span class="r">'+(i+1)+'</span>'+
+      '<span class="n">'+esc(r.name)+'</span>'+
+      '<span class="s">'+(+r.score).toLocaleString()+'</span></div>';
+  }).join(''):'<p class="empty">Nobody on this board yet. Be the first.</p>';
+
+  const b=BEST[TAB];
+  $('mine').innerHTML=b>0?'<div class="mine">YOUR BEST ON THIS BOARD · <b>'+b.toLocaleString()+' m</b>'+
+    (USER?' · SIGNED IN AS '+esc(USER).toUpperCase():'')+'</div>':
+    (USER?'<div class="mine">SIGNED IN AS '+esc(USER).toUpperCase()+' · NO RUN POSTED YET</div>':'');
+}
+
+function load(mode,cb){
+  fetch(SB_URL+'/rest/v1/scores?select=name,score,mode&mode=eq.'+mode+'&order=score.desc&limit=80',
+    {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
+   .then(r=>r.ok?r.json():[])
+   .then(rows=>{BOARD[mode]=Array.isArray(rows)?rows:[];if(cb)cb()})
+   .catch(()=>{BOARD[mode]=[];if(cb)cb()});
+}
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  TAB=t.dataset.g;
+  try{localStorage.setItem('kr-board-tab',TAB)}catch(e){}
+  paint();
+  if(!BOARD[TAB].length)load(TAB,paint);
+});
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='1'){TAB='dive';paint()}
+  if(e.key==='2'){TAB='walk';paint()}
+});
+
+paint();
+load('dive',paint);
+load('walk',paint);
+</script>
+</body></html>
