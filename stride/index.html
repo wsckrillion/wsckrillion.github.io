@@ -122,15 +122,71 @@ h1 em{font-style:normal;color:var(--cyan);text-shadow:0 0 26px rgba(63,211,255,.
 @keyframes legB{0%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}100%{transform:rotate(-22deg)}}
 .walker.stumble{animation:stum .5s ease}
 @keyframes stum{0%{transform:translateX(-50%) rotate(0)}30%{transform:translateX(calc(-50% - 8px)) rotate(-9deg)}70%{transform:translateX(calc(-50% + 4px)) rotate(5deg)}100%{transform:translateX(-50%) rotate(0)}}
-.beam{position:absolute;left:calc(26% + 18px);bottom:calc(20% + 34px);width:42%;height:74px;z-index:2;pointer-events:none;
+
+/* ---------- the walker's body: idle breathe, walk bob, hop ---------- */
+.walker .body{position:absolute;inset:0;transform-origin:50% 100%;animation:breathe 3.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+.walker.walking:not(.hop):not(.hop-big) .body{animation:bobwalk .46s steps(2,end) infinite}
+@keyframes bobwalk{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+.walker.hop .body{animation:hop .62s cubic-bezier(.32,.9,.22,1) both}
+@keyframes hop{
+  0%{transform:translateY(0) scale(1,1) rotate(0)}
+  12%{transform:translateY(1px) scale(1.08,.86) rotate(0)}
+  34%{transform:translateY(-38px) scale(.95,1.07) rotate(-7deg)}
+  52%{transform:translateY(-46px) scale(1,1) rotate(-4deg)}
+  74%{transform:translateY(-6px) scale(1,1) rotate(2deg)}
+  84%{transform:translateY(0) scale(1.09,.9) rotate(0)}
+  100%{transform:translateY(0) scale(1,1) rotate(0)}
+}
+.walker.hop-big .body{animation:hopbig .86s cubic-bezier(.3,1.05,.2,1) both}
+@keyframes hopbig{
+  0%{transform:translateY(0) scale(1,1) rotate(0)}
+  10%{transform:translateY(2px) scale(1.12,.82) rotate(0)}
+  30%{transform:translateY(-52px) scale(.92,1.1) rotate(-12deg)}
+  46%{transform:translateY(-64px) scale(1,1) rotate(6deg)}
+  62%{transform:translateY(-40px) scale(1.02,.98) rotate(-3deg)}
+  80%{transform:translateY(0) scale(1.1,.88) rotate(0)}
+  90%{transform:translateY(-4px) scale(.98,1.02) rotate(0)}
+  100%{transform:translateY(0) scale(1,1) rotate(0)}
+}
+
+/* dust puffs at his feet */.puff{position:absolute;width:3px;height:3px;z-index:3;pointer-events:none;border-radius:1px;
+  background:rgba(158,204,238,.85);animation:puff .62s ease-out forwards}
+.puff.gold{background:var(--gold);box-shadow:0 0 6px rgba(255,207,74,.8)}
+@keyframes puff{
+  from{opacity:.95;transform:translate(0,0) scale(1)}
+  to{opacity:0;transform:translate(var(--dx,4px),var(--dy,-8px)) scale(.35)}
+}
+/* the shadow stays on the floor while he is in the air */
+.wshadow{position:absolute;left:26%;bottom:calc(20% - 4px);width:34px;height:6px;z-index:2;
+  border-radius:50%;background:rgba(0,0,0,.5);filter:blur(1.5px);
+  transform:translateX(-50%) scale(1);opacity:.85;transition:transform .22s ease,opacity .22s ease}
+.scene.air .wshadow{transform:translateX(-50%) scale(.66);opacity:.4}
+
+/* far parallax layer + ambient bubbles */
+.far{position:absolute;top:0;bottom:0;left:26%;z-index:1;will-change:transform;opacity:.4}
+.far .fkelp{position:absolute;bottom:20%;width:3px;background:linear-gradient(180deg,rgba(80,150,200,.5),rgba(20,60,100,0));border-radius:2px}
+.far .fhump{position:absolute;bottom:20%;background:#0a1e35;border-radius:2px 2px 0 0}
+.bub{position:absolute;width:2px;height:2px;border-radius:50%;background:rgba(150,220,255,.55);z-index:1;
+  animation:rise linear infinite}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-120px);opacity:0}}
+
+/* scene reactions */
+.scene.shake{animation:shk .34s ease}
+@keyframes shk{0%,100%{transform:translate(0,0)}22%{transform:translate(-3px,1px)}46%{transform:translate(2px,-1px)}72%{transform:translate(-1px,-1px)}}
+.scenehud b.bump{animation:bump .5s ease}
+@keyframes bump{0%,100%{transform:scale(1)}40%{transform:scale(1.22);color:var(--gold)}}
+.beam{position:absolute;left:calc(26% + 4px);bottom:calc(20% + 30px);width:42%;height:74px;z-index:2;pointer-events:none;
   background:linear-gradient(90deg,rgba(63,211,255,.30),rgba(63,211,255,.06) 60%,rgba(63,211,255,0) 92%);
-  clip-path:polygon(0 38%,100% 0,100% 100%,0 62%);filter:blur(1px);animation:sway 5.5s ease-in-out infinite}
-@keyframes sway{0%,100%{opacity:.85;transform:translateY(0)}50%{opacity:1;transform:translateY(3px)}}
+  clip-path:polygon(0 38%,100% 0,100% 100%,0 62%);filter:blur(1px);
+  animation:sway 5.5s ease-in-out infinite;transition:transform .26s ease}
+@keyframes sway{0%,100%{opacity:.85}50%{opacity:1}}
+.scene.air .beam{transform:translateY(-26px) rotate(-4deg);transform-origin:0 60%}
 
 /* distance readout pinned in the scene */
 .scenehud{position:absolute;right:12px;top:10px;z-index:4;text-align:right;font-family:"Tiny5",monospace}
 .scenehud span{display:block;font-size:8px;letter-spacing:.26em;color:var(--dimmer)}
-.scenehud b{font-weight:400;font-size:20px;color:#fff;letter-spacing:.04em;text-shadow:0 0 16px rgba(63,211,255,.5)}
+.scenehud b{display:inline-block;font-weight:400;font-size:20px;color:#fff;letter-spacing:.04em;text-shadow:0 0 16px rgba(63,211,255,.5)}
 
 /* ---------- question card ---------- */
 .qwrap{margin:12px 0 0;position:relative;flex:1;display:flex;flex-direction:column}
@@ -382,15 +438,42 @@ function buildProps(){
   }
   return html;
 }
+function buildFar(){
+  // slow layer: silhouettes drift at ~38% of the camera speed, so the deep feels far away
+  const F=0.38; let html='';
+  for(let m=40;m<=1400;m+=54){
+    const seed=(m*104729)%1000/1000;
+    const x=(m*PX_PER_M*F).toFixed(1);
+    if(seed<.5){
+      const h=18+Math.round(seed*30);
+      html+='<span class="fkelp" style="left:'+x+'px;height:'+h+'px;opacity:'+(0.25+seed*.3)+'"></span>';
+    }else{
+      const w=22+Math.round(seed*40),h=8+Math.round(seed*16);
+      html+='<span class="fhump" style="left:'+x+'px;width:'+w+'px;height:'+h+'px;opacity:'+(0.3+seed*.3)+'"></span>';
+    }
+  }
+  return html;
+}
+function buildBubbles(){
+  let html='';
+  for(let i=0;i<14;i++){
+    const l=(6+(i*37)%88), d=(3.2+(i*7)%9*0.9).toFixed(1), delay=(-(i*1.7)%9).toFixed(1), o=(0.25+(i%4)*0.12).toFixed(2);
+    html+='<span class="bub" style="left:'+l+'%;bottom:'+(14+(i*13)%40)+'%;animation-duration:'+d+'s;animation-delay:'+delay+'s;opacity:'+o+'"></span>';
+  }
+  return html;
+}
 function sceneHTML(){
   return '<div class="scene" id="scene">'+
+    '<div class="far" id="far">'+buildFar()+'</div>'+
     '<div class="world" id="world">'+buildProps()+'</div>'+
     '<div class="ground"><i style="left:0;width:100%"></i></div>'+
-    '<div class="walker" id="walker">'+
+    buildBubbles()+
+    '<div class="wshadow"></div>'+
+    '<div class="walker" id="walker"><div class="body">'+
       '<div class="w-pack"></div><div class="w-head"></div><div class="w-torso"></div>'+
       '<div class="w-arm"></div><div class="w-arm b"></div>'+
       '<div class="w-leg l"></div><div class="w-leg r"></div>'+
-    '</div>'+
+    '</div></div>'+
     '<div class="beam"></div>'+
     '<div class="scenehud"><span>DISTANCE</span><b id="sceneDist">0 m</b></div>'+
   '</div>';
@@ -400,16 +483,50 @@ function camTo(dist,animate){
   if(animate===false){w.style.transition='none';}
   else{w.style.transition='transform .85s cubic-bezier(.2,.75,.25,1)';}
   w.style.transform='translateX('+(-dist*PX_PER_M)+'px)';
+  const f=$('far');
+  if(f){f.style.transform='translateX('+(-dist*PX_PER_M*0.38)+'px)';}
 }
 function walkFor(ms){
   const wk=$('walker'); if(!wk)return;
   wk.classList.add('walking');
   setTimeout(()=>{const el=$('walker');if(el)el.classList.remove('walking')},ms);
 }
+function dust(n,gold){
+  const sc=$('scene'); if(!sc||!sc.appendChild)return;
+  for(let i=0;i<n;i++){
+    const p=document.createElement('span');
+    p.className='puff'+(gold?' gold':'');
+    const left=(26+(Math.random()*30-15)).toFixed(1);
+    const y=(1+Math.random()*4).toFixed(1);
+    const dx=(Math.random()*26-13).toFixed(1);
+    const dy=(-(4+Math.random()*12)).toFixed(1);
+    const dly=(Math.random()*.08).toFixed(2);
+    const st='left:'+left+'%;bottom:calc(20% + '+y+'px);--dx:'+dx+'px;--dy:'+dy+'px;animation-delay:'+dly+'s';
+    if(p.setAttribute)p.setAttribute('style',st);
+    else{p.style.left=left+'%';p.style.bottom=y+'px';}
+    sc.appendChild(p);
+    setTimeout(()=>{if(p.remove)p.remove();else if(p.parentNode)p.parentNode.removeChild(p)},800);
+  }
+}
+function hop(big){
+  const wk=$('walker'), sc=$('scene'); if(!wk)return;
+  wk.classList.remove('hop','hop-big');
+  void wk.offsetWidth;
+  wk.classList.add(big?'hop-big':'hop');
+  if(sc)sc.classList.add('air');
+  setTimeout(()=>{const s=$('scene');if(s)s.classList.remove('air')},big?690:470);
+  setTimeout(()=>dust(big?9:5,false),big?600:420);
+  if(big)setTimeout(()=>dust(10,true),big?640:520);
+  setTimeout(()=>{const el=$('walker');if(el)el.classList.remove('hop','hop-big')},big?900:660);
+}
 function stumble(){
   const wk=$('walker'); if(!wk)return;
-  wk.classList.remove('walking');
+  wk.classList.remove('walking','hop','hop-big');
   wk.classList.add('stumble');
+  const sc=$('scene');
+  if(sc){sc.classList.remove('shake');void sc.offsetWidth;sc.classList.add('shake');
+    setTimeout(()=>{const s=$('scene');if(s)s.classList.remove('shake')},380);}
+  dust(6,false);
   setTimeout(()=>{const el=$('walker');if(el)el.classList.remove('stumble')},520);
 }
 
@@ -514,7 +631,15 @@ function render(){
     camTo(from,false);
     requestAnimationFrame(()=>camTo(S.dist,true));
     const sd=$('sceneDist'); if(sd)sd.textContent=S.dist.toLocaleString()+' m';
-    if(S.dist>from)walkFor(900);
+    if(S.dist>from){
+      walkFor(900);
+      const crossed=Math.floor(S.dist/100)>Math.floor(from/100);
+      setTimeout(()=>hop(crossed),120);
+      if(crossed){
+        const sd=$('sceneDist');
+        if(sd){sd.classList.remove('bump');void sd.offsetWidth;sd.classList.add('bump');}
+      }
+    }
     paintClock();
     const inp=$('ans'); if(inp&&!S.reveal)inp.focus();
   }
