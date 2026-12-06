@@ -144,7 +144,7 @@ td.n{white-space:nowrap;font-family:"Tiny5",monospace;font-size:11px;letter-spac
   <h2>SIGN IN</h2>
   <p class="hint">Control room accounts only. The public game stays open to everyone.</p>
   <form id="loginForm" autocomplete="on">
-    <label for="em">Email</label><input id="em" name="email" type="email" value="cp03034@outlook.com" autocomplete="username" required>
+    <label for="em">Email</label><input id="em" name="email" type="email" placeholder="you@example.com" autocomplete="username" required>
     <label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" placeholder="Password" required>
     <button id="si" type="submit">SIGN IN</button>
   </form>
@@ -868,11 +868,12 @@ $('so').onclick=async()=>{
   clearSession();lock('SIGNED OUT.');
 };
 
-(async function boot(){
-  if(!STORE.getItem('kr-jwt')&&!STORE.getItem('kr-rt'))return;
-  if(!(await ensureToken())){clearSession();return}
-  if(!(await verifyAdmin())){clearSession();lock('STORED SESSION HAS NO CONTROL-ROOM ACCESS — SIGN IN AGAIN.');return}
-  open();
+(function boot(){
+  /* the control room always starts at the door — no stored session is ever reused */
+  clearSession();
+  lock();
+  const em=$('em');
+  if(em){em.value='';em.focus()}
 })();
 ['mousemove','keydown','pointerdown','visibilitychange'].forEach(ev=>
   document.addEventListener(ev,()=>{if(JWT)armIdle()},{passive:true}));
