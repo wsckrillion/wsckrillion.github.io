@@ -491,9 +491,11 @@ function viewBoard(){
   return '<div class="screen">'+
     '<p class="kicker">SEASON ONE</p>'+
     '<h2 class="qtext" style="font-family:Tiny5,monospace;font-size:clamp(26px,8vw,38px);margin:4px 0 0">LEADERBOARD</h2>'+
-    '<p class="sub">FURTHEST WALK PER PLAYER · STRIDE ONLY</p>'+
+    '<p class="sub">FURTHEST WALK PER PLAYER · STRIDE ONLY · METRES</p>'+
     rows+
     '<p class="sub">'+(USER?'SIGNED IN AS '+esc(USER).toUpperCase():'PLAYING AS A GUEST · SIGN IN ON THE RESULT SCREEN')+'</p>'+
+    '<div class="btnrow"><a class="btn g" href="/krillion/#board">DEEP BOARD ▸</a>'+
+      '<a class="btn g" href="/board/">ALL BOARDS ▸</a></div>'+
     '<div class="btnrow"><button class="btn" id="back">BACK TO THE WALK</button></div>'+
   '</div>';
 }
