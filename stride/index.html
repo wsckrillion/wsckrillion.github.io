@@ -589,7 +589,7 @@ function viewWalk(){
       '</div>'+
       lampsHTML()+
       (S.reveal?'<div class="reveal'+(S.reveal.ok?'':' bad')+'" id="rev">'+
-        (S.reveal.ok?'<b>CORRECT</b> · +'+S.reveal.gain+' m':'<b>NOT THIS TIME</b>')+
+        (S.reveal.ok?'<b>CORRECT</b> · +'+fmtM(S.reveal.gain):'<b>NOT THIS TIME</b>')+
         ' &nbsp;·&nbsp; answer was <b>'+esc(S.reveal.ans)+'</b></div>':'')+
     '</div>'+
   '</div>';
@@ -600,7 +600,7 @@ function viewResult(){
     '<span class="d" style="background:'+(r.ok?'var(--cyan)':'var(--pink)')+'"></span>'+
     '<span class="t"><span class="q">'+(k+1)+' · '+esc(r.s)+'</span>'+
       '<div class="a">'+esc(r.said||'—')+(r.ok?'':' &nbsp;→ &nbsp;'+esc(r.ans))+'</div></span>'+
-    '<span class="'+(r.ok?'ok':'no')+'">'+(r.ok?'+'+r.gain+' m':'—')+'</span></li>').join('');
+    '<span class="'+(r.ok?'ok':'no')+'">'+(r.ok?'+'+fmtM(r.gain):'—')+'</span></li>').join('');
   const dead=S.lamps<=0;
   return '<div class="screen">'+
     '<p class="kicker">'+(dead?'THE DARK TOOK HIM':'WALK COMPLETE')+'</p>'+
