@@ -177,6 +177,17 @@ td.n{white-space:nowrap;font-family:"Tiny5",monospace;font-size:11px;letter-spac
     <div id="cmsg" class="msg"></div>
   </div>
 
+  <div class="card" id="scorecard">
+    <h2>SCORING</h2>
+    <p class="hint">How far one right answer carries the walker in STRIDE, and how much each streak step adds on top. Points are metres — 1000 m = 1 km. A perfect seven-question run pays <b id="scmax">—</b>.</p>
+    <div class="grid2">
+      <div><label>Metres per right answer · 10–1000</label><input id="scpts" type="number" min="10" max="1000" step="10" placeholder="100"></div>
+      <div><label>Extra metres per streak step · 0–250</label><input id="scbonus" type="number" min="0" max="250" step="5" placeholder="25"></div>
+    </div>
+    <button id="scsave">SAVE SCORING</button>
+    <div id="scmsg" class="msg"></div>
+  </div>
+
   <div class="card">
     <h2>QUESTION LIBRARY</h2>
     <div class="toolbar">
@@ -396,6 +407,7 @@ async function loadAll(){
       .map(([k,v])=>'<div class="stat"><b>'+v+'</b><span>'+k+'</span></div>').join('');
   }catch(e){say('msg','STATS FAILED: '+e.message,'bad')}
   if(canManage())await loadCycle();
+  if(canManage())await loadScoring();
   await loadPrompts();
   if(canManage())await loadPeople();
   await loadBoard();
@@ -798,6 +810,40 @@ async function savePrompt(id){
   }catch(e){say('emsg','SAVE FAILED: '+e.message,'bad')}
 }
 
+
+/* ---------- scoring ---------- */
+let SC_PTS=100,SC_BONUS=25;
+const scMax=()=>SC_PTS*7+SC_BONUS*6;
+const scFmt=m=>m>=1000?((m/1000).toFixed(2).replace(/\.00$/,'')+' km'):(m+' m');
+function paintScoring(){
+  const p=parseInt($('scpts').value,10),b=parseInt($('scbonus').value,10);
+  const vp=isFinite(p)?p:SC_PTS, vb=isFinite(b)?b:SC_BONUS;
+  const max=vp*7+vb*6;
+  $('scmax').textContent=max.toLocaleString()+' m ('+scFmt(max)+')';
+}
+async function loadScoring(){
+  try{
+    const st=await fetch(SB_URL+'/rest/v1/app_state?select=key,value&key=in.(points_per_hit,streak_bonus)',{headers:{apikey:SB_KEY},cache:'no-store'}).then(r=>r.ok?r.json():[]);
+    const map={};(st||[]).forEach(r=>map[r.key]=r.value);
+    SC_PTS=parseInt(map.points_per_hit,10)||100;
+    SC_BONUS=parseInt(map.streak_bonus,10)||0;
+    $('scpts').value=SC_PTS;$('scbonus').value=SC_BONUS;
+    paintScoring();
+  }catch(e){say('scmsg','COULD NOT READ SCORING','bad')}
+}
+async function saveScoring(){
+  const p=parseInt($('scpts').value,10),b=parseInt($('scbonus').value,10);
+  if(!isFinite(p)||p<10||p>1000){say('scmsg','METRES PER ANSWER MUST BE 10–1000.','bad');return}
+  if(!isFinite(b)||b<0||b>250){say('scmsg','STREAK BONUS MUST BE 0–250.','bad');return}
+  $('scsave').disabled=true;
+  try{
+    await api('/rest/v1/rpc/admin_set_scoring',{method:'POST',body:JSON.stringify({p_points:p,p_bonus:b})});
+    SC_PTS=p;SC_BONUS=b;paintScoring();
+    say('scmsg','SAVED · '+p+' m per right answer, +'+b+' m per streak step · perfect run '+scFmt(scMax())+'.','ok');
+  }catch(e){say('scmsg','SAVE FAILED: '+e.message,'bad')}
+  finally{$('scsave').disabled=false}
+}
+
 /* ---------- boot additions ---------- */
 $('exjson').onclick=exportLibrary;
 $('excsv').onclick=exportBoard;
@@ -810,6 +856,8 @@ $('lbfilter').onchange=renderBoard;
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();signIn();});
 $('pw').onkeydown=e=>{if(e.key==='Enter')signIn()};
 $('sw').onclick=toggleCycle;
+$('scsave').onclick=saveScoring;
+['scpts','scbonus'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',paintScoring)});
 $('ref').onclick=loadAll;$('rot').onclick=doRotate;$('gen').onclick=doGenerate;$('add').onclick=addQuestion;
 $('lbadd').onclick=addScore;$('nadd').onclick=createAccount;
 $('lbname').onkeydown=e=>{if(e.key==='Enter')addScore()};
