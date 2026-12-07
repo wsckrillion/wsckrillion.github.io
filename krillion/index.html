@@ -757,7 +757,7 @@ function submit(){
   }
   const L=set.a.length, t=tierOf(hit,L), tier=TIERS[t];
   const custom=Number(set.p);
-  const pts=(isFinite(custom)&&custom>0)?Math.max(1,Math.round(custom*tier.p/60)):tier.p;
+  const pts=(isFinite(custom)&&custom>0)?Math.max(1,Math.round(custom*tier.p/120)):tier.p;
   S.run=(S.run||0)+1;
   stopClock();
   S.score+=pts;
@@ -827,7 +827,7 @@ function auth(fn,mode){
 function postScore(mode,silent){
   if(!TOKEN){if(!silent)paintAccount(mode);return}
   const m=$('amsg'); if(m&&!silent){m.textContent='Posting…';m.className='msg'}
-  rpc('kr_submit_score',{p_token:TOKEN,p_score:depthOf(S.score),p_mode:mode||'dive'})
+  rpc('kr_submit_score',{p_token:TOKEN,p_score:Math.min(9999,depthOf(S.score)),p_mode:mode||'dive'})
    .then(()=>{if(m){m.textContent='Posted to the leaderboard.';m.className='msg ok'}
      loadBoard(()=>{if(S.scr==='board')render()}); if(!silent)toast('SCORE POSTED')})
    .catch(e=>{
