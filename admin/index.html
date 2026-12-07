@@ -323,6 +323,14 @@ body{counter-reset:card}
       <div class="field"><label>&nbsp;</label><button class="g" id="msavedate">SAVE LAUNCH DATE</button></div>
     </div>
     <p class="hint" id="mlabelnote">—</p>
+    <hr style="border:0;border-top:1px solid #000;margin:18px 0 14px">
+    <p class="hint">AUTO-OPEN · the site opens itself at the minute you pick, whether or not you are watching. The first visitor after that time gets a live site and the control room follows.</p>
+    <div class="row2">
+      <div class="field"><label>AUTO-OPEN</label><button class="g" id="autotoggle">OFF</button></div>
+      <div class="field"><label>OPEN AT</label><input id="autoat" type="datetime-local"></div>
+    </div>
+    <div class="toolbar" style="margin-top:10px"><button class="g" id="autosave">SAVE AUTO-OPEN</button></div>
+    <p class="hint" id="autonote">—</p>
   </div>
 
   <div class="card" id="acctcard">
@@ -539,6 +547,7 @@ const SB_URL='https://ohmjscjcfcuselgcrtna.supabase.co';
 const SB_KEY='sb_publishable_phEgvH6Jz_EfFpWZxt-C-g_cgABFXn7';
 const $=id=>document.getElementById(id);
 let JWT=null,CYCLE='on',PROMPTS=[],PEOPLE=[],ROLE='none';
+let MAUTO='off',MAUTOAT='';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=(id,t,cls)=>{const el=$(id);if(!el)return;el.textContent=t;el.className='msg'+(cls?' '+cls:'');try{krillReact(t,cls)}catch(e){}};
 
@@ -659,6 +668,7 @@ async function loadAll(){
       .filter(x=>x[1]!==''&&x[1]!=null)
       .map(([k,v])=>'<div class="stat"><b>'+v+'</b><span>'+k+'</span></div>').join('');
   }catch(e){say('msg','STATS FAILED: '+e.message,'bad')}
+  try{await fetch(SB_URL+'/rest/v1/rpc/public_auto_open',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}',cache:'no-store'})}catch(e){}
   if(canEdit())await loadMaint();
   loadSpark();
   if(canManage())await loadCycle();
@@ -1548,13 +1558,15 @@ const ROUTES=[['/','HOME'],['/krillion/','DEEP'],['/stride/','STRIDE'],['/board/
 let MASTER=false,MSCOPE='*',MCLOSED=new Set(),MLABEL='down',MDATE='',MTEXT='';
 async function loadMaint(){
   try{
-    const rows=await fetch(SB_URL+'/rest/v1/app_state?select=key,value&key=in.(maintenance,maintenance_scope,maint_label,maint_date,maint_text)',
+    const rows=await fetch(SB_URL+'/rest/v1/app_state?select=key,value&key=in.(maintenance,maintenance_scope,maint_label,maint_date,maint_text,auto_open,open_at)',
       {headers:{apikey:SB_KEY},cache:'no-store'}).then(x=>x.ok?x.json():[]);
     const m={};(rows||[]).forEach(r=>m[r.key]=r.value);
     MASTER=m.maintenance==='on';
     MLABEL=m.maint_label==='soon'?'soon':(m.maint_label==='custom'?'custom':'down');
     MDATE=m.maint_date||'';
     MTEXT=m.maint_text||'';
+    MAUTO=m.auto_open==='on'?'on':'off';
+    MAUTOAT=m.open_at||'';
     MSCOPE=String(m.maintenance_scope==null?'*':m.maintenance_scope).trim();
     MCLOSED=new Set(MASTER?(MSCOPE==='*'?ROUTES.map(r=>r[0]):MSCOPE.split(',').map(x=>x.trim()).filter(Boolean)):[]);
   }catch(e){}
@@ -1597,6 +1609,28 @@ function paintMaint(){
       :MLABEL==='soon'
       ?'LAUNCH SCREEN ACTIVE'+(d&&!isNaN(d)?' · COUNTING DOWN TO '+d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):' · NO DATE SET, JUST THE WORDS')
       :'CLOSED SIGN ACTIVE — NO COUNTDOWN SHOWN';
+  }
+  if($('autotoggle')){
+    paintLabelBtn($('autotoggle'),MAUTO==='on');
+    $('autotoggle').textContent=MAUTO==='on'?'ON':'OFF';
+  }
+  if($('autoat')){
+    const av=MAUTOAT?new Date(MAUTOAT):null;
+    const local=av&&!isNaN(av)?new Date(av.getTime()-av.getTimezoneOffset()*60000).toISOString().slice(0,16):'';
+    if(document.activeElement!==$('autoat'))$('autoat').value=local;
+  }
+  if($('autonote')){
+    const t=MAUTOAT?new Date(MAUTOAT):null;
+    if(MAUTO==='on'&&t&&!isNaN(t)){
+      const gap=t-Date.now();
+      $('autonote').textContent=gap>0
+        ?'ARMED · OPENS ITSELF '+t.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' · IN '+Math.floor(gap/864e5)+'D '+String(Math.floor(gap%864e5/36e5)).padStart(2,'0')+':'+String(Math.floor(gap%36e5/6e4)).padStart(2,'0')
+        :'ARMED, BUT THAT TIME HAS ALREADY PASSED — IT OPENS ON THE NEXT PAGE LOAD.';
+    }else if(MAUTO==='on'){
+      $('autonote').textContent='ARMED WITHOUT A TIME — PICK A DATE AND TIME, THEN SAVE.';
+    }else{
+      $('autonote').textContent='OFF — NOTHING OPENS BY ITSELF.';
+    }
   }
   if($('mcloseall'))$('mcloseall').textContent=all?'ALL CLOSED':'CLOSE ALL';
   if($('mopenall'))$('mopenall').textContent=none?'ALL OPEN':'OPEN ALL';
@@ -1730,6 +1764,20 @@ $('loginForm').addEventListener('submit',e=>{e.preventDefault();signIn();});
 $('pw').onkeydown=e=>{if(e.key==='Enter')signIn()};
 $('sw').onclick=toggleCycle;
 $('scsave').onclick=saveScoring;
+if($('autotoggle'))$('autotoggle').onclick=()=>{MAUTO=MAUTO==='on'?'off':'on';paintMaint()};
+if($('autosave'))$('autosave').onclick=async()=>{
+  const v=$('autoat').value;
+  if(MAUTO==='on'&&!v){say('msg','PICK THE DATE AND TIME FIRST.','bad');return}
+  let at='';
+  if(v){const d=new Date(v);if(isNaN(d)){say('msg','THAT DATE IS NOT VALID.','bad');return}at=d.toISOString()}
+  try{
+    const j=await api('/rest/v1/rpc/admin_set_auto_open',{method:'POST',body:JSON.stringify({p_on:MAUTO==='on',p_at:at})});
+    MAUTO=j.auto==='on'?'on':'off';MAUTOAT=j.at||'';
+    paintMaint();
+    say('msg',MAUTO==='on'?'AUTO-OPEN ARMED · '+(MAUTOAT?new Date(MAUTOAT).toLocaleString('en-GB'):'NO TIME YET'):'AUTO-OPEN SWITCHED OFF.','ok');
+    try{loadLog()}catch(e){}
+  }catch(e){say('msg','AUTO-OPEN SAVE FAILED: '+e.message,'bad')}
+};
 ['scpts','scbonus'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',paintScoring)});
 $('ref').onclick=loadAll;$('rot').onclick=doRotate;$('gen').onclick=doGenerate;$('add').onclick=addQuestion;
 $('lbadd').onclick=addScore;$('nadd').onclick=createAccount;
