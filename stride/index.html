@@ -242,6 +242,18 @@ h1 em{font-style:normal;color:var(--cyan);text-shadow:0 0 26px rgba(63,211,255,.
 .big span{font-size:16px;letter-spacing:.2em;color:var(--dim);margin-left:8px}
 .sub{font-family:"Tiny5",monospace;font-size:10.5px;letter-spacing:.22em;color:var(--dimmer);margin:10px 0 0;line-height:1.8}
 .sub em{font-style:normal;color:var(--gold)}
+/* level */
+.lvbox{margin:18px 0 0;padding:14px;text-align:left;background:rgba(8,18,38,.72);--step:5px;clip-path:var(--notch);box-shadow:inset 0 0 0 2px var(--line)}
+.lvtop{display:flex;align-items:baseline;gap:10px;font-family:"Tiny5",monospace;letter-spacing:.2em}
+.lvtop .lvn{font-size:14px;color:#fff}
+.lvtop .lvr{font-size:11px;color:var(--cyan);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvtop .lvx{font-size:11px;color:var(--dim);white-space:nowrap}
+.lvbar{margin-top:10px;height:8px;background:rgba(31,58,102,.6);overflow:hidden}
+.lvbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));box-shadow:0 0 12px rgba(63,211,255,.55);transition:width .7s}
+.lvsub{margin:9px 0 0;font-family:"Tiny5",monospace;font-size:10px;letter-spacing:.2em;color:var(--dim);line-height:1.8}
+.lvsub b{color:var(--cyan);font-weight:400}
+.lvup{margin:12px 0 0;font-family:"Tiny5",monospace;font-size:13px;letter-spacing:.22em;color:var(--green);animation:lvpulse .9s ease-in-out 3}
+@keyframes lvpulse{0%,100%{opacity:1}50%{opacity:.22}}
 .log{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line);max-height:34vh;overflow:auto}
 .log li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid rgba(31,58,102,.6);font-size:13.5px}
 .log .d{flex:none;width:8px;height:8px;margin-top:6px}
@@ -622,6 +634,7 @@ function viewResult(){
     '<div class="big">'+fmtM(S.dist).split(' ')[0]+'<span>'+fmtM(S.dist).split(' ')[1]+'</span></div>'+
     '<p class="sub">'+S.hits+' OF '+S.log.length+' ON THE LIST · '+S.lamps+' LAMP'+(S.lamps===1?'':'S')+' LEFT</p>'+
     (best===S.dist&&S.dist>0?'<p class="sub"><em>NEW PERSONAL BEST</em></p>':'')+
+    '<div id="lvl"></div>'+
     '<ul class="log">'+rows+'</ul>'+
     '<div id="acct"></div>'+
     '<div class="btnrow"><button class="btn" id="again">WALK AGAIN</button>'+
@@ -674,7 +687,37 @@ function render(){
     paintClock();
     const inp=$('ans'); if(inp&&!S.reveal)inp.focus();
   }
-  if(S.scr==='result')paintAccount(true);
+  if(S.scr==='result'){paintLvl();paintAccount(true)}
+}
+
+/* ------------ levels ------------ */
+let LV=null;try{LV=JSON.parse(localStorage.getItem('kr-lvl')||'null')}catch(e){}
+let JUST_UP=null,LASTGAIN=0;
+function lvSave(j){
+  LV={xp:+j.xp||0,level:+j.level||1,rank:j.rank||'',cur:+j.cur||0,next:+j.next||0,next_rank:j.next_rank||''};
+  try{localStorage.setItem('kr-lvl',JSON.stringify(LV))}catch(e){}
+}
+function levelUp(j){
+  lvSave(j); LASTGAIN=+j.gained||0;
+  if(j.leveled)JUST_UP={lvl:+j.level,rank:j.rank||''};
+  if(S.scr==='result')render();
+  if(j.leveled){[0,150,300].forEach((d,i)=>setTimeout(()=>beep(520+i*230,.22,.07),d))}
+}
+function paintLvl(){
+  const box=$('lvl'); if(!box)return;
+  if(!LV){box.innerHTML='<p class="secline">NO XP BANKED YET · SIGN IN AND POST A RUN TO START LEVELING</p>';return}
+  const cur=+LV.cur||0,nx=+LV.next||0,xp=+LV.xp||0;
+  const pct=nx>cur?Math.max(0,Math.min(100,Math.round((xp-cur)/(nx-cur)*100))):100;
+  const left=nx>cur?nx-xp:0;
+  const gain=LASTGAIN?'<b>+'+LASTGAIN+' XP</b> THIS RUN · ':'';
+  box.innerHTML='<div class="lvbox">'+
+    '<div class="lvtop"><span class="lvn">LV '+String(LV.level).padStart(2,'0')+'</span>'+
+    '<span class="lvr">'+esc(LV.rank||'')+'</span><span class="lvx">'+xp.toLocaleString()+' XP</span></div>'+
+    '<div class="lvbar"><i style="width:'+pct+'%"></i></div>'+
+    '<p class="lvsub">'+gain+(left?'<b>'+left.toLocaleString()+' XP</b> TO '+esc(LV.next_rank||'THE NEXT RANK'):'TOP RANK REACHED')+'</p>'+
+    (JUST_UP?'<p class="lvup">LEVEL UP · LV '+JUST_UP.lvl+' '+esc(JUST_UP.rank)+'</p>':'')+
+  '</div>';
+  JUST_UP=null; LASTGAIN=0;
 }
 
 function paintClock(){
@@ -880,8 +923,9 @@ function postScore(silent){
   if(silent&&S.posted)return;
   const m=$('amsg'); if(m&&!silent){m.textContent='POSTING…';m.className='msg'}
   rpc('kr_submit_score',{p_token:TOKEN,p_score:Math.min(9999,S.dist),p_mode:'walk'})
-   .then(()=>{
+   .then(j=>{
      S.posted=true;
+     if(j&&j.xp!=null)levelUp(j);
      if(m){m.textContent='POSTED TO THE LEADERBOARD.';m.className='msg ok'}
      loadBoard(()=>{if(S.scr==='board')render()});
      if(!silent)toast('DISTANCE POSTED');
