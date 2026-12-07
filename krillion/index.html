@@ -605,7 +605,7 @@ function viewResult(){
     return '<li><span class="dot" style="background:'+(t?t.hex:'#2b3b4a')+'"></span>'+
       '<span class="txt"><span class="q">'+(i+1)+' · '+esc(r.s||'')+'</span>'+
       '<div class="a">'+esc(r.said||'—')+'</div>'+
-      '<div class="meta">'+(t?t.n+' · '+t.p+' pts':'TIMED OUT')+(r.as&&norm(r.as)!==norm(r.said)?' · read as '+esc(r.as):'')+'</div></span>'+
+      '<div class="meta">'+(t?t.n+' · '+r.pts+' pts':'TIMED OUT')+(r.as&&norm(r.as)!==norm(r.said)?' · read as '+esc(r.as):'')+'</div></span>'+
       '<span class="pts" style="color:'+(t?t.hex:'#5b7185')+'">'+(r.pts?'+'+r.pts:'0')+'</span></li>';
   }).join('');
   const spec=SETS.map((s,i)=>{
@@ -712,7 +712,8 @@ function submit(){
     S.run=0; beep(160,.12,.05); inp.select(); return;
   }
   const L=set.a.length, t=tierOf(hit,L), tier=TIERS[t];
-  const pts=tier.p;
+  const custom=Number(set.p);
+  const pts=(isFinite(custom)&&custom>0)?custom:tier.p;
   S.run=(S.run||0)+1;
   stopClock();
   S.score+=pts;
@@ -814,15 +815,17 @@ fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
  .then(r=>r.ok?r.json():Promise.reject())
  .then(rows=>{
    const P=rows.filter(r=>r&&r.question&&r.subject&&Array.isArray(r.answers)&&r.answers.length>=5)
-     .map(r=>({s:r.subject,q:r.question,a:r.answers,d:r.play_date}));
+     .map(r=>({s:r.subject,q:r.question,a:r.answers,d:r.play_date,p:r.points,m:r.metres}));
    return fetch(SB_URL+'/rest/v1/app_state?select=value&key=eq.auto_cycle',
      {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
      .then(r=>r.ok?r.json():[]).catch(()=>[])
      .then(st=>{
        SETMODE=(!st||!st.length||st[0].value!=='off')?'auto':'manual';
        document.body.dataset.mode=SETMODE;
-       if(P.length>=PROMPTS&&S.scr==='boat'){
-         SETS=(SETMODE==='auto'?pickToday(P,PROMPTS):pickLatest(P,PROMPTS)).map(x=>({s:x.s,q:x.q,a:x.a}));
+       const untouched=(S.scr==='dive'&&S.i===0&&S.score===0&&(!S.log||!S.log.length));
+       if(P.length>=PROMPTS&&(S.scr==='boat'||untouched)){
+         SETS=(SETMODE==='auto'?pickToday(P,PROMPTS):pickLatest(P,PROMPTS)).map(x=>({s:x.s,q:x.q,a:x.a,p:x.p,m:x.m}));
+         MAXPTS=SETS.reduce((a,x)=>a+((Number(x.p)>0)?Number(x.p):120),0)||PROMPTS*120;
          render();
        }
      });
