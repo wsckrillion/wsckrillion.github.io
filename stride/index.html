@@ -414,7 +414,9 @@ const PER_RUN=7, LIMIT=25, TRIES=3;
 /* metres earned per right answer / per streak step — the control room can change these */
 let PTS=100, BONUS=25;
 let PX_PER_M=2.2;
-const RUN_MAX=()=>PTS*7+BONUS*6;
+const RUN_MAX=()=>{const list=(typeof SETS!=='undefined'&&SETS&&SETS.list&&SETS.list.length)?SETS.list:null;
+  const base=list?list.reduce((a,x)=>a+(Number(x.m)>0?Number(x.m):PTS),0):PTS*7;
+  return base+BONUS*6;};
 function recalcScale(){
   const max=Math.max(1225,RUN_MAX());
   PX_PER_M=2695/max;            /* a full run always covers about the same width on screen */
@@ -727,7 +729,9 @@ function submit(){
   const said=inp.value.trim();
   stopClock();
   S.streak++;
-  const gain=PTS+BONUS*Math.min(6,S.streak-1);
+  const qm=Number(set.m);
+  const base=(isFinite(qm)&&qm>0)?qm:PTS;
+  const gain=base+BONUS*Math.min(6,S.streak-1);
   S.prevDist=S.dist;
   S.dist+=gain;
   S.hits++;
@@ -888,7 +892,7 @@ fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
  .then(r=>r.ok?r.json():Promise.reject(new Error('net')))
  .then(rows=>{
    const P=rows.filter(r=>r&&r.question&&r.subject&&Array.isArray(r.answers)&&r.answers.length>=5)
-     .map(r=>({s:r.subject,q:r.question,a:r.answers,d:r.play_date}));
+     .map(r=>({s:r.subject,q:r.question,a:r.answers,d:r.play_date,m:r.metres,p:r.points}));
    if(P.length<PER_RUN)return;
    return fetch(SB_URL+'/rest/v1/app_state?select=key,value&key=in.(auto_cycle,points_per_hit,streak_bonus)',
      {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
@@ -902,9 +906,10 @@ fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
       if(isFinite(bb)&&bb>=0)BONUS=bb;
       recalcScale();
       const mode=(map.auto_cycle!=='off')?'auto':'manual';
-      const picked=(mode==='auto'?pickToday(P,PER_RUN):pickLatest(P,PER_RUN)).map(x=>({s:x.s,q:x.q,a:x.a}));
+      const picked=(mode==='auto'?pickToday(P,PER_RUN):pickLatest(P,PER_RUN)).map(x=>({s:x.s,q:x.q,a:x.a,m:x.m,p:x.p}));
       if(picked.length>=PER_RUN&&S.scr==='boat'){
         SETS.list=picked;
+        recalcScale();
         render();
       }
     });
