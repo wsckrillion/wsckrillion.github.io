@@ -1276,10 +1276,14 @@ function paintWaitlist(){
     return '<tr><td><b>'+esc(r.email)+'</b></td><td class="n">'+esc(when)+'</td>'+
       '<td style="white-space:nowrap"><button class="d" data-wdrop="'+esc(r.id)+'" data-em="'+esc(r.email)+'">DROP</button></td></tr>';
   }).join(''):'<tr><td colspan="3" class="hint">Nobody on the list yet — the page is still collecting.</td></tr>';
-  Array.from(document.querySelectorAll('[data-wdrop]')).forEach(b=>b.onclick=()=>dropWait(b.getAttribute('data-wdrop'),b.getAttribute('data-em')));
+  Array.from(document.querySelectorAll('[data-wdrop]')).forEach(b=>b.onclick=()=>dropWait(b.getAttribute('data-wdrop'),b.getAttribute('data-em'),b));
 }
-async function dropWait(id,email){
-  if(!confirm('Remove '+email+' from the launch list?'))return;
+async function dropWait(id,email,btn){
+  if(btn&&btn.getAttribute('data-armed')!=='1'){
+    btn.setAttribute('data-armed','1');btn.textContent='SURE?';
+    setTimeout(function(){if(btn&&btn.getAttribute('data-armed')!=='1'){btn.textContent='DROP'}},2600);
+    return;
+  }
   try{
     await api('/rest/v1/rpc/admin_waitlist_drop',{method:'POST',body:JSON.stringify({p_id:Number(id)})});
     say('wlms',email.toUpperCase()+' REMOVED.','ok');
