@@ -617,14 +617,14 @@ function viewResult(){
 }
 
 function viewBoard(){
-  const rows=LB.slice(0,25).map((r,k)=>'<div class="lbrow'+(USER&&String(r.name).toLowerCase()===String(USER).toLowerCase()?' me':'')+'">'+
+  const rows=LB.slice(0,100).map((r,k)=>'<div class="lbrow'+(USER&&String(r.name).toLowerCase()===String(USER).toLowerCase()?' me':'')+'">'+
     '<span class="r">'+(k+1)+'</span><span class="n">'+esc(r.name)+'</span>'+
     '<span class="s">'+fmtM(+r.score)+'</span></div>').join('')||
     '<p class="sub">NO WALKS YET — BE THE FIRST.</p>';
   return '<div class="screen">'+
     '<p class="kicker">SEASON ONE</p>'+
     '<h2 class="qtext" style="font-family:Tiny5,monospace;font-size:clamp(26px,8vw,38px);margin:4px 0 0">LEADERBOARD</h2>'+
-    '<p class="sub">FURTHEST WALK PER PLAYER · STRIDE ONLY · METRES</p>'+
+    '<p class="sub">FURTHEST WALK PER PLAYER · STRIDE ONLY · METRES · TOP 100</p>'+
     rows+
     '<p class="sub">'+(USER?'SIGNED IN AS '+esc(USER).toUpperCase():'PLAYING AS A GUEST · SIGN IN ON THE RESULT SCREEN')+'</p>'+
     '<div class="btnrow"><a class="btn g" href="/krillion/#board">DEEP BOARD ▸</a>'+
@@ -800,7 +800,7 @@ function finish(){
 let LB=[],TOKEN=null,USER=null;
 try{TOKEN=localStorage.getItem('kr-token');USER=localStorage.getItem('kr-user')}catch(e){}
 function loadBoard(cb){
-  sbGet('scores?select=name,score,mode&mode=eq.walk&order=score.desc&limit=60')
+  sbGet('scores?select=name,score,mode&mode=eq.walk&order=score.desc&limit=500')
    .then(r=>{LB=Array.isArray(r)?r:[];if(cb)cb()})
    .catch(()=>{LB=[];if(cb)cb()});
 }
