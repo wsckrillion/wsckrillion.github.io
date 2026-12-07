@@ -389,6 +389,20 @@ body{counter-reset:card}
     <div id="scmsg" class="msg"></div>
   </div>
 
+  <div class="card" id="lvcard">
+    <h2>PLAYER LEVELS</h2>
+    <p class="hint">Every posted run banks XP for that player — DEEP and STRIDE both count, guests don’t. XP per run = <b>base + points ÷ divisor</b> — DEEP is counted in points, STRIDE in metres — so a 620-point dive at 20 and 8 pays 98, and a 950 m walk pays 139. Ranks follow the World Scholar’s Cup ladder, from DELEGATE up to SCHOLAR OF THE YEAR.</p>
+    <div class="grid2">
+      <div><label>Base XP per run · 0–500</label><input id="lvbase" type="number" min="0" max="500" step="5" placeholder="20"></div>
+      <div><label>Score divisor · 1–500</label><input id="lvdiv" type="number" min="1" max="500" step="1" placeholder="8"></div>
+    </div>
+    <button id="lvsave">SAVE XP RATE</button>
+    <div id="lvmsg" class="msg"></div>
+    <p class="hint" id="lvprev" style="margin-top:12px"></p>
+    <table style="margin-top:14px"><thead><tr><th>LV</th><th>RANK</th><th>XP NEEDED</th><th>PLAYERS</th></tr></thead><tbody id="lvlist"></tbody></table>
+  </div>
+
+
   <div class="card">
     <h2>QUESTION LIBRARY</h2>
     <div class="toolbar">
@@ -494,7 +508,7 @@ body{counter-reset:card}
       <span class="pill" id="plcount">0</span>
       <button class="g" id="prref">REFRESH</button>
     </div>
-    <table><thead><tr><th>NAME</th><th>JOINED</th><th>LAST IN</th><th>RUNS</th><th>BEST</th><th></th></tr></thead><tbody id="plist"></tbody></table>
+    <table><thead><tr><th>NAME</th><th>LEVEL</th><th>JOINED</th><th>LAST IN</th><th>RUNS</th><th>BEST</th><th></th></tr></thead><tbody id="plist"></tbody></table>
     <div id="plmsg" class="msg"></div>
   </div>
 
@@ -686,10 +700,11 @@ async function loadAll(){
   loadSpark();
   if(canManage())await loadCycle();
   if(canManage())await loadScoring();
+  if(canManage())await loadLevels();
   await loadPrompts();
   if(canManage())await loadPeople();
   await loadBoard();
-  if(canManage()){await loadPlayers();await loadLog();}
+  if(canManage()){await loadPlayers();await loadLog();paintLevels();}
 }
 async function loadCycle(){
   try{
@@ -1142,13 +1157,17 @@ function paintPlayers(){
     const joined=p.created_at?new Date(p.created_at).toLocaleDateString():'—';
     const seen=p.last_login?new Date(p.last_login).toLocaleString():'NEVER';
     const best=p.best==null?'—':Number(p.best).toLocaleString();
-    return '<tr><td><b>'+esc(p.username)+'</b></td><td class="n">'+esc(joined)+'</td><td class="n">'+esc(seen)+'</td>'+
+    const lv='<b>LV '+(Number(p.level)||1)+'</b> <span style="color:#666">'+esc(p.rank||'')+'</span>';
+    return '<tr><td><b>'+esc(p.username)+'</b></td><td class="n" style="white-space:nowrap">'+lv+'</td><td class="n">'+esc(joined)+'</td><td class="n">'+esc(seen)+'</td>'+
       '<td class="n">'+Number(p.runs||0)+'</td><td class="n">'+best+'</td>'+
       '<td style="white-space:nowrap"><button class="g" data-pw="'+esc(p.id)+'" data-nm="'+esc(p.username)+'">RESET PW</button>'+
+      '<button class="g" data-pxp="'+esc(p.id)+'" data-nm="'+esc(p.username)+'" data-xp="'+(Number(p.xp)||0)+'">SET XP</button>'+
       '<button class="d" data-pdel="'+esc(p.id)+'" data-nm="'+esc(p.username)+'">DELETE</button></td></tr>';
-  }).join(''):'<tr><td colspan="6" class="hint">No players match.</td></tr>';
+  }).join(''):'<tr><td colspan="7" class="hint">No players match.</td></tr>';
   Array.from(document.querySelectorAll('[data-pw]')).forEach(b=>b.onclick=()=>resetPlayer(b.getAttribute('data-pw'),b.getAttribute('data-nm')));
   Array.from(document.querySelectorAll('[data-pdel]')).forEach(b=>b.onclick=()=>deletePlayer(b.getAttribute('data-pdel'),b.getAttribute('data-nm')));
+  Array.from(document.querySelectorAll('[data-pxp]')).forEach(b=>b.onclick=()=>setPlayerXp(b.getAttribute('data-pxp'),b.getAttribute('data-nm'),b.getAttribute('data-xp')));
+  if(typeof paintLevels==='function'&&document.getElementById('lvlist'))paintLevels();
 }
 async function resetPlayer(id,name){
   const pw=prompt('New password for “'+name+'” — at least 6 characters.\nTheir old sessions are signed out.');
@@ -1221,6 +1240,53 @@ function paintScoring(){
   const max=vp*7+vb*6;
   $('scmax').textContent=max.toLocaleString()+' m ('+scFmt(max)+')';
 }
+/* ---------- player levels ---------- */
+let LADDER=[],LV_BASE=20,LV_DIV=8;
+async function loadLevels(){
+  if(!canManage())return;
+  try{
+    const st=await fetch(SB_URL+'/rest/v1/app_state?select=key,value&key=in.(xp_base,xp_div)',{headers:{apikey:SB_KEY},cache:'no-store'}).then(r=>r.ok?r.json():[]);
+    const map={};(st||[]).forEach(r=>map[r.key]=r.value);
+    LV_BASE=parseInt(map.xp_base,10); if(!isFinite(LV_BASE))LV_BASE=20;
+    LV_DIV=parseInt(map.xp_div,10); if(!isFinite(LV_DIV)||LV_DIV<1)LV_DIV=8;
+    $('lvbase').value=LV_BASE;$('lvdiv').value=LV_DIV;
+    LADDER=await api('/rest/v1/rpc/public_levels',{method:'POST',body:'{}'});
+    paintLevels();
+  }catch(e){say('lvmsg','COULD NOT READ LEVELS: '+e.message,'bad')}
+}
+function xpFor(score){return Math.max(1,LV_BASE+Math.round(score/LV_DIV))}
+function paintLevels(){
+  const lv=Array.isArray(LADDER)?LADDER:[];
+  const count={};PLAYERS.forEach(p=>{const l=Number(p.level)||1;count[l]=(count[l]||0)+1});
+  $('lvlist').innerHTML=lv.map(x=>'<tr><td class="n">'+x.l+'</td><td><b>'+esc(x.rank)+'</b></td>'+
+    '<td class="n">'+Number(x.need).toLocaleString()+' XP</td><td class="n">'+(count[x.l]||0)+'</td></tr>').join('');
+  $('lvprev').innerHTML='AT THIS RATE · 300 POINTS = <b>'+xpFor(300)+' XP</b> · 620 = <b>'+xpFor(620)+' XP</b> · 950 = <b>'+xpFor(950)+' XP</b> · A LV 4 PLAYER NEEDS <b>'+(function(){var x=lv.filter(function(y){return y.l===4})[0];return x?Number(x.need).toLocaleString():'—'})()+' XP</b> TOTAL.';
+}
+async function saveLevels(){
+  const b=parseInt($('lvbase').value,10),d=parseInt($('lvdiv').value,10);
+  if(!isFinite(b)||b<0||b>500){say('lvmsg','BASE XP MUST BE 0–500.','bad');return}
+  if(!isFinite(d)||d<1||d>500){say('lvmsg','DIVISOR MUST BE 1–500.','bad');return}
+  $('lvsave').disabled=true;
+  try{
+    await api('/rest/v1/rpc/admin_set_xp_rate',{method:'POST',body:JSON.stringify({p_base:b,p_div:d})});
+    LV_BASE=b;LV_DIV=d;paintLevels();
+    say('lvmsg','SAVED · '+b+' XP + score ÷ '+d+' · a 620 dive now pays '+xpFor(620)+' XP.','ok');xp(5,'levels');
+  }catch(e){say('lvmsg','SAVE FAILED: '+e.message,'bad')}
+  finally{$('lvsave').disabled=false}
+}
+async function setPlayerXp(id,name,cur){
+  const v=prompt('XP for “'+name+'” — currently '+cur+'.\nRanks: DELEGATE 0 · SCHOLAR 150 · CHALLENGE 400 · BOWL 800 · DEBATE 1300 · WRITING 2000 · GOLD 2900 · TOP 4000 · CHAMPION 5300 · GLOBAL 6800 · TOURNAMENT 8500 · SCHOLAR OF THE YEAR 10500.',String(cur));
+  if(v===null)return;
+  const n=parseInt(v,10);
+  if(!isFinite(n)||n<0){say('plmsg','XP MUST BE A NUMBER OF 0 OR MORE.','bad');return}
+  say('plmsg','SETTING XP…');
+  try{
+    const j=await api('/rest/v1/rpc/admin_set_player_xp',{method:'POST',body:JSON.stringify({p_id:id,p_xp:n})});
+    say('plmsg',name+' · '+Number(j.xp).toLocaleString()+' XP · LV '+j.level+' '+j.rank,'ok');
+    await loadPlayers();
+  }catch(e){say('plmsg','XP SET FAILED: '+e.message,'bad')}
+}
+
 async function loadScoring(){
   try{
     const st=await fetch(SB_URL+'/rest/v1/app_state?select=key,value&key=in.(points_per_hit,streak_bonus)',{headers:{apikey:SB_KEY},cache:'no-store'}).then(r=>r.ok?r.json():[]);
@@ -1783,6 +1849,7 @@ $('loginForm').addEventListener('submit',e=>{e.preventDefault();signIn();});
 $('pw').onkeydown=e=>{if(e.key==='Enter')signIn()};
 $('sw').onclick=toggleCycle;
 $('scsave').onclick=saveScoring;
+if($('lvsave'))$('lvsave').onclick=saveLevels;
 if($('autotoggle'))$('autotoggle').onclick=()=>{MAUTO=MAUTO==='on'?'off':'on';paintMaint()};
 if($('autosave'))$('autosave').onclick=async()=>{
   const v=$('autoat').value;
