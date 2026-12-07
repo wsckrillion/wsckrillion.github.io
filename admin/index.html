@@ -253,7 +253,7 @@ body{counter-reset:card}
   <h2>SIGN IN</h2>
   <p class="hint">Control room accounts only. The public game stays open to everyone.</p>
   <form id="loginForm" autocomplete="on">
-    <label for="em">Email</label><input id="em" name="email" type="email" placeholder="you@example.com" autocomplete="username" required>
+    <label for="em">Email or username</label><input id="em" name="email" type="text" placeholder="you@example.com · or your username" autocomplete="username" required>
     <label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" placeholder="Password" required>
     <button id="si" type="submit">SIGN IN</button>
   </form>
@@ -441,9 +441,11 @@ body{counter-reset:card}
     <h2 style="margin-top:20px">ADD AN ACCOUNT</h2>
     <p class="hint">Creates a real login right here — sign-up stays closed to the public, so this is the only door in. Hand the person the email and password you set.</p>
     <div class="grid2">
-      <div><label>Email</label><input id="nem" type="email" placeholder="friend@example.com" autocomplete="off"></div>
+      <div><label>Username · how they sign in</label><input id="nun" type="text" placeholder="krillfan" autocomplete="off"></div>
       <div><label>Password · 8+ characters</label><input id="npw" type="text" placeholder="temporary password" autocomplete="off"></div>
     </div>
+    <label>Email · optional</label><input id="nem" type="email" placeholder="leave blank and they still get an account" autocomplete="off">
+    <p class="hint" style="margin:6px 0 14px">No email needed. Without one the account simply cannot receive reset or verification mail — they sign in with the username above.</p>
     <label>Privileges</label>
     <select id="nrole">
       <option value="viewer">VIEWER — read the dashboard only</option>
@@ -621,8 +623,9 @@ async function signIn(){
   if(Date.now()<LOCK_UNTIL){
     say('lmsg','LOCKED — TRY AGAIN IN '+Math.ceil((LOCK_UNTIL-Date.now())/1000)+'s','bad');return;
   }
-  const em=$('em').value.trim(),pw=$('pw').value;
-  if(!em||!pw){say('lmsg','EMAIL AND PASSWORD REQUIRED.','bad');return}
+  const raw=$('em').value.trim(),pw=$('pw').value;
+  if(!raw||!pw){say('lmsg','EMAIL OR USERNAME, PLUS PASSWORD, REQUIRED.','bad');return}
+  const em=/@/.test(raw)?raw:(raw+'@players.local');
   say('lmsg','SIGNING IN…');
   try{
     const r=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw})});
@@ -639,7 +642,7 @@ async function signIn(){
       say('lmsg','THIS ACCOUNT HAS NO CONTROL-ROOM ACCESS. ASK THE OWNER FOR A ROLE.','bad');
       return;
     }
-    FAILS=0;localStorage.setItem('kr-em',em);saveAccount(em);
+    FAILS=0;localStorage.setItem('kr-em',raw);saveAccount(em);
     $('pw').value='';
     open();
   }catch(e){say('lmsg',e.message,'bad')}
@@ -967,7 +970,7 @@ async function loadBoard(){
 function renderBoard(){
   const q=($('lbsearch')?$('lbsearch').value:'').trim().toLowerCase();
   const mode=$('lbfilter')?$('lbfilter').value:'';
-  const linked=new Set(PEOPLE.map(p=>String(p.email||'').split('@')[0].toLowerCase()).filter(Boolean));
+  const linked=new Set(PEOPLE.map(p=>String(p.username||p.email||'').split('@')[0].toLowerCase()).filter(Boolean));
   const del=canManage();
   const filtered=LBROWS.filter(r=>(!mode||r.mode===mode)&&(!q||String(r.name).toLowerCase().includes(q)));
   const TOP=100, shown=filtered.slice(0,TOP);
@@ -1007,7 +1010,7 @@ function paintPeople(){
   const me=String(localStorage.getItem('kr-em')||'').toLowerCase();
   $('people').innerHTML=(PEOPLE.length?PEOPLE.map(p=>{
     const role=ROLES.indexOf(String(p.role))>=0?String(p.role):'none';
-    const isMe=String(p.email||'').toLowerCase()===me;
+    const isMe=String(p.email||'').toLowerCase()===me||(p.username&&String(p.username).toLowerCase()===me);
     const locked=role==='owner'||isMe;
     const best=(p.best!=null&&p.best!=='')?'BEST '+Number(p.best).toLocaleString():'NO BOARD RUNS';
     const seen=p.last_seen?'LAST IN '+new Date(p.last_seen).toLocaleString():'NEVER SIGNED IN';
@@ -1020,8 +1023,12 @@ function paintPeople(){
       }).join('');
       ctl='<select data-role="'+esc(p.id)+'">'+opts+'</select>';
     }
-    const reset='<button class="g" data-reset="'+esc(p.email||'')+'" style="margin:0;padding:7px 10px;font-size:10px">RESET LINK</button>';
-    return '<div class="acct"><div class="who"><div class="em">'+esc(p.email||'(no email)')+'</div>'+
+    const hasMail=!!p.email&&!/@players\.local$/i.test(String(p.email));
+    const reset=hasMail?('<button class="g" data-reset="'+esc(p.email)+'" style="margin:0;padding:7px 10px;font-size:10px">RESET LINK</button>'):'<span class="lock">NO EMAIL</span>';
+    const title=p.username||p.email||'(unnamed)';
+    const subline=p.username?(hasMail?p.email:'no email · username login'):'';
+    return '<div class="acct"><div class="who"><div class="em">'+esc(title)+'</div>'+
+      (subline?'<div class="meta">'+esc(subline)+'</div>':'')+
       '<div class="meta">'+esc(seen)+' · '+esc(best)+'</div></div>'+
       '<span class="role '+role+'">'+role.toUpperCase()+'</span>'+ctl+reset+'</div>';
   }).join(''):'<p class="hint">No accounts yet.</p>');
@@ -1044,14 +1051,15 @@ async function setRole(id,role,sel){
 }
 async function createAccount(){
   if(!canManage())return;
-  const em=$('nem').value.trim(),pw=$('npw').value,role=$('nrole').value;
-  if(!em||!pw){say('nmsg','EMAIL AND PASSWORD ARE REQUIRED.','bad');return}
+  const un=$('nun').value.trim(),em=$('nem').value.trim(),pw=$('npw').value,role=$('nrole').value;
+  if(!un&&!em){say('nmsg','GIVE A USERNAME, AN EMAIL, OR BOTH.','bad');return}
+  if(!pw){say('nmsg','A PASSWORD IS REQUIRED.','bad');return}
   if(pw.length<8){say('nmsg','PASSWORD MUST BE AT LEAST 8 CHARACTERS.','bad');return}
   $('nadd').disabled=true;say('nmsg','CREATING…');
   try{
-    const r=await api('/rest/v1/rpc/admin_create_account',{method:'POST',body:JSON.stringify({p_email:em,p_password:pw,p_role:role})});
-    $('nem').value='';$('npw').value='';$('nrole').value='viewer';applyRole();
-    say('nmsg','CREATED '+r.email+' AS '+String(r.role||role).toUpperCase()+' — GIVE THEM THE PASSWORD YOU TYPED.','ok');
+    const r=await api('/rest/v1/rpc/admin_create_account',{method:'POST',body:JSON.stringify({p_email:em||null,p_password:pw,p_role:role,p_username:un||null})});
+    $('nun').value='';$('nem').value='';$('npw').value='';$('nrole').value='viewer';applyRole();
+    say('nmsg','CREATED '+(r.username||r.email)+' AS '+String(r.role||role).toUpperCase()+' — THEY SIGN IN WITH '+(r.login||r.username||r.email)+' AND THE PASSWORD YOU TYPED.'+(r.email&&r.email.indexOf('@players.local')>0?' (NO EMAIL ON FILE)':''),'ok');
     await loadPeople();
   }catch(e){say('nmsg','CREATE FAILED: '+e.message,'bad')}
   finally{$('nadd').disabled=false}
