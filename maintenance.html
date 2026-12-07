@@ -201,12 +201,12 @@ body.boot #wordWrap{opacity:0}
     <p id="cdo">T-MINUS —</p>
     <p id="cdx"></p>
   </div>
-  <p class="cabs2"><span>KRILLION DEEP</span><i>·</i><span>KRILLION STRIDE</span></p>
+  <p class="cabs2"><span>AT LAUNCH</span><i>·</i><span>KRILLION DEEP</span><i>·</i><span>KRILLION STRIDE</span></p>
   <div class="notify" id="notify">
-    <p>GET A NUDGE WHEN IT OPENS</p>
+    <p>REGISTER FOR THE LAUNCH NOTICE</p>
     <div class="row">
-      <input id="wlmail" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="you@school.edu" aria-label="email">
-      <button id="wlgo">NOTIFY ME</button>
+      <input id="wlmail" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="email address" aria-label="email address">
+      <button id="wlgo">REGISTER</button>
     </div>
     <p class="msg" id="wlmsg"></p>
   </div>
@@ -314,15 +314,15 @@ body.boot #wordWrap{opacity:0}
     if(!go)return;
     function done(total){
       try{localStorage.setItem('kr-wl',mail.value.trim().toLowerCase())}catch(e){}
-      document.getElementById('notify').innerHTML='<p>ON THE LIST</p><p class="msg">#'+total+' · WE WILL EMAIL YOU WHEN THE TRENCH OPENS</p>';
+      document.getElementById('notify').innerHTML='<p>REGISTERED</p><p class="msg">#'+total+' · ONE EMAIL WILL BE SENT WHEN THE SITE OPENS</p>';
     }
     var saved=null;try{saved=localStorage.getItem('kr-wl')}catch(e){}
-    if(saved){document.getElementById('notify').innerHTML='<p>ON THE LIST</p><p class="msg">'+saved.toUpperCase()+' · SEE YOU IN SPRING</p>';return}
+    if(saved){document.getElementById('notify').innerHTML='<p>REGISTERED</p><p class="msg">'+saved.toUpperCase()+' · NOTICE SENT ONCE AT LAUNCH</p>';return}
     function send(){
       var v=(mail.value||'').trim();
       msg.className='msg';msg.textContent='';
-      if(!v||v.indexOf('@')<1){msg.className='msg bad';msg.textContent='THAT ADDRESS LOOKS SHORT';return}
-      go.disabled=true;msg.textContent='SENDING…';
+      if(!v||v.indexOf('@')<1){msg.className='msg bad';msg.textContent='ENTER A VALID EMAIL ADDRESS';return}
+      go.disabled=true;msg.textContent='SUBMITTING';
       fetch(SB+'/rest/v1/rpc/join_waitlist',{method:'POST',
         headers:{apikey:K,'Content-Type':'application/json'},
         body:JSON.stringify({p_email:v}),cache:'no-store'})
