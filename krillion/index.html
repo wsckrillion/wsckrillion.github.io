@@ -318,6 +318,11 @@ body.reduce *{animation-duration:0s!important;animation-iteration-count:1!import
   .ico:hover{box-shadow:inset 0 0 0 1.5px rgba(63,211,255,.42)}
 }
 
+.opts{display:grid;gap:10px;margin-top:4px;width:100%}
+.opt{appearance:none;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.4);color:#eaf6ff;padding:15px 16px;font:inherit;font-size:16px;text-align:left;cursor:pointer}
+.opt:hover{background:rgba(255,255,255,.15)}
+.opt.no{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.pickhint{font-size:11px;letter-spacing:.14em;opacity:.6;margin:12px 0 2px}
 </style><script src="/guard.js" defer></script></head><body data-screen="boat">
 <div class="sea" id="sea"><div class="ray" style="left:22%"></div><div class="ray" style="left:58%;animation-delay:-4s"></div><div class="ray" style="left:78%;animation-delay:-8s"></div></div>
 <div class="hud">
@@ -541,8 +546,9 @@ function paintClock(){
 }
 function timeUp(){
   S.run=0;
-  S.log.push({q:SETS[S.i].q,s:SETS[S.i].s,said:'',pts:0,tier:-1,timeout:true});
-  S.scr='reveal';S.last={pts:0,tier:-1,ans:'time',timeout:true,said:''};render();beep(140,.4,.06);
+  const st=SETS[S.i];
+  S.log.push({q:st.q,s:st.s,said:'',pts:0,tier:-1,timeout:true});
+  S.scr='reveal';S.last={pts:0,tier:-1,ans:(st.t==='choice'?st.a[0]:'time'),timeout:true,said:''};render();beep(140,.4,.06);
 }
 
 /* ------------ render ------------ */
@@ -586,10 +592,14 @@ function viewDive(){
     dots(S.i)+
     '<p class="err" id="err"></p>'+
   '</div>'+
-  '<form class="answerbar" id="frm" autocomplete="off">'+
-    '<input id="ans" placeholder="type one answer…" autocomplete="off" autocapitalize="off" spellcheck="false">'+
-    '<button type="submit">DIVE</button>'+
-  '</form></div>';
+  (set.t==='choice'
+    ? '<p class="pickhint">PICK ONE</p><div class="opts" id="opts">'+set.a.map(function(a,i){
+        return '<button class="opt" data-i="'+i+'">'+esc(a)+'</button>';
+      }).join('')+'</div>'
+    : '<form class="answerbar" id="frm" autocomplete="off">'+
+        '<input id="ans" placeholder="type one answer…" autocomplete="off" autocapitalize="off" spellcheck="false">'+
+        '<button type="submit">DIVE</button>'+
+      '</form>')+'</div>';
 }
 function viewReveal(){
   const r=S.last, t=r.tier>=0?TIERS[r.tier]:null;
@@ -690,6 +700,9 @@ function bind(){
   const ir=$('icoRanks'); if(ir)ir.onclick=()=>{S.scr='board';render();loadBoard(()=>{if(S.scr==='board')render()})};
   ['toBoard','toBoard2'].forEach(id=>{const el=$(id);if(el)el.onclick=()=>{S.scr='board';loadBoard(render)}});
   const nxt=$('nxt'); if(nxt)nxt.onclick=()=>{S.i++;if(S.i>=SETS.length)finish();else{S.scr='dive';render();startClock()}};
+  Array.from(document.querySelectorAll('#opts .opt')).forEach(function(btn){
+    btn.onclick=function(){chooseOption(Number(btn.dataset.i))};
+  });
   const frm=$('frm');
   if(frm){
     const inp=$('ans'); inp.focus();
@@ -708,9 +721,28 @@ function beginDive(){
   if(SETS.length>PROMPTS)SETS=SETS.slice(0,PROMPTS);
   render(); startClock();
 }
+function chooseOption(i){
+  const set=SETS[S.i]; if(!set||set.t!=='choice')return;
+  if(S.scr!=='dive')return;
+  if(i!==0){
+    const b=document.querySelector('#opts .opt[data-i="'+i+'"]');
+    if(b){b.classList.add('no');b.disabled=true}
+    const err=$('err'); if(err)err.textContent='Not this one — pick again.';
+    S.run=0; beep(160,.12,.05); return;
+  }
+  const custom=Number(set.p);
+  const pts=(isFinite(custom)&&custom>0)?custom:TIERS[2].p;
+  stopClock();
+  S.score+=pts;
+  S.log.push({q:set.q,s:set.s,said:set.a[0],as:set.a[0],pts:pts,tier:2});
+  S.last={pts:pts,tier:2,ans:set.a[0],said:set.a[0]};
+  S.scr='reveal';render();beep(540,.22,.06);
+}
 function submit(){
   const inp=$('ans'), err=$('err');
   const set=SETS[S.i];
+  if(!inp||!set)return;
+  if(set.t==='choice')return;
   const hit=findAns(set,inp.value);
   if(hit===null){
     err.textContent='Not on the list — try another answer.';
@@ -820,8 +852,10 @@ fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
   {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
  .then(r=>r.ok?r.json():Promise.reject())
  .then(rows=>{
-   const P=rows.filter(r=>r&&r.question&&r.subject&&Array.isArray(r.answers)&&r.answers.length>=5)
-     .map(r=>({s:r.subject,q:r.question,a:r.answers,d:r.play_date,p:r.points,m:r.metres}));
+   const P=rows.filter(r=>r&&r.question&&r.subject&&Array.isArray(r.answers)&&
+       r.answers.length>=(r.qtype==='choice'?2:5))
+     .filter(r=>{const md=Array.isArray(r.modes)?r.modes:[];return !md.length||md.indexOf(MODE)>=0})
+     .map(r=>({s:r.subject,q:r.question,a:r.answers,d:r.play_date,p:r.points,m:r.metres,t:(r.qtype==='choice'?'choice':'list')}));
    return fetch(SB_URL+'/rest/v1/app_state?select=value&key=eq.auto_cycle',
      {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
      .then(r=>r.ok?r.json():[]).catch(()=>[])
@@ -832,7 +866,7 @@ fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
        if(P.length>=1&&(S.scr==='boat'||untouched)){
          /* play whatever the control room actually holds — a short set beats silently ignoring it */
          PROMPTS=Math.min(M.n,P.length);
-         SETS=(SETMODE==='auto'?pickToday(P,PROMPTS):pickLatest(P,PROMPTS)).map(x=>({s:x.s,q:x.q,a:x.a,p:x.p,m:x.m}));
+         SETS=(SETMODE==='auto'?pickToday(P,PROMPTS):pickLatest(P,PROMPTS)).map(x=>({s:x.s,q:x.q,a:x.a,p:x.p,m:x.m,t:x.t}));
          MAXPTS=SETS.reduce((a,x)=>a+((Number(x.p)>0)?Number(x.p):120),0)||PROMPTS*120;
          render();
        }
