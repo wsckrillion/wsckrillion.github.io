@@ -294,7 +294,12 @@ body{counter-reset:card}
 
   <div class="card" id="maintcard">
     <h2>MAINTENANCE</h2>
-    <p class="hint">Close the whole site, or just the pages you are rebuilding. Anyone hitting a closed page gets the maintenance screen; the rest stays playable. Takes effect on the next page load.</p>
+    <p class="hint">Close the whole site, or just the pages you are rebuilding. Anyone hitting a closed page gets the maintenance screen; the rest stays playable. Takes effect on the next page load. <b>This room is never closed</b>, and looking at the site yourself never opens it for anyone else.</b></p>
+    <p class="hint" style="margin-top:10px">PREVIEW LINK · opens the public pages for 10 minutes, on this browser only, then closes itself again.</p>
+    <div class="grid2" style="align-items:end">
+      <div><label>Preview any page</label><input id="pvurl" readonly value="https://wsckrillion.github.io/?pv=9f3a5c-spring"></div>
+      <div><button class="g" id="pvcopy">COPY PREVIEW LINK</button></div>
+    </div>
     <div id="mstat" class="hint" style="font-weight:700;color:#000;letter-spacing:.04em">—</div>
     <div id="mpages" class="mroute"></div>
     <div class="toolbar" style="margin-top:12px">
@@ -695,7 +700,7 @@ async function loadAll(){
       .filter(x=>x[1]!==''&&x[1]!=null)
       .map(([k,v])=>'<div class="stat"><b>'+v+'</b><span>'+k+'</span></div>').join('');
   }catch(e){say('msg','STATS FAILED: '+e.message,'bad')}
-  try{await fetch(SB_URL+'/rest/v1/rpc/public_auto_open',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:'{}',cache:'no-store'})}catch(e){}
+  /* editing must never publish: the control room does not touch the auto-open switch */
   if(canEdit())await loadMaint();
   loadSpark();
   if(canManage())await loadCycle();
@@ -1849,6 +1854,12 @@ $('loginForm').addEventListener('submit',e=>{e.preventDefault();signIn();});
 $('pw').onkeydown=e=>{if(e.key==='Enter')signIn()};
 $('sw').onclick=toggleCycle;
 $('scsave').onclick=saveScoring;
+if($('pvcopy'))$('pvcopy').onclick=function(){
+  var v=$('pvurl').value;
+  try{navigator.clipboard.writeText(v)}catch(e){}
+  say('mnote','PREVIEW LINK COPIED — it dies after 10 minutes.','ok');
+  xp(2,'preview');
+};
 if($('lvsave'))$('lvsave').onclick=saveLevels;
 if($('autotoggle'))$('autotoggle').onclick=()=>{MAUTO=MAUTO==='on'?'off':'on';paintMaint()};
 if($('autosave'))$('autosave').onclick=async()=>{
