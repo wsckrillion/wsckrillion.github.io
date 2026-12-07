@@ -20,7 +20,7 @@ h1{margin:0;font-size:clamp(22px,4.6vw,30px);font-weight:700;letter-spacing:-.01
 .bar a{color:#000;text-decoration:none;border-bottom:1px solid #000;padding:2px 0}
 .bar a:hover{background:#000;color:#fff}
 .card{margin-top:18px;padding:18px;border:2px solid #000;background:#fff}
-h2{margin:0 0 6px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#000}
+h2{margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:#000}
 .hint{font-size:13px;color:#444;margin:0 0 10px}
 label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#333;margin:14px 0 6px;font-weight:600}
 input,textarea,select{width:100%;font-family:inherit;font-size:15px;padding:10px 12px;color:#000;background:#fff;
@@ -38,7 +38,7 @@ button:disabled{opacity:.4;cursor:not-allowed;background:#fff;color:#000}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-top:6px}
 .stat{border:1px solid #000;padding:12px;background:#fff}
 .stat b{display:block;font-size:26px;font-weight:700}
-.stat span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#333}
+.stat span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#333}
 .msg{font-size:12px;margin-top:12px;min-height:16px;color:#000;font-weight:600}
 .msg.ok:before{content:"OK — "}
 .msg.bad:before{content:"ERROR — "}
@@ -74,10 +74,10 @@ button:disabled{opacity:.4;cursor:not-allowed;background:#fff;color:#000}
 #qbar button{margin:0;padding:7px 12px;font-size:11px}
 #qbar button:disabled{opacity:.35;cursor:not-allowed}
 .qrow.picked{background:#f0f0f0}
-.mo{padding:6px 10px;font-size:10px;letter-spacing:.08em;border:1px solid #000;background:#fff;color:#000;cursor:pointer;font-weight:600}
+.mo{padding:6px 10px;font-size:12px;letter-spacing:.08em;border:1px solid #000;background:#fff;color:#000;cursor:pointer;font-weight:600}
 .mo.on{background:#000;color:#fff}
 #qmodes,#eemodes{gap:6px;margin-top:4px}
-#eemodes .mo{padding:5px 8px;font-size:9px}
+#eemodes .mo{padding:5px 8px;font-size:11px}
 .qid{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#777;padding-top:4px;min-width:34px}
 .qbody{flex:1;min-width:0}
 .qbody .qq{font-size:16px;color:#000;word-break:break-word}
@@ -95,7 +95,7 @@ td.n{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12
 .pill{display:inline-block;padding:4px 9px;font-size:11px;border:1px solid #000;background:#fff;color:#000;white-space:nowrap}
 .pill.on{background:#000;color:#fff}
 /* roles, people, inline tools */
-.role{display:inline-block;padding:4px 8px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+.role{display:inline-block;padding:4px 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;
   border:1px solid #000;background:#fff;color:#000;white-space:nowrap}
 .role.owner{background:#000;color:#fff}
 .role.admin{background:#000;color:#fff;border-style:double;border-width:3px}
@@ -117,7 +117,7 @@ td.n{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12
 .lbadd label{margin:0 0 5px}
 .lbadd input,.lbadd select,.lbadd button{margin:0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.tag{display:inline-block;padding:2px 6px;margin-left:7px;font-size:10px;border:1px solid #000;background:#000;color:#fff;text-transform:uppercase;letter-spacing:.06em}
+.tag{display:inline-block;padding:2px 6px;margin-left:7px;font-size:12px;border:1px solid #000;background:#000;color:#fff;text-transform:uppercase;letter-spacing:.06em}
 .acc{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:8px;cursor:pointer;background:#fff;
   border:1px solid #000;font-size:13px;color:#000}
 .acc:hover{background:#000;color:#fff}
@@ -127,17 +127,9 @@ td.n{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12
 .acc i{font-style:normal;flex:none;padding:0 3px;font-size:13px;font-weight:700}
 @media(max-width:520px){.qrow{flex-wrap:wrap}.qid{display:none}.grid2{grid-template-columns:1fr}}
 
-/* ---------- fun layer ---------- */
-#krill{position:fixed;right:14px;bottom:12px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-#krill svg{width:56px;height:56px;cursor:pointer;transition:transform .18s}
-#krill svg:hover{transform:translateY(-3px) rotate(-5deg)}
-#krill.dance svg{animation:krdance .45s steps(2,end) 6}
-@keyframes krdance{0%{transform:rotate(-11deg) translateY(0)}50%{transform:rotate(11deg) translateY(-7px)}100%{transform:rotate(-11deg)}}
-#krsay{max-width:236px;font-size:11px;line-height:1.45;background:#fff;color:#000;border:2px solid #000;padding:7px 9px;
-  opacity:0;transform:translateY(5px);transition:opacity .18s,transform .18s;pointer-events:none}
-#krsay.on{opacity:1;transform:none}
+/* ---------- shell ---------- */
 .rankbar{margin-top:14px;border:1px solid #000;padding:10px 12px;background:#fff}
-.rk-top{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;letter-spacing:.14em;font-weight:700}
+.rk-top{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;letter-spacing:.08em;font-weight:700}
 .rk-track{height:8px;border:1px solid #000;margin-top:7px;background:#fff}
 .rk-track i{display:block;height:100%;width:0;background:#000;transition:width .4s ease}
 .rk-sub{font-size:11px;color:#666;margin-top:6px}
@@ -153,26 +145,22 @@ td.n{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12
 .row2{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
 .mroute{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:10px}
 .mroute .route{width:100%;padding:11px 8px;font-size:11px;letter-spacing:.1em;border:1px solid #000;box-shadow:none}
-.conf{position:fixed;top:-16px;background:#000;z-index:70;pointer-events:none;animation:confdrop linear forwards}
-@keyframes confdrop{to{transform:translateY(106vh) rotate(560deg)}}
-body.ghost{filter:invert(1)}
-@media(max-width:520px){#krsay{max-width:168px}}
 /* ---------- cooler shell ---------- */
 body{counter-reset:card}
 .card{counter-increment:card;transition:transform .16s ease,box-shadow .16s ease}
 .card:hover{transform:translateY(-1px);box-shadow:5px 5px 0 #000}
 .card>h2:before{content:counter(card,decimal-leading-zero);font-family:ui-monospace,Consolas,monospace;
-  font-size:10px;letter-spacing:.06em;color:#999;margin-right:8px;vertical-align:1px}
+  font-size:12px;letter-spacing:.06em;color:#999;margin-right:8px;vertical-align:1px}
 .topbar{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:10px;
-  background:#fff;border-bottom:2px solid #000;padding:9px 0;margin:0 0 6px;font-size:10px;letter-spacing:.16em;font-weight:700}
+  background:#fff;border-bottom:2px solid #000;padding:9px 0;margin:0 0 6px;font-size:12px;letter-spacing:.10em;font-weight:700}
 .topbar .tl{display:inline-flex;align-items:center;gap:8px}
 .topbar .blip{width:7px;height:7px;border-radius:50%;background:#000;display:inline-block}
 .topbar .blip.off{background:#fff;border:1px solid #000}
 .topbar .tr{display:inline-flex;align-items:center;gap:10px}
 #clock{font-variant-numeric:tabular-nums;letter-spacing:.08em;color:#666}
-.tb-btn{font-size:9px;padding:6px 10px;margin:0;letter-spacing:.14em}
+.tb-btn{font-size:11px;padding:6px 10px;margin:0;letter-spacing:.08em}
 .sparkwrap{margin-top:16px;border:1px solid #000;padding:10px 12px}
-.sparkhead{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.18em;font-weight:700}
+.sparkhead{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.10em;font-weight:700}
 .sparkhead b{font-size:11px}
 .spark{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:9px;border-bottom:1px solid #000}
 .spark i{flex:1;background:#000;min-height:1px}
@@ -197,7 +185,7 @@ body{counter-reset:card}
       el.style.cssText = [
         'position:fixed', 'left:50%', 'bottom:26px', 'transform:translateX(-50%)',
         'background:#000', 'color:#fff', 'font:600 10px/1 system-ui,-apple-system,"Segoe UI",sans-serif',
-        'letter-spacing:.16em', 'padding:11px 16px', 'z-index:2147483647',
+        'letter-spacing:.10em', 'padding:11px 16px', 'z-index:2147483647',
         'pointer-events:none', 'opacity:0', 'transition:opacity .16s ease', 'border-radius:2px'
       ].join(';');
       (document.body || document.documentElement).appendChild(el);
@@ -409,7 +397,7 @@ body{counter-reset:card}
 
 
   <div class="card" id="wlcard">
-    <h2>LAUNCH LIST <a href="/maintenance.html" target="_blank" rel="noopener" style="float:right;font-size:10px;letter-spacing:.14em;font-weight:600;color:#000;text-decoration:none;border-bottom:1px solid #000;padding-bottom:1px">THE PAGE ↗</a></h2>
+    <h2>LAUNCH LIST <a href="/maintenance.html" target="_blank" rel="noopener" style="float:right;font-size:12px;letter-spacing:.08em;font-weight:600;color:#000;text-decoration:none;border-bottom:1px solid #000;padding-bottom:1px">THE PAGE ↗</a></h2>
     <p class="hint">Addresses registered on the coming-soon page. One row per address; duplicates are merged and registration is limited per visitor. Export the list when the launch notice is ready to send.</p>
     <div class="toolbar">
       <span class="pill" id="wlnum">0</span>
@@ -532,7 +520,7 @@ body{counter-reset:card}
   </div>
 
   <div class="card" id="logcard">
-    <h2>ACTIVITY <a href="/changes/" target="_blank" rel="noopener" style="float:right;font-size:10px;letter-spacing:.14em;font-weight:600;color:#000;text-decoration:none;border-bottom:1px solid #000;padding-bottom:1px">PUBLIC PAGE ↗</a></h2>
+    <h2>ACTIVITY <a href="/changes/" target="_blank" rel="noopener" style="float:right;font-size:12px;letter-spacing:.08em;font-weight:600;color:#000;text-decoration:none;border-bottom:1px solid #000;padding-bottom:1px">PUBLIC PAGE ↗</a></h2>
     <p class="hint">Every change made from this room, newest first — useful when more than one person has a role. The same list, with addresses shortened, is public at <b>/changes/</b>.</p>
     <div class="toolbar">
       <span class="pill" id="logcount">0</span>
@@ -543,7 +531,7 @@ body{counter-reset:card}
 
   <div class="card" id="concard">
     <h2>CONSOLE</h2>
-    <p class="hint">It takes orders. Type <b>help</b> for the list — <b>spin</b>, <b>stats</b>, <b>confetti</b>, <b>ghost</b>, <b>whoami</b>, <b>level</b>, <b>time</b>, <b>quote</b>.</p>
+    <p class="hint">Type <b>help</b> for the command list: <b>stats</b>, <b>whoami</b>, <b>level</b>, <b>modes</b>, <b>time</b>, <b>clear</b>.</p>
     <div class="conout" id="conout"></div>
     <div class="conrow"><span class="ps">&gt;</span><input id="conin" autocomplete="off" spellcheck="false" placeholder="help"></div>
   </div>
@@ -563,30 +551,6 @@ body{counter-reset:card}
     <button class="g" id="keysclose" style="margin-top:16px">CLOSE</button>
   </div>
 </div>
-<div id="krill" title="the dad">
-  <div id="krsay"></div>
-  <svg viewBox="0 0 64 64" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M11 60c0-9.5 8-15 19-15s19 5.5 19 15z" fill="#fff"/>
-    <path d="M26.5 46l3.5 4.5 3.5-4.5"/>
-    <path d="M26 44.4v-4M34 44.4v-4"/>
-    <circle cx="30" cy="27" r="10.5" fill="#fff"/>
-    <path d="M20.4 24.2c.6-6 4.4-9.6 9.6-9.6s9 3.6 9.6 9.6c-2.2-3.4-5.2-5-9.6-5s-7.4 1.6-9.6 5z" fill="#000"/>
-    <path d="M19.5 26.4c-1.7 0-2.5 1.5-1.6 2.7.7 1 2 .9 2.6.3"/>
-    <path d="M40.5 26.4c1.7 0 2.5 1.5 1.6 2.7-.7 1-2 .9-2.6.3"/>
-    <path d="M22.3 20.4l5 1.2M37.7 20.4l-5 1.2"/>
-    <rect x="21.5" y="22.4" width="7.6" height="6" rx="1.6" fill="#fff"/>
-    <rect x="31" y="22.4" width="7.6" height="6" rx="1.6" fill="#fff"/>
-    <path d="M29.1 25.4h1.9"/>
-    <circle cx="25.3" cy="25.4" r="1.1" fill="#000" stroke="none"/>
-    <circle cx="34.8" cy="25.4" r="1.1" fill="#000" stroke="none"/>
-    <path d="M25 33.2c1.8 2.2 8.2 2.2 10 0"/>
-    <path d="M43.6 50c3.7-.5 6.6-2.3 8.2-5"/>
-    <g transform="rotate(-12 53 42)">
-      <rect x="47" y="36" width="14.5" height="11.5" rx="1" fill="#fff"/>
-      <path d="M49.5 39.2h9M49.5 41.8h9M49.5 44.4h5.5" stroke-width="1.6"/>
-    </g>
-  </svg>
-</div>
 </main>
 <script>
 const SB_URL='https://ohmjscjcfcuselgcrtna.supabase.co';
@@ -595,7 +559,7 @@ const $=id=>document.getElementById(id);
 let JWT=null,CYCLE='on',PROMPTS=[],PEOPLE=[],ROLE='none';
 let MAUTO='off',MAUTOAT='';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const say=(id,t,cls)=>{const el=$(id);if(!el)return;el.textContent=t;el.className='msg'+(cls?' '+cls:'');try{krillReact(t,cls)}catch(e){}};
+const say=(id,t,cls)=>{const el=$(id);if(!el)return;el.textContent=t;el.className='msg'+(cls?' '+cls:'');};
 
 function authH(extra){const h={apikey:SB_KEY};if(JWT)h.Authorization='Bearer '+JWT;return Object.assign(h,extra||{})}
 async function api(path,opt,retried){
@@ -793,7 +757,7 @@ async function bulkDelete(){
     ids.forEach(i=>{const ix=PROMPTS.findIndex(x=>x.id===i);if(ix>=0)PROMPTS.splice(ix,1)});
     SEL.clear();paintPrompts();
     note('prompt.bulk_delete',n+' questions · #'+ids.join(', #'));
-    say('qmsg',n+' QUESTION'+(n>1?'S':'')+' DELETED','ok');xp(n*2,'bulk delete');confetti(24);
+    say('qmsg',n+' QUESTION'+(n>1?'S':'')+' DELETED','ok');xp(n*2,'bulk delete');
   }catch(e){say('qmsg','BULK DELETE FAILED: '+e.message,'bad')}
   finally{btn.textContent='DELETE SELECTED';updateSelBar()}
 }
@@ -1003,7 +967,7 @@ async function addQuestion(){
       body:JSON.stringify({subject:subject,question:q,answers:answers,metres:metres,points:pts,qtype:qtype,modes:modes})});
     if(!r.ok){const t=await r.text();throw new Error(t.slice(0,160))}
     $('q').value='';$('ans').value='';$('ans').style.height='';if($('qkm'))$('qkm').value='';if($('qpts'))$('qpts').value='';paintAdd();
-    say('amsg','ADDED “'+q+'” · '+answers.length+' ANSWERS. SUBJECT KEPT — TYPE THE NEXT ONE.','ok');xp(10,'question added');confetti(34);
+    say('amsg','ADDED “'+q+'” · '+answers.length+' ANSWERS. SUBJECT KEPT — TYPE THE NEXT ONE.','ok');xp(10,'question added');
     note('prompt.add',q);
     HIGHLIGHT=q.toLowerCase();
     await loadPrompts();
@@ -1078,7 +1042,7 @@ function paintPeople(){
       }).join('');
       ctl='<select data-role="'+esc(p.id)+'">'+opts+'</select>';
     }
-    const reset='<button class="g" data-reset="'+esc(p.email||'')+'" style="margin:0;padding:7px 10px;font-size:10px">RESET LINK</button>';
+    const reset='<button class="g" data-reset="'+esc(p.email||'')+'" style="margin:0;padding:7px 10px;font-size:12px">RESET LINK</button>';
     return '<div class="acct"><div class="who"><div class="em">'+esc(p.email||'(no email)')+'</div>'+
       '<div class="meta">'+esc(seen)+' · '+esc(best)+'</div></div>'+
       '<span class="role '+role+'">'+role.toUpperCase()+'</span>'+ctl+reset+'</div>';
@@ -1520,7 +1484,7 @@ async function sendReset(em,msgId){
 
 
 /* ---------- fun layer ---------- */
-const RANKS=[{x:0,t:'KRILL'},{x:100,t:'SHRIMP'},{x:250,t:'PRAWN'},{x:500,t:'LANTERN'},{x:900,t:'KRAKEN'},{x:1500,t:'LEVIATHAN'}];
+const RANKS=[{x:0,t:'OPERATOR'},{x:100,t:'SENIOR OPERATOR'},{x:250,t:'EDITOR'},{x:500,t:'MANAGER'},{x:900,t:'ADMINISTRATOR'},{x:1500,t:'OWNER'}];
 function xpGet(){return Number(localStorage.getItem('kr-xp')||0)||0}
 function xpRank(n){let i=0;RANKS.forEach((r,k)=>{if(n>=r.x)i=k});return i}
 function paintRank(){
@@ -1529,7 +1493,7 @@ function paintRank(){
   t.textContent='LEVEL '+(i+1)+' · '+cur.t;
   $('rkxp').textContent=n+' XP';
   $('rkfill').style.width=(nx?Math.min(100,Math.round((n-cur.x)/(nx.x-cur.x)*100)):100)+'%';
-  $('rksub').textContent=nx?((nx.x-n)+' XP TO '+nx.t):'TOP RANK. GO OUTSIDE.';
+  $('rksub').textContent=nx?((nx.x-n)+' XP TO '+nx.t):'HIGHEST RANK';
 }
 function xp(n,why){
   if(!canEdit())return;
@@ -1538,57 +1502,7 @@ function xp(n,why){
   paintRank();
   if(xpRank(after)>xpRank(before)){
     const i=xpRank(after);
-    confetti(80);
-    krillSay('PROMOTED. LEVEL '+(i+1)+' · '+RANKS[i].t+'. better. still not finished.',9000);
-  }
-}
-const KRILL_LINES=[
- 'is that your best? then do it again.',
- 'i am not angry. i am disappointed.',
- 'stand up straight. the board is watching.',
- 'practice. then practice again.',
- 'no excuses. only answers.',
- 'you call that a run?',
- 'i read every question. twice.',
- 'report card. on the desk. now.',
- 'the pen is mightier. i checked.',
- 'i do not dance. i supervise.',
- 'when i was your age the leaderboard was a wall.',
- 'do not make me come over there.'
-];
-let KRILL_T=null;
-function krillSay(t,ms){
-  const b=$('krsay');if(!b)return;
-  b.textContent=String(t);b.classList.add('on');
-  clearTimeout(KRILL_T);KRILL_T=setTimeout(()=>b.classList.remove('on'),ms||5200);
-}
-function krillDance(){
-  const k=$('krill');if(!k)return;
-  k.classList.remove('dance');void k.offsetWidth;k.classList.add('dance');
-  setTimeout(()=>k.classList.remove('dance'),2800);
-}
-function krillReact(t,cls){
-  const s=String(t||'');if(!s)return;
-  if(cls==='bad'){
-    if(/LOCKED|TOO MANY/.test(s))return krillSay('go and think about what you did.',4000);
-    return krillSay('we do not accept that answer.');
-  }
-  if(/DELETED|REMOVED/.test(s))return krillSay('gone. i will remember that.');
-  if(/ADDED|CREATED|SAVED|ROTATED|RESTORED|EXPORTED|SENT/.test(s))return krillSay('fine. now do it properly.');
-  if(/SIGNING IN/.test(s))return krillSay('show me the badge.',3000);
-  if(/SIGNED OUT|LOCKED/.test(s))return krillSay('out. and take the spoon with you.',3000);
-}
-function confetti(n){
-  n=n||40;
-  for(let i=0;i<n;i++){
-    const d=document.createElement('i');d.className='conf';
-    const w=4+Math.random()*7;
-    d.style.left=(Math.random()*100)+'vw';
-    d.style.width=w+'px';d.style.height=w+'px';
-    d.style.animationDuration=(1.05+Math.random()*1.1)+'s';
-    d.style.animationDelay=(Math.random()*.35)+'s';
-    document.body.appendChild(d);
-    setTimeout(()=>d.remove(),2700);
+    say('msg','PROMOTED TO LEVEL '+(i+1)+' · '+RANKS[i].t+'.','ok');
   }
 }
 /* console */
@@ -1602,12 +1516,7 @@ const CON_HELP=[
  ['stats','live counts from the database'],
  ['whoami','who you are in here'],
  ['level','your rank and XP'],
- ['spin','pick a random question from the library'],
- ['modes','question split across the five runs'],
- ['confetti','celebrate nothing'],
- ['krill','talk to the krill'],
- ['ghost','invert the room for a second'],
- ['quote','a line from the krill'],
+ ['modes','question split across the runs'],
  ['time','local clock'],
  ['clear','wipe the console']
 ];
@@ -1639,22 +1548,6 @@ async function runCmd(raw){
       conLine('  LEVEL '+(i+1)+' · '+RANKS[i].t+' · '+n+' XP'+(nx?' · '+(nx.x-n)+' to '+nx.t:' · top rank'));
       break;
     }
-    case 'spin':{
-      if(!PROMPTS.length){conLine('  nothing to spin. the library is empty.','d');break}
-      const p=PROMPTS[Math.floor(Math.random()*PROMPTS.length)];
-      const row=Array.from(document.querySelectorAll('#qlist .qrow')).find(r=>{
-        const id=r.querySelector('.qid');return id&&id.textContent.trim()==='#'+p.id;
-      });
-      if(row){
-        row.scrollIntoView({block:'center',behavior:'smooth'});
-        row.style.transition='background .18s,color .18s';
-        row.style.background='#000';row.style.color='#fff';
-        setTimeout(()=>{row.style.background='';row.style.color=''},1700);
-      }else conLine('  #'+p.id+' is filtered out of the list right now.','d');
-      conLine('  #'+p.id+' · '+esc(p.question||'—'));
-      krillDance();
-      break;
-    }
     case 'modes':{
       const m={classic:0,blitz:0,marathon:0,zen:0,stride:0,all:0};
       PROMPTS.forEach(p=>{
@@ -1664,15 +1557,6 @@ async function runCmd(raw){
       conLine('  '+Object.entries(m).map(([k,v])=>k.toUpperCase()+' '+v).join(' · '));
       break;
     }
-    case 'confetti': confetti(90);krillSay('celebrating? did you finish the syllabus?',3000);break;
-    case 'krill': case 'dad': krillDance();krillSay(KRILL_LINES[Math.floor(Math.random()*KRILL_LINES.length)],6000);break;
-    case 'quote': conLine('  “'+esc(KRILL_LINES[Math.floor(Math.random()*KRILL_LINES.length)])+'”');break;
-    case 'ghost':{
-      document.body.classList.add('ghost');
-      setTimeout(()=>document.body.classList.remove('ghost'),1300);
-      conLine('  for a second there, everything was black on white. or the other way.','d');
-      break;
-    }
     case 'time': conLine('  '+new Date().toLocaleString());break;
     default: conLine('  no such command: '+esc(c)+'. type help.','d');
   }
@@ -1680,16 +1564,10 @@ async function runCmd(raw){
 const CON_HIST=[];let CON_HI=-1;
 function funBoot(){
   paintRank();
-  setTimeout(()=>{
-    const i=xpRank(xpGet());
-    (function greet(tries){
-      if(!PROMPTS.length && tries<12){ setTimeout(()=>greet(tries+1),700); return; }
-      const n=PROMPTS.length;
-      krillSay('control room is awake. level '+(i+1)+' · '+RANKS[i].t+'. '+(n? n+' question'+(n===1?'':'s')+' in the library. i counted twice.' : 'the library is empty. you know what to do.'),6000);
-    })(0);
-  },1600);
+  setTimeout(function(){
+    if(PROMPTS.length)conLine('  SIGNED IN · '+ROLE.toUpperCase()+' · '+PROMPTS.length+' QUESTIONS IN THE LIBRARY','d');
+  },1200);
 }
-
 
 /* ---------- site switch, clock, sparkline, keys ---------- */
 const ROUTES=[['/','HOME'],['/krillion/','DEEP'],['/stride/','STRIDE'],['/board/','RANKS'],['/changes/','CHANGES']];
@@ -1729,7 +1607,7 @@ function paintMaint(){
     $('mpages').innerHTML=ROUTES.map(([path,label])=>{
       const shut=MCLOSED.has(path);
       return '<button class="route" data-route="'+path+'" style="margin:0;background:'+(shut?'#000':'#fff')+';color:'+(shut?'#fff':'#000')+'">'+
-        label+'<span style="display:block;font-size:8px;letter-spacing:.1em;opacity:.7;margin-top:2px">'+(shut?'CLOSED':'OPEN')+'</span></button>';
+        label+'<span style="display:block;font-size:12px;letter-spacing:.1em;opacity:.7;margin-top:2px">'+(shut?'CLOSED':'OPEN')+'</span></button>';
     }).join('');
   }
   if($('mldown'))paintLabelBtn($('mldown'),MLABEL==='down');
@@ -1878,7 +1756,6 @@ $('mpages').addEventListener('click',e=>{const b=e.target.closest('[data-route]'
 $('keysclose').onclick=()=>showKeys(false);
 $('keystrap').onclick=e=>{if(e.target.id==='keystrap')showKeys(false)};
 setInterval(clockTick,1000);clockTick();
-$('krill').onclick=()=>{krillDance();krillSay(KRILL_LINES[Math.floor(Math.random()*KRILL_LINES.length)],6000)};
 $('conin').addEventListener('keydown',e=>{
   if(e.key==='Enter'){
     const v=e.target.value.trim();e.target.value='';
