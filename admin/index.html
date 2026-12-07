@@ -150,6 +150,7 @@ td.n{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12
 .conrow input{border:0;padding:10px 0;font-family:ui-monospace,Consolas,monospace;font-size:13px;background:transparent}
 .conrow input:focus{outline:none}
 #concard{margin-bottom:84px}
+.row2{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
 .mroute{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:10px}
 .mroute .route{width:100%;padding:11px 8px;font-size:11px;letter-spacing:.1em;border:1px solid #000;box-shadow:none}
 .conf{position:fixed;top:-16px;background:#000;z-index:70;pointer-events:none;animation:confdrop linear forwards}
@@ -300,6 +301,17 @@ body{counter-reset:card}
       <button class="g" id="mcloseall">CLOSE ALL</button>
       <button class="g" id="mopenall">OPEN ALL</button>
     </div>
+    <hr style="border:0;border-top:1px solid #000;margin:18px 0 14px">
+    <p class="hint">What a closed page says: the closed sign, or a launch screen with a live countdown.</p>
+    <div class="toolbar" style="margin-top:0">
+      <button class="g" id="mldown">DOWN FOR MAINTENANCE</button>
+      <button class="g" id="mlsoon">OPENING SOON</button>
+    </div>
+    <div class="row2" style="margin-top:14px">
+      <div class="field"><label>LAUNCH DATE · OPTIONAL</label><input id="mdate" type="datetime-local"></div>
+      <div class="field"><label>&nbsp;</label><button class="g" id="msavedate">SAVE LAUNCH DATE</button></div>
+    </div>
+    <p class="hint" id="mlabelnote">—</p>
   </div>
 
   <div class="card" id="acctcard">
@@ -1522,13 +1534,15 @@ function funBoot(){
 
 /* ---------- site switch, clock, sparkline, keys ---------- */
 const ROUTES=[['/','HOME'],['/krillion/','DEEP'],['/stride/','STRIDE'],['/board/','RANKS'],['/changes/','CHANGES']];
-let MASTER=false,MSCOPE='*',MCLOSED=new Set();
+let MASTER=false,MSCOPE='*',MCLOSED=new Set(),MLABEL='down',MDATE='';
 async function loadMaint(){
   try{
-    const rows=await fetch(SB_URL+'/rest/v1/app_state?select=key,value&key=in.(maintenance,maintenance_scope)',
+    const rows=await fetch(SB_URL+'/rest/v1/app_state?select=key,value&key=in.(maintenance,maintenance_scope,maint_label,maint_date)',
       {headers:{apikey:SB_KEY},cache:'no-store'}).then(x=>x.ok?x.json():[]);
     const m={};(rows||[]).forEach(r=>m[r.key]=r.value);
     MASTER=m.maintenance==='on';
+    MLABEL=m.maint_label==='soon'?'soon':'down';
+    MDATE=m.maint_date||'';
     MSCOPE=String(m.maintenance_scope==null?'*':m.maintenance_scope).trim();
     MCLOSED=new Set(MASTER?(MSCOPE==='*'?ROUTES.map(r=>r[0]):MSCOPE.split(',').map(x=>x.trim()).filter(Boolean)):[]);
   }catch(e){}
@@ -1556,6 +1570,18 @@ function paintMaint(){
         label+'<span style="display:block;font-size:8px;letter-spacing:.1em;opacity:.7;margin-top:2px">'+(shut?'CLOSED':'OPEN')+'</span></button>';
     }).join('');
   }
+  if($('mldown'))paintLabelBtn($('mldown'),MLABEL==='down');
+  if($('mlsoon'))paintLabelBtn($('mlsoon'),MLABEL==='soon');
+  if($('mdate')){
+    const v=MDATE?MDATE.slice(0,16):'';
+    if(document.activeElement!==$('mdate'))$('mdate').value=v;
+  }
+  if($('mlabelnote')){
+    const d=MDATE?new Date(MDATE):null;
+    $('mlabelnote').textContent=MLABEL==='soon'
+      ?'LAUNCH SCREEN ACTIVE'+(d&&!isNaN(d)?' · COUNTING DOWN TO '+d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):' · NO DATE SET, JUST THE WORDS')
+      :'CLOSED SIGN ACTIVE — NO COUNTDOWN SHOWN';
+  }
   if($('mcloseall'))$('mcloseall').textContent=all?'ALL CLOSED':'CLOSE ALL';
   if($('mopenall'))$('mopenall').textContent=none?'ALL OPEN':'OPEN ALL';
 }
@@ -1568,6 +1594,21 @@ async function saveClosed(set){
       :(set.size===ROUTES.length?'SITE OFFLINE — EVERY PAGE SHOWS MAINTENANCE.':set.size+' PAGE'+(set.size>1?'S':'')+' CLOSED.'),'ok');
     try{loadLog()}catch(e){}
   }catch(e){say('msg','SITE SWITCH FAILED: '+e.message,'bad')}
+}
+function paintLabelBtn(el,on){
+  el.style.background=on?'#000':'#fff';el.style.color=on?'#fff':'#000';
+  el.style.fontWeight=on?'700':'400';
+}
+async function saveLabel(label){
+  const date=label===undefined?($('mdate')?$('mdate').value:MDATE):MDATE;
+  try{
+    const v=await api('/rest/v1/rpc/admin_set_label',{method:'POST',
+      body:JSON.stringify({p_label:label===undefined?null:label,p_date:date||''})});
+    MLABEL=v.label==='soon'?'soon':'down';MDATE=v.date||'';
+    paintMaint();
+    say('msg',MLABEL==='soon'?'CLOSED PAGES NOW SAY OPENING SOON'+(MDATE?' WITH A COUNTDOWN.':'.'):'CLOSED PAGES NOW SHOW THE CLOSED SIGN.','ok');
+    try{loadLog()}catch(e){}
+  }catch(e){say('msg','LABEL SWITCH FAILED: '+e.message,'bad')}
 }
 function toggleRoute(path){
   const s=new Set(MCLOSED);
@@ -1630,6 +1671,9 @@ $('prref').onclick=loadPlayers;
 $('logref').onclick=loadLog;
 $('maintBtn').onclick=toggleMaint;
 $('mcloseall').onclick=()=>saveClosed(new Set(ROUTES.map(r=>r[0])));
+$('mldown').onclick=()=>saveLabel('down');
+$('mlsoon').onclick=()=>saveLabel('soon');
+$('msavedate').onclick=()=>saveLabel();
 $('mopenall').onclick=()=>saveClosed(new Set());
 $('mpages').addEventListener('click',e=>{const b=e.target.closest('[data-route]');if(b)toggleRoute(b.dataset.route)});
 $('keysclose').onclick=()=>showKeys(false);
