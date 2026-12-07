@@ -66,6 +66,8 @@ h1 em{font-style:normal;color:var(--cyan);text-shadow:0 0 24px rgba(63,211,255,.
 .row.top .r{color:var(--gold)}
 .row.top .n{color:#fff}
 .row.me{background:linear-gradient(90deg,rgba(63,211,255,.10),transparent)}
+.row .n .lv{display:inline-block;margin-right:8px;padding:2px 6px;font-family:"Tiny5",monospace;font-size:9.5px;
+ letter-spacing:.14em;color:var(--cyan);box-shadow:inset 0 0 0 1px rgba(63,211,255,.45);vertical-align:1px}
 .row.me .n:after{content:" · YOU";font-family:"Tiny5",monospace;font-size:9px;letter-spacing:.2em;color:var(--cyan)}
 .empty{padding:22px 2px;color:var(--dim);font-size:14px}
 .note{margin:18px 0 0;font-family:"Tiny5",monospace;font-size:10px;letter-spacing:.22em;color:var(--dimmer)}
@@ -128,7 +130,15 @@ const SB_KEY='sb_publishable_phEgvH6Jz_EfFpWZxt-C-g_cgABFXn7';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-let BOARD={dive:[],walk:[]},TAB='dive';
+let BOARD={dive:[],walk:[]},TAB='dive',RANKS={};
+function loadRanks(){
+  fetch(SB_URL+'/rest/v1/rpc/public_ranks',{method:'POST',
+    headers:{apikey:SB_KEY,'Content-Type':'application/json','Authorization':'Bearer '+SB_KEY},
+    body:JSON.stringify({p_limit:500}),cache:'no-store'})
+   .then(r=>r.ok?r.json():[])
+   .then(list=>{(Array.isArray(list)?list:[]).forEach(p=>{RANKS[String(p.username).toLowerCase()]={l:p.level,r:p.rank}});paint()})
+   .catch(()=>{});
+}
 (function pickTab(){
   let q=null; try{q=new URLSearchParams(location.search).get('tab')}catch(e){}
   if(q==='walk'||q==='dive'){TAB=q;return}
@@ -159,9 +169,10 @@ function paint(){
   const TOP=100, shown=rows.slice(0,TOP);
   $('rows').innerHTML=shown.length?shown.map((r,i)=>{
     const me=USER&&String(r.name).toLowerCase()===USER.toLowerCase();
+    const rk=RANKS[String(r.name||'').toLowerCase()];
     return '<div class="row'+(i===0?' top':'')+(me?' me':'')+'">'+
       '<span class="r">'+(i+1)+'</span>'+
-      '<span class="n">'+esc(r.name)+'</span>'+
+      '<span class="n"'+(rk?' title="'+esc(rk.r)+'"':'')+'>'+(rk?'<i class="lv">LV '+rk.l+'</i>':'')+esc(r.name)+'</span>'+
       '<span class="s">'+(+r.score).toLocaleString()+'</span></div>';
   }).join(''):'<p class="empty">Nobody on this board yet. Be the first.</p>';
   if($('capnote'))$('capnote').textContent=rows.length>TOP?'TOP '+TOP+' OF '+rows.length+' RUNS':'';
@@ -193,6 +204,7 @@ document.addEventListener('keydown',e=>{
 });
 
 paint();
+loadRanks();
 load('dive',paint);
 load('walk',paint);
 </script>
