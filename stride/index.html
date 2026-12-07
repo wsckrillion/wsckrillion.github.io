@@ -893,7 +893,7 @@ fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
  .then(rows=>{
    const P=rows.filter(r=>r&&r.question&&r.subject&&Array.isArray(r.answers)&&r.answers.length>=5)
      .map(r=>({s:r.subject,q:r.question,a:r.answers,d:r.play_date,m:r.metres,p:r.points}));
-   if(P.length<PER_RUN)return;
+   if(P.length<1)return;
    return fetch(SB_URL+'/rest/v1/app_state?select=key,value&key=in.(auto_cycle,points_per_hit,streak_bonus)',
      {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
     .then(r=>r.ok?r.json():[]).catch(()=>[])
@@ -906,8 +906,9 @@ fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
       if(isFinite(bb)&&bb>=0)BONUS=bb;
       recalcScale();
       const mode=(map.auto_cycle!=='off')?'auto':'manual';
-      const picked=(mode==='auto'?pickToday(P,PER_RUN):pickLatest(P,PER_RUN)).map(x=>({s:x.s,q:x.q,a:x.a,m:x.m,p:x.p}));
-      if(picked.length>=PER_RUN&&S.scr==='boat'){
+      const N=Math.min(PER_RUN,P.length);
+      const picked=(mode==='auto'?pickToday(P,N):pickLatest(P,N)).map(x=>({s:x.s,q:x.q,a:x.a,m:x.m,p:x.p}));
+      if(picked.length&&S.scr==='boat'){
         SETS.list=picked;
         recalcScale();
         render();
