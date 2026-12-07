@@ -629,7 +629,7 @@ function viewResult(){
 function viewBoard(){
   const seen={},rows=[];
   LB.forEach(r=>{const k=String(r.name||'').toLowerCase();if(seen[k])return;seen[k]=1;rows.push(r)});
-  const list=rows.slice(0,25).map((r,i)=>{
+  const list=rows.slice(0,100).map((r,i)=>{
     const mine=USER&&String(r.name).toLowerCase()===String(USER).toLowerCase();
     return '<div class="lbrow'+(mine?' me':'')+'"><span class="rank">'+(i+1)+'</span>'+
       '<span class="nm">'+esc(r.name)+'</span><span class="sc">'+(+r.score).toLocaleString()+(r.mode==='time'?' pts':' m')+'</span></div>';
@@ -637,7 +637,7 @@ function viewBoard(){
   return '<div class="screen">'+
     '<p class="kicker">Season one · Deep only</p>'+
     '<h2 class="prompt" style="font-size:clamp(28px,8vw,38px)">LEADERBOARD</h2>'+
-    '<p class="secline" style="margin-bottom:6px">Best dive per player · metres sunk · dive mode only</p>'+
+    '<p class="secline" style="margin-bottom:6px">Best dive per player · metres sunk · dive mode only · top 100</p>'+
     list+
     '<p class="secline" style="margin-top:16px">'+(USER?'SIGNED IN AS '+esc(USER).toUpperCase():'PLAYING AS A GUEST · SIGN IN ON THE RESULTS SCREEN')+'</p>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap">'+
@@ -743,7 +743,7 @@ const rpc=(fn,args)=>fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',
    if(!r.ok){const m=(j&&(j.message||j.hint||j.error_description||j.error))||'Something went wrong.';throw new Error(m)}
    if(j&&j.ok===false)throw new Error(j.error||'That did not work - try again.');
    return j});
-function loadBoard(cb){sbGet('scores?select=name,score,mode&mode=eq.dive&order=score.desc&limit=60')
+function loadBoard(cb){sbGet('scores?select=name,score,mode&mode=eq.dive&order=score.desc&limit=500')
   .then(r=>{LB=Array.isArray(r)?r:[];if(cb)cb()})
   .catch(()=>{LB=[];if(cb)cb()})}
 function saveAuth(j){TOKEN=j.token;USER=j.username;
