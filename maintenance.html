@@ -176,11 +176,11 @@ body.boot #wordWrap{opacity:0}
   var shown=false;
 
   function reveal(mode,dateStr){
-    if(shown)return; shown=true;
+    if(shown&&mode==='down')return; shown=true;
     document.body.classList.remove('boot');
+    document.body.classList.toggle('soon',mode==='soon');
+    document.title=mode==='soon'?'Opening soon':'Down for maintenance';
     if(mode==='soon'){
-      document.body.classList.add('soon');
-      document.title='Opening soon';
       if(dateStr){
         var t=Date.parse(dateStr);
         if(!isNaN(t)){
@@ -203,7 +203,7 @@ body.boot #wordWrap{opacity:0}
   }
 
   /* safety net: if the network is slow, wear the maintenance face rather than nothing */
-  var fallback=setTimeout(function(){reveal('down')},1400);
+  var fallback=setTimeout(function(){reveal('down')},2600);
 
   fetch(SB+'/rest/v1/app_state?select=key,value&key=in.(maintenance,maintenance_scope,maint_label,maint_date)',
     {headers:{apikey:K},cache:'no-store'})
