@@ -325,15 +325,7 @@ const pickLatest=(a,n)=>{const ds=a.map(x=>x.d).filter(Boolean).sort().pop();
   return t.slice(0,n).concat(sample(a.filter(x=>x.d!==ds),Math.max(0,n-t.length))).slice(0,n)};
 
 /* fallback so the walk always works offline / on a cold cache */
-const FALLBACK=[
- {s:'Science',q:'Name a chemical element',a:['Hydrogen','Oxygen','Carbon','Gold','Iron','Helium','Silver','Nitrogen','Sodium','Calcium','Copper','Neon','Zinc','Lead','Mercury','Uranium','Argon','Cobalt','Boron','Tungsten','Iodine','Caesium','Iridium','Osmium','Rhodium','Thulium','Terbium','Ytterbium','Protactinium']},
- {s:'Social Studies',q:'Name a country',a:['United States|USA|US|America','China','India','Brazil','Canada','France','Japan','Germany','United Kingdom|UK|Britain','Italy','Australia','Mexico','Spain','Russia','Egypt','Argentina','South Africa','Greece','Turkey','Sweden','Peru','Norway','Kenya','Iceland','Vietnam','Chile','Ghana','Nepal','Mongolia','Bhutan','Laos','Malawi','Eswatini','Liechtenstein','Vanuatu','Comoros','Tuvalu','Nauru']},
- {s:'Literature',q:'Name a Shakespeare play',a:['Hamlet','Macbeth','Romeo and Juliet','Othello','King Lear','Julius Caesar','The Tempest|Tempest','Twelfth Night','A Midsummer Night’s Dream|Midsummer Night’s Dream','Much Ado About Nothing','The Merchant of Venice|Merchant of Venice','As You Like It','Richard III','Henry V','Antony and Cleopatra','The Taming of the Shrew','Coriolanus','Cymbeline','Pericles','Titus Andronicus','Timon of Athens','Troilus and Cressida']},
- {s:'Arts',q:'Name a painter',a:['Picasso','Van Gogh','Leonardo da Vinci|Da Vinci','Monet','Rembrandt','Michelangelo','Dali','Frida Kahlo','Warhol','Munch','Vermeer','Klimt','Hokusai','Caravaggio','Goya','Pollock','Bosch','Rothko','Basquiat','Gentileschi','Remedios Varo','Hilma af Klint']},
- {s:'Special Area',q:'Name a musical instrument',a:['Piano','Guitar','Violin','Drums','Flute','Trumpet','Saxophone','Harp','Cello','Clarinet','Accordion','Banjo','Trombone','Oboe','Harmonica','Ukulele','Sitar','Bagpipes','Xylophone','Didgeridoo','Theremin','Ocarina','Hurdy-gurdy','Shakuhachi','Glass harmonica','Nyckelharpa']},
- {s:'Social Studies',q:'Name a river',a:['Nile','Amazon','Mississippi','Thames','Yangtze','Danube','Rhine','Seine','Ganges','Mekong','Volga','Colorado','Congo','Zambezi','Tigris','Euphrates','Indus','Orinoco','Murray','Limpopo','Irrawaddy','Yenisei','Lena','Amur','Okavango','Chao Phraya']},
- {s:'Science',q:'Name an animal',a:['Dog','Cat','Lion','Elephant','Tiger','Horse','Dolphin','Penguin','Giraffe','Panda','Kangaroo','Octopus','Flamingo','Platypus','Sloth','Narwhal','Pangolin','Okapi','Quokka','Axolotl','Tardigrade','Dugong','Kakapo','Saiga','Fossa','Aye-aye','Pacarama','Gerenuk']}
-];
+/* no demo prompts: only the control room library feeds this cabinet */
 
 /* ================= forgiving matcher (identical rules to DEEP) ================= */
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -440,7 +432,7 @@ function fmtM(m){
 }
 
 /* ================= state ================= */
-const SETS={list:FALLBACK.slice(),mode:'auto'};
+const SETS={list:[],mode:'auto'};let LOADED=false;
 const S={scr:'boat',i:0,dist:0,prevDist:0,tries:0,hits:0,lamps:3,streak:0,log:[],left:LIMIT,timer:null,reveal:null,busy:false,posted:false};
 let best=0;
 try{best=+localStorage.getItem('kr-stride-best')||0}catch(e){}
@@ -561,6 +553,14 @@ function stumble(){
 
 /* ================= views ================= */
 function viewBoat(){
+  if(!SETS.list.length){
+    return '<div class="screen"><div class="hero">'+
+      '<p class="kicker">WORLD SCHOLAR’S CUP · CABINET 02</p>'+
+      '<h1>STRIDE<em>.</em></h1>'+
+      '<p class="lede">'+(LOADED?'There are no questions in the control room, so there is no trench to walk. Add them at <a href="/admin/">/admin/</a> and they appear here on the next load.':'Reading the library from the control room…')+'</p>'+
+      '<div class="btnrow"><a class="ghost" href="/krillion/">⇄ KRILLION DEEP</a><a class="ghost" href="/">ARCADE</a></div>'+
+    '</div></div>';
+  }
   return '<div class="screen"><div class="hero">'+
     '<p class="kicker">WORLD SCHOLAR’S CUP · CABINET 02</p>'+
     '<h1>STRIDE<em>.</em></h1>'+
@@ -715,6 +715,7 @@ function startClock(){
 
 /* ================= run ================= */
 function beginRun(){
+  if(!SETS.list.length){render();return}
   stopClock();
   S.scr='walk'; S.i=0; S.dist=0; S.prevDist=0; S.tries=0; S.hits=0; S.lamps=3; S.streak=0;
   S.log=[]; S.reveal=null; S.busy=false; S.posted=false;
@@ -937,13 +938,17 @@ fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
       const mode=(map.auto_cycle!=='off')?'auto':'manual';
       const N=Math.min(PER_RUN,P.length);
       const picked=(mode==='auto'?pickToday(P,N):pickLatest(P,N)).map(x=>({s:x.s,q:x.q,a:x.a,m:x.m,p:x.p,t:x.t}));
+      LOADED=true;
       if(picked.length&&S.scr==='boat'){
         SETS.list=picked;
         recalcScale();
         render();
+      }else if(!picked.length&&S.scr==='boat'){
+        SETS.list=[];
+        render();
       }
     });
  })
- .catch(()=>{});
+ .catch(()=>{LOADED=true;SETS.list=[];render()});
 </script>
 </body></html>
