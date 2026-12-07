@@ -202,6 +202,7 @@ td.n{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12
   <div class="card">
     <h2>OVERVIEW</h2>
     <div class="stats" id="stats"></div>
+    <div id="emptywarn" hidden style="margin-top:12px;border:2px solid #000;padding:10px 12px;font-size:12px;line-height:1.5"></div>
     <div class="me" id="me"></div>
     <div style="margin-top:14px">
       <button class="g" id="ref">REFRESH</button>
@@ -582,6 +583,12 @@ function paintPrompts(){
   const q=$('search').value.trim().toLowerCase();
   const rows=PROMPTS.filter(p=>!q||String(p.question).toLowerCase().includes(q)||String(p.subject).toLowerCase().includes(q));
   $('qcount').textContent=rows.length+' / '+PROMPTS.length+' QUESTIONS';
+  const ew=$('emptywarn');
+  if(ew){
+    if(!PROMPTS.length){ew.hidden=false;ew.innerHTML='<b>THE LIBRARY IS EMPTY.</b> Both games are running on their built-in demo questions — nothing you add will be ignored, but right now there is nothing of yours to play. Add a question below (or restore a backup) and it goes live on the next page load.';}
+    else if(PROMPTS.length<7){ew.hidden=false;ew.innerHTML='<b>'+PROMPTS.length+' QUESTION'+(PROMPTS.length>1?'S':'')+' IN THE LIBRARY.</b> The games play a '+PROMPTS.length+'-question run — they no longer demand a full seven before using yours.';}
+    else ew.hidden=true;
+  }
   $('qlist').innerHTML=rows.map(p=>{
     const today=p.play_date?' <span class="today">· IN TODAY’S SET</span>':'';
     const reward=(p.metres?' · '+fmtKm(p.metres):'')+(p.points?' · '+p.points+' PTS':'');
