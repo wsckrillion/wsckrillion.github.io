@@ -878,7 +878,7 @@ function postScore(silent){
   if(!TOKEN){if(!silent)paintAccount();return}
   if(silent&&S.posted)return;
   const m=$('amsg'); if(m&&!silent){m.textContent='POSTING…';m.className='msg'}
-  rpc('kr_submit_score',{p_token:TOKEN,p_score:S.dist,p_mode:'walk'})
+  rpc('kr_submit_score',{p_token:TOKEN,p_score:Math.min(9999,S.dist),p_mode:'walk'})
    .then(()=>{
      S.posted=true;
      if(m){m.textContent='POSTED TO THE LEADERBOARD.';m.className='msg ok'}
