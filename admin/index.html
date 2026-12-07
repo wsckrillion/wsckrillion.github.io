@@ -384,17 +384,6 @@ td.n{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12
     <div id="plmsg" class="msg"></div>
   </div>
 
-  <div class="card" id="suggcard">
-    <h2>SUGGESTIONS <a href="/suggest/" target="_blank" rel="noopener" style="float:right;font-size:10px;letter-spacing:.14em;font-weight:600;color:#000;text-decoration:none;border-bottom:1px solid #000;padding-bottom:1px">PUBLIC FORM ↗</a></h2>
-    <p class="hint">Notes sent from <b>/suggest/</b> — question ideas, bugs, complaints. Name and address are optional; what people type here is private and never appears on <b>/changes/</b>.</p>
-    <div class="toolbar">
-      <span class="pill" id="sgcount">0</span>
-      <button class="g" id="sgref">REFRESH</button>
-      <button class="g" id="sgtoggle">NEW ONLY</button>
-    </div>
-    <table><thead><tr><th>WHEN</th><th>KIND</th><th>FROM</th><th>NOTE</th><th></th></tr></thead><tbody id="sglist"><tr><td colspan="5" class="hint">LOADING…</td></tr></tbody></table>
-  </div>
-
   <div class="card" id="logcard">
     <h2>ACTIVITY <a href="/changes/" target="_blank" rel="noopener" style="float:right;font-size:10px;letter-spacing:.14em;font-weight:600;color:#000;text-decoration:none;border-bottom:1px solid #000;padding-bottom:1px">PUBLIC PAGE ↗</a></h2>
     <p class="hint">Every change made from this room, newest first — useful when more than one person has a role. The same list, with addresses shortened, is public at <b>/changes/</b>.</p>
@@ -468,7 +457,6 @@ function applyRole(){
   $('addcard').classList.toggle('hide',!canEdit());
   $('playerscard').classList.toggle('hide',!canManage());
   $('logcard').classList.toggle('hide',!canManage());
-  $('suggcard').classList.toggle('hide',!canEdit());
   $('gen').classList.toggle('hide',!canEdit());
   const adm=$('nrole').querySelector('option[value="admin"]');
   if(adm){adm.disabled=ROLE!=='owner';if(adm.disabled&&$('nrole').value==='admin')$('nrole').value='viewer'}
@@ -530,7 +518,6 @@ async function loadAll(){
       .filter(x=>x[1]!==''&&x[1]!=null)
       .map(([k,v])=>'<div class="stat"><b>'+v+'</b><span>'+k+'</span></div>').join('');
   }catch(e){say('msg','STATS FAILED: '+e.message,'bad')}
-  if(canEdit())await loadSuggestions();
   if(canManage())await loadCycle();
   if(canManage())await loadScoring();
   await loadPrompts();
@@ -1029,42 +1016,6 @@ async function loadLog(){
   }catch(e){say('msg','LOG FAILED: '+e.message,'bad')}
 }
 
-/* ---------- suggestions ---------- */
-let SUGG=[],SGUONLY=false;
-async function loadSuggestions(){
-  if(!canEdit())return;
-  try{
-    const rows=await api('/rest/v1/rpc/admin_suggestions',{method:'POST',body:JSON.stringify({p_limit:200})});
-    SUGG=Array.isArray(rows)?rows:[];paintSuggestions();
-  }catch(e){say('msg','SUGGESTIONS FAILED: '+e.message,'bad')}
-}
-function paintSuggestions(){
-  const nw=SUGG.filter(r=>r.status==='new').length;
-  $('sgcount').textContent=nw+' NEW · '+SUGG.length+' TOTAL';
-  $('sgtoggle').textContent=SGUONLY?'SHOWING NEW':'NEW ONLY';
-  const list=SGUONLY?SUGG.filter(r=>r.status==='new'):SUGG;
-  if(!list.length){
-    $('sglist').innerHTML='<tr><td colspan="5" class="hint">'+(SUGG.length?'Nothing new. Everything has been read.':'No notes yet. The form is live at /suggest/.')+'</td></tr>';return;
-  }
-  $('sglist').innerHTML=list.map(r=>{
-    const st=r.status==='new'?'<b>'+esc(r.kind.toUpperCase())+'</b>':esc(r.kind.toUpperCase());
-    const who=[r.name,r.email].filter(Boolean).map(esc).join(' · ')||'<span class="hint">anonymous</span>';
-    const when=new Date(r.at).toLocaleString();
-    const reply=r.email?'<a class="g" style="text-decoration:none;color:#000;border:1px solid #000;padding:5px 10px;font-size:10px;letter-spacing:.12em;font-weight:700" href="mailto:'+esc(r.email)+'?subject=Re: your Krillion note">REPLY</a> ':'';
-    const mark=r.status==='new'?'<button class="g" data-sread="'+r.id+'">READ</button> ':(r.status==='read'?'<button class="g" data-sarch="'+r.id+'">ARCHIVE</button> ':'');
-    return '<tr'+(r.status==='new'?' style="font-weight:600"':'')+'><td class="n">'+esc(when)+'</td><td>'+st+(r.status==='archived'?' <span class="hint">(archived)</span>':'')+'</td><td>'+who+'</td><td style="white-space:pre-wrap;word-break:break-word;max-width:420px;font-weight:400">'+esc(r.body)+'</td><td style="white-space:nowrap">'+reply+mark+'<button class="g" data-sdel="'+r.id+'" data-body="'+esc(String(r.body).slice(0,40))+'">DELETE</button></td></tr>';
-  }).join('');
-}
-async function sSetStatus(id,st){
-  try{await api('/rest/v1/rpc/admin_suggest_status',{method:'POST',body:JSON.stringify({p_id:id,p_status:st})});await loadSuggestions();}
-  catch(e){say('msg','UPDATE FAILED: '+e.message,'bad')}
-}
-async function sDelete(id,body){
-  if(!confirm('Delete this note?\n\n“'+body+'…”'))return;
-  try{await api('/rest/v1/rpc/admin_suggest_delete',{method:'POST',body:JSON.stringify({p_id:id})});await loadSuggestions();}
-  catch(e){say('msg','DELETE FAILED: '+e.message,'bad')}
-}
-
 /* ---------- question editing ---------- */
 let EDIT_ID=null;
 function startEdit(id){EDIT_ID=id;paintPrompts();const el=$('eq');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
@@ -1287,14 +1238,6 @@ $('exjson').onclick=exportLibrary;
 $('excsv').onclick=exportBoard;
 $('prref').onclick=loadPlayers;
 $('logref').onclick=loadLog;
-$('sgref').onclick=loadSuggestions;
-$('sgtoggle').onclick=()=>{SGUONLY=!SGUONLY;paintSuggestions()};
-$('sglist').addEventListener('click',e=>{
-  const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.sread)sSetStatus(+t.dataset.sread,'read');
-  else if(t.dataset.sarch)sSetStatus(+t.dataset.sarch,'archived');
-  else if(t.dataset.sdel)sDelete(+t.dataset.sdel,t.dataset.body||'');
-});
 $('psearch').oninput=paintPlayers;
 $('lbref').onclick=loadBoard;
 $('lbsearch').oninput=renderBoard;
