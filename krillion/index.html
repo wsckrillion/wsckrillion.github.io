@@ -372,6 +372,12 @@ const SET={sound:true,timer:true,motion:false};
 if(!M.timed)SET.timer=false;
 try{Object.assign(SET,JSON.parse(localStorage.getItem('kr-set')||'{}'))}catch(e){}
 const saveSet=()=>{try{localStorage.setItem('kr-set',JSON.stringify(SET))}catch(e){}};
+function blurbLine(){
+  if(!SETS.length||SETS.length===M.n)return M.blurb;
+  var n=SETS.length;
+  if(!M.timed)return n+(n===1?' prompt':' prompts')+' · no clock';
+  return n+(n===1?' prompt':' prompts')+' · '+M.secs+' seconds each';
+}
 function paintSet(){
   $('swSound').textContent=SET.sound?'ON':'OFF'; $('swSound').className=SET.sound?'':'off';
   $('swTimer').textContent=SET.timer?'ON':'OFF'; $('swTimer').className=SET.timer?'':'off';
@@ -559,7 +565,7 @@ function viewBoat(){
     '<p class="kicker">World Scholar’s Cup <span class="sep">·</span> '+d+'</p>'+
     '<h1 class="wordmark">KRILLION</h1>'+
     '<p class="sub">'+SETS.length+' prompts <em>·</em> '+(SET.timer?TIER_SECS+' seconds each':'no clock')+' <em>·</em> rarer answers sink deeper</p>'+
-    '<p class="modeline"><span class="modename">'+M.name+'</span> <span class="modesep">·</span> '+M.blurb.toUpperCase()+'</p>'+
+    '<p class="modeline"><span class="modename">'+M.name+'</span> <span class="modesep">·</span> '+blurbLine().toUpperCase()+'</p>'+
     '<details class="howto"><summary>▸ HOW TO PLAY</summary><div>Type one answer to each prompt before the clock runs out. Only answers on this game’s list count, so if yours is not there you can try again. Spelling does not have to be perfect — a slip of a letter or two, a swapped pair, a missing accent or a stray “the” still counts as the answer you meant. The rarer the answer, the more points you score and the deeper you sink. Every point is ten metres.</div></details>'+
     tierLegend()+
     '<p class="free">FREE · NO SIGN UP <a id="toBoard">LEADERBOARD</a></p>'+
@@ -823,7 +829,9 @@ fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
        SETMODE=(!st||!st.length||st[0].value!=='off')?'auto':'manual';
        document.body.dataset.mode=SETMODE;
        const untouched=(S.scr==='dive'&&S.i===0&&S.score===0&&(!S.log||!S.log.length));
-       if(P.length>=PROMPTS&&(S.scr==='boat'||untouched)){
+       if(P.length>=1&&(S.scr==='boat'||untouched)){
+         /* play whatever the control room actually holds — a short set beats silently ignoring it */
+         PROMPTS=Math.min(M.n,P.length);
          SETS=(SETMODE==='auto'?pickToday(P,PROMPTS):pickLatest(P,PROMPTS)).map(x=>({s:x.s,q:x.q,a:x.a,p:x.p,m:x.m}));
          MAXPTS=SETS.reduce((a,x)=>a+((Number(x.p)>0)?Number(x.p):120),0)||PROMPTS*120;
          render();
