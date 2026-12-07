@@ -432,16 +432,8 @@ const pickLatest=(a,n)=>{
 let SETMODE='auto';
 
 let SETS=[];
-const FALLBACK=[
- {s:'Science',q:'Name a chemical element',a:['Hydrogen','Oxygen','Carbon','Gold','Iron','Helium','Silver','Nitrogen','Sodium','Calcium','Copper','Neon','Zinc','Lead','Mercury','Uranium','Argon','Cobalt','Boron','Tungsten','Iodine','Caesium','Iridium','Osmium','Rhenium','Thulium','Terbium','Ytterbium','Protactinium']},
- {s:'Social Studies',q:'Name a country',a:['United States|USA|US|America','China','India','Brazil','Canada','France','Japan','Germany','United Kingdom|UK|Britain','Italy','Australia','Mexico','Spain','Russia','Egypt','Argentina','South Africa','Greece','Turkey','Sweden','Peru','Norway','Kenya','Iceland','Vietnam','Chile','Ghana','Nepal','Mongolia','Bhutan','Laos','Malawi','Eswatini','Liechtenstein','Vanuatu','Comoros','Tuvalu','Nauru']},
- {s:'Literature',q:'Name a Shakespeare play',a:['Hamlet','Macbeth','Romeo and Juliet','Othello','King Lear','Julius Caesar','The Tempest|Tempest','Twelfth Night','A Midsummer Night’s Dream|Midsummer Night’s Dream','Much Ado About Nothing','The Merchant of Venice|Merchant of Venice','As You Like It','Richard III','Henry V','Antony and Cleopatra','The Taming of the Shrew','Coriolanus','Cymbeline','Pericles','Titus Andronicus','Timon of Athens','Troilus and Cressida']},
- {s:'Arts',q:'Name a painter',a:['Picasso','Van Gogh','Leonardo da Vinci|Da Vinci','Monet','Rembrandt','Michelangelo','Dali','Frida Kahlo','Warhol','Munch','Vermeer','Klimt','Hokusai','Caravaggio','Goya','Pollock','Bosch','Rothko','Basquiat','Gentileschi','Remedios Varo','Hilma af Klint']},
- {s:'Special Area',q:'Name a musical instrument',a:['Piano','Guitar','Violin','Drums','Flute','Trumpet','Saxophone','Harp','Cello','Clarinet','Accordion','Banjo','Trombone','Oboe','Harmonica','Ukulele','Sitar','Bagpipes','Xylophone','Didgeridoo','Theremin','Ocarina','Hurdy-gurdy','Shakuhachi','Glass harmonica','Nyckelharpa']},
- {s:'Social Studies',q:'Name a river',a:['Nile','Amazon','Mississippi','Thames','Yangtze','Danube','Rhine','Seine','Ganges','Mekong','Volga','Colorado','Congo','Zambezi','Tigris','Euphrates','Indus','Orinoco','Murray','Limpopo','Irrawaddy','Yenisei','Lena','Amur','Okavango','Chao Phraya']},
- {s:'Science',q:'Name an animal',a:['Dog','Cat','Lion','Elephant','Tiger','Horse','Dolphin','Penguin','Giraffe','Panda','Kangaroo','Octopus','Flamingo','Platypus','Sloth','Narwhal','Pangolin','Okapi','Quokka','Axolotl','Tardigrade','Dugong','Kakapo','Saiga','Fossa','Aye-aye','Pacarama','Gerenuk']}
-];
-SETS=FALLBACK.slice();
+/* no demo prompts: the only questions that exist are the ones in the control room */
+SETS=[];let LOADED=false;
 
 /* ------------ matching ------------ */
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -573,6 +565,19 @@ function dots(cur){let o='<div class="dots">';for(let k=0;k<SETS.length;k++)o+='
 
 function viewBoat(){
   const d=new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  if(!SETS.length){
+    return '<div class="screen">'+
+      '<p class="kicker">World Scholar’s Cup <span class="sep">·</span> '+d+'</p>'+
+      '<h1 class="wordmark">KRILLION</h1>'+
+      '<p class="sub">'+(LOADED?'LIBRARY EMPTY':'LOADING PROMPTS…')+'</p>'+
+      '<p class="modeline"><span class="modename">'+(LOADED?'NO PROMPTS YET':'ONE MOMENT')+'</span></p>'+
+      '<p class="free">'+(LOADED?'There are no questions in the control room, so there is nothing to dive on. Add them at <a href="/admin/">/admin/</a> and they appear here on the next load.':'Reading the library from the control room…')+'</p>'+
+      '<div class="teleports"><a class="teleport" href="/">⇄ ARCADE</a>'+
+      '<a class="teleport" href="/stride/">◉ KRILLION STRIDE · WALK GAME</a>'+
+      '</div>'+
+      '<p class="footline">KRILLION · WORLD SCHOLAR’S CUP</p>'+
+    '</div>';
+  }
   return '<div class="screen">'+
     '<p class="kicker">World Scholar’s Cup <span class="sep">·</span> '+d+'</p>'+
     '<h1 class="wordmark">KRILLION</h1>'+
@@ -722,6 +727,7 @@ function bind(){
 
 /* ------------ play ------------ */
 function beginDive(){
+  if(!SETS.length){render();return}
   stopClock();
   S.scr='dive';S.i=0;S.score=0;S.log=[];S.left=TIER_SECS;S.phase='ready';S.run=0;
   if(SETS.length>PROMPTS)SETS=SETS.slice(0,PROMPTS);
@@ -874,9 +880,12 @@ fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
          PROMPTS=Math.min(M.n,P.length);
          SETS=(SETMODE==='auto'?pickToday(P,PROMPTS):pickLatest(P,PROMPTS)).map(x=>({s:x.s,q:x.q,a:x.a,p:x.p,m:x.m,t:x.t}));
          MAXPTS=SETS.reduce((a,x)=>a+((Number(x.p)>0)?Number(x.p):120),0)||PROMPTS*120;
+         LOADED=true;render();
+       }else if(P.length<1){
+         SETS=[];PROMPTS=0;LOADED=true;
          render();
-       }
+       }else{LOADED=true}
      });
- }).catch(()=>{});
+ }).catch(()=>{LOADED=true;SETS=[];render()});
 </script></body></html>
 
