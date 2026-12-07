@@ -1,5 +1,3 @@
+# the site is closed for rebuilding — reopening restores the old rules
 User-agent: *
-Disallow: /admin/
-Allow: /
-
-Sitemap: https://wsckrillion.github.io/sitemap.xml
+Disallow: /
