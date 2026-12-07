@@ -142,6 +142,9 @@ body.soon .scan{
   background:linear-gradient(180deg,rgba(255,207,74,0),rgba(255,207,74,.08) 45%,rgba(255,207,74,.18) 50%,rgba(255,207,74,.08) 55%,rgba(255,207,74,0));
 }
 .soon h1{font-size:clamp(32px,8.2vw,104px);letter-spacing:-.05em}
+/* custom message: any words you type, same stage */
+#sf h1{max-width:94vw;word-break:break-word}
+#sf h1 b{white-space:pre-wrap}
 body.soon::before{
   background:
     radial-gradient(30% 26% at 50% 38%,rgba(255,190,60,.18),rgba(255,190,60,0) 72%),
@@ -176,11 +179,36 @@ body.boot #wordWrap{opacity:0}
   var page=from.split('?')[0]||'/';
   var shown=false;
 
-  function reveal(mode,dateStr){
+  function buildCustom(text){
+    var lines=String(text||'').split(/\n/).map(function(x){return x.trim()}).filter(Boolean).slice(0,3);
+    if(!lines.length)return false;
+    var sf=document.getElementById('sf');
+    sf.innerHTML='';
+    var h=document.createElement('h1');
+    lines.forEach(function(ln,i){
+      var b=document.createElement('b');
+      b.className=i===0?'a':'b';
+      if(i>0)b.setAttribute('data-t',ln);
+      b.textContent=ln;
+      h.appendChild(b);
+    });
+    sf.appendChild(h);
+    var longest=Math.max.apply(null,lines.map(function(l){return l.length}));
+    var w=Math.min(window.innerWidth,1600);
+    var size=Math.min(w*0.098, (w*0.88)/(longest*0.60));
+    h.style.fontSize=Math.max(20,Math.min(size,110))+'px';
+    return true;
+  }
+  function reveal(mode,dateStr,text){
     if(shown&&mode==='down')return; shown=true;
     document.body.classList.remove('boot');
-    document.body.classList.toggle('soon',mode==='soon');
-    document.title=mode==='soon'?'Coming this spring':'Down for maintenance';
+    document.body.classList.toggle('soon',mode!=='down');
+    if(mode==='custom'){
+      if(!buildCustom(text)){document.body.classList.remove('soon');mode='down'}
+      else document.title=String(text).split('\n')[0].slice(0,70);
+    }
+    if(mode!=='custom')document.title=mode==='soon'?'Coming this spring':'Down for maintenance';
+    document.getElementById('launchWrap').style.display='none';
     if(mode==='soon'){
       if(dateStr){
         var t=Date.parse(dateStr);
@@ -206,7 +234,7 @@ body.boot #wordWrap{opacity:0}
   /* safety net: if the network is slow, wear the maintenance face rather than nothing */
   var fallback=setTimeout(function(){reveal('down')},2600);
 
-  fetch(SB+'/rest/v1/app_state?select=key,value&key=in.(maintenance,maintenance_scope,maint_label,maint_date)',
+  fetch(SB+'/rest/v1/app_state?select=key,value&key=in.(maintenance,maintenance_scope,maint_label,maint_date,maint_text)',
     {headers:{apikey:K},cache:'no-store'})
     .then(function(r){return r.ok?r.json():null}).then(function(rows){
       var m={};(rows||[]).forEach(function(r){m[r.key]=r.value});
@@ -219,7 +247,8 @@ body.boot #wordWrap{opacity:0}
       }
       try{sessionStorage.removeItem('kr-ok:'+page)}catch(e){}
       clearTimeout(fallback);
-      reveal(m.maint_label==='soon'?'soon':'down',m.maint_date||'');
+      var mode=m.maint_label==='soon'?'soon':(m.maint_label==='custom'?'custom':'down');
+      reveal(mode,m.maint_date||'',m.maint_text||'');
     }).catch(function(){clearTimeout(fallback);reveal('down')});
 })();
 </script>
