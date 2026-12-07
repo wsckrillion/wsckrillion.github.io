@@ -150,6 +150,8 @@ td.n{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12
 .conrow input{border:0;padding:10px 0;font-family:ui-monospace,Consolas,monospace;font-size:13px;background:transparent}
 .conrow input:focus{outline:none}
 #concard{margin-bottom:84px}
+.mroute{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:10px}
+.mroute .route{width:100%;padding:11px 8px;font-size:11px;letter-spacing:.1em;border:1px solid #000;box-shadow:none}
 .conf{position:fixed;top:-16px;background:#000;z-index:70;pointer-events:none;animation:confdrop linear forwards}
 @keyframes confdrop{to{transform:translateY(106vh) rotate(560deg)}}
 body.ghost{filter:invert(1)}
@@ -287,6 +289,17 @@ body{counter-reset:card}
       <button class="d" id="so">SIGN OUT</button>
     </div>
     <div id="msg" class="msg"></div>
+  </div>
+
+  <div class="card" id="maintcard">
+    <h2>MAINTENANCE</h2>
+    <p class="hint">Close the whole site, or just the pages you are rebuilding. Anyone hitting a closed page gets the maintenance screen; the rest stays playable. Takes effect on the next page load.</p>
+    <div id="mstat" class="hint" style="font-weight:700;color:#000;letter-spacing:.04em">—</div>
+    <div id="mpages" class="mroute"></div>
+    <div class="toolbar" style="margin-top:12px">
+      <button class="g" id="mcloseall">CLOSE ALL</button>
+      <button class="g" id="mopenall">OPEN ALL</button>
+    </div>
   </div>
 
   <div class="card" id="acctcard">
@@ -561,6 +574,7 @@ function applyRole(){
   $('playerscard').classList.toggle('hide',!canManage());
   $('logcard').classList.toggle('hide',!canManage());
   $('tbgroup').style.display=canEdit()?'inline-flex':'none';
+  $('maintcard').classList.toggle('hide',!canManage());
   $('gen').classList.toggle('hide',!canEdit());
   const adm=$('nrole').querySelector('option[value="admin"]');
   if(adm){adm.disabled=ROLE!=='owner';if(adm.disabled&&$('nrole').value==='admin')$('nrole').value='viewer'}
@@ -1507,40 +1521,62 @@ function funBoot(){
 
 
 /* ---------- site switch, clock, sparkline, keys ---------- */
-let MAINT=true;
+const ROUTES=[['/','HOME'],['/krillion/','DEEP'],['/stride/','STRIDE'],['/board/','RANKS'],['/changes/','CHANGES'],['/arcade/','ARCADE']];
+let MASTER=false,MSCOPE='*',MCLOSED=new Set();
 async function loadMaint(){
   try{
-    const r=await fetch(SB_URL+'/rest/v1/app_state?select=value&key=eq.maintenance',{headers:{apikey:SB_KEY},cache:'no-store'})
-      .then(x=>x.ok?x.json():[]);
-    MAINT=!(r&&r[0]&&r[0].value==='off');
-    paintMaint();
-  }catch(e){paintMaint()}
+    const rows=await fetch(SB_URL+'/rest/v1/app_state?select=key,value&key=in.(maintenance,maintenance_scope)',
+      {headers:{apikey:SB_KEY},cache:'no-store'}).then(x=>x.ok?x.json():[]);
+    const m={};(rows||[]).forEach(r=>m[r.key]=r.value);
+    MASTER=m.maintenance==='on';
+    MSCOPE=String(m.maintenance_scope==null?'*':m.maintenance_scope).trim();
+    MCLOSED=new Set(MASTER?(MSCOPE==='*'?ROUTES.map(r=>r[0]):MSCOPE.split(',').map(x=>x.trim()).filter(Boolean)):[]);
+  }catch(e){}
+  paintMaint();
 }
 function paintMaint(){
-  const alive=!MAINT;
-  if($('siteWord'))$('siteWord').textContent=alive?'SITE LIVE':'SITE OFFLINE';
-  if($('siteBlip'))$('siteBlip').classList.toggle('off',alive);
+  const n=MCLOSED.size,all=n===ROUTES.length,none=n===0;
+  const word=none?'SITE LIVE':(all?'SITE OFFLINE':n+' PAGES CLOSED');
+  if($('siteWord'))$('siteWord').textContent=word;
+  if($('siteBlip'))$('siteBlip').classList.toggle('off',none);
   if($('sitePill')){
-    $('sitePill').textContent=alive?'PUBLIC: LIVE':'PUBLIC: DOWN';
-    $('sitePill').style.background=alive?'#fff':'#000';
-    $('sitePill').style.color=alive?'#000':'#fff';
+    $('sitePill').textContent=none?'PUBLIC: LIVE':(all?'PUBLIC: DOWN':n+' PAGES DOWN');
+    $('sitePill').style.background=none?'#fff':'#000';
+    $('sitePill').style.color=none?'#000':'#fff';
   }
-  if($('maintBtn'))$('maintBtn').textContent=alive?'TAKE SITE OFFLINE':'REOPEN SITE';
+  if($('maintBtn'))$('maintBtn').textContent=none?'CLOSE ALL':'OPEN ALL';
+  if($('mstat')){
+    $('mstat').textContent=none?'THE PUBLIC SITE IS OPEN.'
+      :(all?'EVERY PUBLIC PAGE IS CLOSED.':'CLOSED: '+[...MCLOSED].map(p=>p).join('  ·  '));
+  }
+  if($('mpages')){
+    $('mpages').innerHTML=ROUTES.map(([path,label])=>{
+      const shut=MCLOSED.has(path);
+      return '<button class="route" data-route="'+path+'" style="margin:0;background:'+(shut?'#000':'#fff')+';color:'+(shut?'#fff':'#000')+'">'+
+        label+'<span style="display:block;font-size:8px;letter-spacing:.1em;opacity:.7;margin-top:2px">'+(shut?'CLOSED':'OPEN')+'</span></button>';
+    }).join('');
+  }
+  if($('mcloseall'))$('mcloseall').textContent=all?'ALL CLOSED':'CLOSE ALL';
+  if($('mopenall'))$('mopenall').textContent=none?'ALL OPEN':'OPEN ALL';
+}
+async function saveClosed(set){
+  const scope=set.size===0?'':(set.size===ROUTES.length?'*':[...set].join(','));
+  try{
+    await api('/rest/v1/rpc/admin_set_closed',{method:'POST',body:JSON.stringify({p_scope:scope})});
+    await loadMaint();
+    say('msg',set.size===0?'SITE LIVE — EVERY PAGE IS OPEN.'
+      :(set.size===ROUTES.length?'SITE OFFLINE — EVERY PAGE SHOWS MAINTENANCE.':set.size+' PAGE'+(set.size>1?'S':'')+' CLOSED.'),'ok');
+    try{loadLog()}catch(e){}
+  }catch(e){say('msg','SITE SWITCH FAILED: '+e.message,'bad')}
+}
+function toggleRoute(path){
+  const s=new Set(MCLOSED);
+  if(s.has(path))s.delete(path);else s.add(path);
+  saveClosed(s);
 }
 async function toggleMaint(){
-  const next=!MAINT;
-  if(!confirm(next
-    ? 'Take the whole site offline?\n\nEvery public page — arcade, DEEP, STRIDE, ranks, changes — will show the maintenance screen until you reopen it here. The control room stays reachable.'
-    : 'Reopen the site to the public?'))return;
-  $('maintBtn').disabled=true;
-  try{
-    const v=await api('/rest/v1/rpc/set_maintenance',{method:'POST',body:JSON.stringify({p_on:next})});
-    MAINT=v!=='off';
-    paintMaint();
-    say('msg',MAINT?'SITE OFFLINE — THE PUBLIC SEES THE MAINTENANCE SCREEN.':'SITE LIVE AGAIN.','ok');
-    try{loadLog() }catch(e){}
-  }catch(e){say('msg','SITE SWITCH FAILED: '+e.message,'bad')}
-  $('maintBtn').disabled=false;
+  if(MCLOSED.size)saveClosed(new Set());
+  else saveClosed(new Set(ROUTES.map(r=>r[0])));
 }
 function clockTick(){
   const c=$('clock');if(!c)return;
@@ -1593,6 +1629,9 @@ $('excsv').onclick=exportBoard;
 $('prref').onclick=loadPlayers;
 $('logref').onclick=loadLog;
 $('maintBtn').onclick=toggleMaint;
+$('mcloseall').onclick=()=>saveClosed(new Set(ROUTES.map(r=>r[0])));
+$('mopenall').onclick=()=>saveClosed(new Set());
+$('mpages').addEventListener('click',e=>{const b=e.target.closest('[data-route]');if(b)toggleRoute(b.dataset.route)});
 $('keysclose').onclick=()=>showKeys(false);
 $('keystrap').onclick=e=>{if(e.target.id==='keystrap')showKeys(false)};
 setInterval(clockTick,1000);clockTick();
