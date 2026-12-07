@@ -1563,7 +1563,11 @@ function funBoot(){
   paintRank();
   setTimeout(()=>{
     const i=xpRank(xpGet());
-    krillSay('control room is awake. level '+(i+1)+' · '+RANKS[i].t+'. '+PROMPTS.length+' question'+(PROMPTS.length===1?'':'s')+' in the library. i counted twice.',6000);
+    (function greet(tries){
+      if(!PROMPTS.length && tries<12){ setTimeout(()=>greet(tries+1),700); return; }
+      const n=PROMPTS.length;
+      krillSay('control room is awake. level '+(i+1)+' · '+RANKS[i].t+'. '+(n? n+' question'+(n===1?'':'s')+' in the library. i counted twice.' : 'the library is empty. you know what to do.'),6000);
+    })(0);
   },1600);
 }
 
