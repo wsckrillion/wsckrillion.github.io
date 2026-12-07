@@ -614,7 +614,7 @@ function viewReveal(){
     '<p class="kicker">'+(r.timeout?'out of time':'answer locked')+'</p>'+
     '<div class="reveal-ans" style="color:'+col+'">'+esc(r.ans)+'</div>'+
     (r.said&&norm(r.said)!==norm(r.ans)?'<p class="said">you typed “'+esc(r.said)+'” · read as “'+esc(r.ans)+'”</p>':'')+
-    '<div><span class="tchips" style="color:'+col+'">'+(t?t.n:'NO ANSWER')+(t?' · '+r.pts+' pts':' · 0')+'</span></div>'+
+    '<div><span class="tchips" style="color:'+col+'">'+(r.c?'CORRECT':(t?t.n:'NO ANSWER'))+' · '+r.pts+' pts</span></div>'+
     '<p class="plus">+'+depthOf(r.pts).toLocaleString()+' m<small>'+r.pts+' points · total '+depthOf(S.score).toLocaleString()+' m</small></p>'+
     (S.run>=3?'<p class="said">×'+S.run+' in a row</p>':'')+
     '<button class="btn" id="nxt">'+(S.i>=SETS.length-1?'SEE MY DIVE LOG':'SINK DEEPER ▼')+'</button>'+
@@ -627,7 +627,7 @@ function viewResult(){
     return '<li><span class="dot" style="background:'+(t?t.hex:'#2b3b4a')+'"></span>'+
       '<span class="txt"><span class="q">'+(i+1)+' · '+esc(r.s||'')+'</span>'+
       '<div class="a">'+esc(r.said||'—')+'</div>'+
-      '<div class="meta">'+(t?t.n+' · '+r.pts+' pts':'TIMED OUT')+(r.as&&norm(r.as)!==norm(r.said)?' · read as '+esc(r.as):'')+'</div></span>'+
+      '<div class="meta">'+(t?((r.c?'CORRECT':t.n)+' · '+r.pts+' pts'):'TIMED OUT')+(r.as&&norm(r.as)!==norm(r.said)?' · read as '+esc(r.as):'')+'</div></span>'+
       '<span class="pts" style="color:'+(t?t.hex:'#5b7185')+'">'+(r.pts?'+'+r.pts:'0')+'</span></li>';
   }).join('');
   const spec=SETS.map((s,i)=>{
@@ -737,11 +737,11 @@ function chooseOption(i){
     S.run=0; beep(160,.12,.05); return;
   }
   const custom=Number(set.p);
-  const pts=(isFinite(custom)&&custom>0)?custom:TIERS[2].p;
+  const pts=(isFinite(custom)&&custom>0)?Math.round(custom):TIERS[2].p;
   stopClock();
   S.score+=pts;
-  S.log.push({q:set.q,s:set.s,said:set.a[0],as:set.a[0],pts:pts,tier:2});
-  S.last={pts:pts,tier:2,ans:set.a[0],said:set.a[0]};
+  S.log.push({q:set.q,s:set.s,said:set.a[0],as:set.a[0],pts:pts,tier:2,c:1});
+  S.last={pts:pts,tier:2,ans:set.a[0],said:set.a[0],c:1};
   S.scr='reveal';render();beep(540,.22,.06);
 }
 function submit(){
@@ -757,7 +757,7 @@ function submit(){
   }
   const L=set.a.length, t=tierOf(hit,L), tier=TIERS[t];
   const custom=Number(set.p);
-  const pts=(isFinite(custom)&&custom>0)?custom:tier.p;
+  const pts=(isFinite(custom)&&custom>0)?Math.max(1,Math.round(custom*tier.p/60)):tier.p;
   S.run=(S.run||0)+1;
   stopClock();
   S.score+=pts;
