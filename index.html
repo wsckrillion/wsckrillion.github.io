@@ -25,61 +25,78 @@ if(!ok)location.replace('/maintenance.html?t='+(+new Date())+'&from='+encodeURIC
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Tiny5&family=Pixelify+Sans:wght@400;500;600&display=swap');
 :root{
-  --ink:#e8f4ff;--dim:#93b0cc;--dimmer:#5d7a97;
-  --cyan:#3fd3ff;--gold:#ffcf4a;--line:#1e3a60;
+  --ink:#e9f5ff;--dim:#9cb6d1;--quiet:#6a87a3;
+  --cyan:#3fd3ff;--line:#1d3a5c;--bg:#050d18;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
-  background:#050d18;color:var(--ink);
-  font-family:"Pixelify Sans",system-ui,sans-serif;font-size:17px;line-height:1.6;
-  min-height:100dvh;display:flex;flex-direction:column;
-  padding:calc(env(safe-area-inset-top,0px) + 20px) 22px calc(env(safe-area-inset-bottom,0px) + 28px);
+  background:
+    radial-gradient(120% 90% at 50% -10%,#0b2a44 0%,rgba(5,13,24,0) 62%),
+    var(--bg);
+  color:var(--ink);font-family:"Pixelify Sans",system-ui,sans-serif;
+  font-size:17px;line-height:1.55;
+  min-height:100dvh;display:flex;flex-direction:column;gap:0;
+  padding:calc(env(safe-area-inset-top,0px) + 18px) 22px calc(env(safe-area-inset-bottom,0px) + 22px);
 }
 a{color:inherit}
 
+/* top strip */
 .top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
-  font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dimmer)}
-.top .site{color:var(--ink)}
-.top nav{display:flex;gap:18px;flex-wrap:wrap}
-.top nav a{text-decoration:none;padding:4px 0}
+  font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--quiet)}
+.top .site{color:var(--dim)}
+.top nav{display:flex;gap:16px}
+.top nav a{text-decoration:none}
 .top nav a:hover{color:var(--cyan)}
 
+/* centre */
 main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;
-  text-align:center;max-width:760px;margin:0 auto;width:100%;padding:40px 0}
-.kicker{margin:0 0 18px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--dimmer)}
-h1{margin:0;font-family:"Tiny5",monospace;font-weight:400;font-size:clamp(54px,13vw,120px);
-  line-height:.94;letter-spacing:.02em;color:#fff}
-.tagline{margin:20px 0 0;font-size:clamp(16px,2.1vw,19px);color:var(--dim);max-width:44ch}
-.tagline b{color:var(--ink);font-weight:600}
+  text-align:center;width:100%;max-width:620px;margin:0 auto;padding:22px 0}
 
-.acts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:34px 0 0}
-.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 26px;text-decoration:none;
-  font-family:"Tiny5",monospace;font-size:15px;letter-spacing:.10em;text-transform:uppercase;
-  border:1px solid var(--line);color:var(--ink);background:#0b1b30;transition:.16s}
-.btn:hover{border-color:var(--cyan);color:#fff}
-.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#04121d;font-weight:600}
-.btn.primary:hover{filter:brightness(1.06);color:#04121d}
-.spec{margin:18px 0 0;font-size:13px;letter-spacing:.10em;text-transform:uppercase;color:var(--dimmer)}
+/* pixel mark */
+#mark{width:clamp(64px,12vw,92px);height:auto;display:block;margin:0 auto 18px}
+#mark rect{shape-rendering:crispEdges}
 
-.rules{width:100%;max-width:760px;margin:56px auto 0;display:grid;gap:18px;
-  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));text-align:left}
-.rules div{border-top:1px solid var(--line);padding-top:14px}
-.rules dt{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin:0 0 6px}
-.rules dd{margin:0;font-size:15px;color:var(--dim)}
+.kicker{margin:0 0 14px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--quiet)}
+h1{margin:0;font-family:"Tiny5",monospace;font-weight:400;
+  font-size:clamp(52px,11vw,104px);line-height:.92;letter-spacing:.01em;color:#fff}
+.tagline{margin:18px 0 0;font-size:clamp(16px,2vw,18px);color:var(--dim);max-width:42ch}
 
-.foot{max-width:760px;margin:48px auto 0;padding-top:18px;border-top:1px solid var(--line);
-  display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
-  font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dimmer)}
+/* tier legend */
+.ladder{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;
+  margin:26px 0 0;padding:0}
+.ladder li{display:inline-flex;align-items:center;gap:7px;
+  border:1px solid var(--line);background:#08182a;padding:7px 11px;
+  font-size:12px;letter-spacing:.10em;text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.ladder li i{width:9px;height:9px;display:block}
+.ladder li b{color:var(--ink);font-weight:600;font-family:"Tiny5",monospace;font-size:14px;letter-spacing:.04em}
+
+/* the one button */
+.play{display:flex;align-items:center;justify-content:center;gap:12px;
+  margin:30px 0 0;padding:19px 30px;width:min(100%,420px);
+  text-decoration:none;font-family:"Tiny5",monospace;font-size:19px;letter-spacing:.12em;
+  text-transform:uppercase;color:#04121d;background:var(--cyan);
+  border:1px solid var(--cyan);transition:.14s}
+.play:hover{filter:brightness(1.07)}
+.play span{font-size:15px;opacity:.65}
+.under{margin:16px 0 0;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--quiet)}
+.under a{color:var(--dim);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px}
+.under a:hover{color:var(--cyan);border-color:var(--cyan)}
+
+/* footer */
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  max-width:620px;margin:0 auto;width:100%;padding-top:16px;border-top:1px solid var(--line);
+  font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--quiet)}
 .foot a{text-decoration:none}
 .foot a:hover{color:var(--cyan)}
 
 @media(max-width:560px){
   body{font-size:16px;padding-left:18px;padding-right:18px}
-  h1{font-size:clamp(48px,15vw,80px)}
-  .acts{flex-direction:column;align-items:stretch}
-  .btn{justify-content:center}
+  h1{font-size:clamp(46px,14vw,74px)}
+  .ladder li{padding:6px 9px;font-size:11px}
+  .play{font-size:17px;padding:17px 22px}
+  .top nav{gap:12px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script src="/guard.js" defer></script></head>
@@ -95,21 +112,22 @@ h1{margin:0;font-family:"Tiny5",monospace;font-weight:400;font-size:clamp(54px,1
   </div>
 
   <main>
-    <p class="kicker">World Scholar’s Cup</p>
+    <svg id="mark" viewBox="0 0 9 11" aria-hidden="true"></svg>
+    <p class="kicker">World Scholar’s Cup · six subjects</p>
     <h1>KRILLION</h1>
-    <p class="tagline">Seven prompts a run. <b>Answers are scored by rarity</b> — the less obvious the answer, the more it is worth.</p>
+    <p class="tagline">Seven prompts a run. Answers are scored by rarity — the less obvious the answer, the more it is worth.</p>
 
-    <div class="acts">
-      <a class="btn primary" href="/krillion/">Play Deep ▸</a>
-      <a class="btn" href="/stride/">Play Stride ▸</a>
-    </div>
-    <p class="spec">7 prompts · 25–45 seconds · no account</p>
+    <ul class="ladder">
+      <li><i style="background:#6fd7ff"></i>Common <b>10</b></li>
+      <li><i style="background:#8ee6a4"></i>Uncommon <b>15</b></li>
+      <li><i style="background:#ffe082"></i>Rare <b>30</b></li>
+      <li><i style="background:#ffab6b"></i>Very rare <b>60</b></li>
+      <li><i style="background:#ff7a7a"></i>Ultra rare <b>90</b></li>
+      <li><i style="background:#d9a7ff"></i>One in a krillion <b>120</b></li>
+    </ul>
 
-    <div class="rules">
-      <div><dt>Deep</dt><dd>Type an answer. Common answers score 10, the rarest 120. Points become depth in metres.</dd></div>
-      <div><dt>Stride</dt><dd>One question at a time. Each correct answer moves the run forward 100 m; three misses end it.</dd></div>
-      <div><dt>Questions</dt><dd>Written from the World Scholar’s Cup curriculum across six subjects.</dd></div>
-    </div>
+    <a class="play" href="/krillion/">Play Deep <span>▸</span></a>
+    <p class="under">or <a href="/stride/">play the walk game</a> · free · no account</p>
   </main>
 
   <div class="foot">
@@ -118,6 +136,33 @@ h1{margin:0;font-family:"Tiny5",monospace;font-weight:400;font-size:clamp(54px,1
   </div>
 
 <script>
+/* pixel monogram: one K, drawn from a grid so it stays crisp at any size */
+(function(){
+  const K=[
+    "##....#..",
+    "##...#...",
+    "##..#....",
+    "##.#.....",
+    "##.......",
+    "##.#.....",
+    "##..#....",
+    "##...#...",
+    "##....#.."
+  ];
+  const svg=document.getElementById('mark');
+  svg.setAttribute('viewBox','0 0 '+K[0].length+' '+K.length);
+  let out='';
+  K.forEach((row,y)=>{
+    for(let x=0;x<row.length;x++){
+      if(row[x]==='#'){
+        const edge=(x===0||y===0||y===K.length-1);
+        out+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+(edge?'#3fd3ff':'#e9f5ff')+'"/>';
+      }
+    }
+  });
+  svg.innerHTML=out;
+})();
+
 document.addEventListener('keydown',function(e){
   if(e.key==='1')location.href='/krillion/';
   if(e.key==='2')location.href='/stride/';
