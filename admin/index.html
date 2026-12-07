@@ -126,6 +126,34 @@ td.n{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12
 .acc span{color:#666;font-size:11px;flex:none}
 .acc i{font-style:normal;flex:none;padding:0 3px;font-size:13px;font-weight:700}
 @media(max-width:520px){.qrow{flex-wrap:wrap}.qid{display:none}.grid2{grid-template-columns:1fr}}
+
+/* ---------- fun layer ---------- */
+#krill{position:fixed;right:14px;bottom:12px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#krill svg{width:56px;height:56px;cursor:pointer;transition:transform .18s}
+#krill svg:hover{transform:translateY(-3px) rotate(-5deg)}
+#krill.dance svg{animation:krdance .45s steps(2,end) 6}
+@keyframes krdance{0%{transform:rotate(-11deg) translateY(0)}50%{transform:rotate(11deg) translateY(-7px)}100%{transform:rotate(-11deg)}}
+#krsay{max-width:236px;font-size:11px;line-height:1.45;background:#fff;color:#000;border:2px solid #000;padding:7px 9px;
+  opacity:0;transform:translateY(5px);transition:opacity .18s,transform .18s;pointer-events:none}
+#krsay.on{opacity:1;transform:none}
+.rankbar{margin-top:14px;border:1px solid #000;padding:10px 12px;background:#fff}
+.rk-top{display:flex;justify-content:space-between;align-items:baseline;font-size:10px;letter-spacing:.14em;font-weight:700}
+.rk-track{height:8px;border:1px solid #000;margin-top:7px;background:#fff}
+.rk-track i{display:block;height:100%;width:0;background:#000;transition:width .4s ease}
+.rk-sub{font-size:11px;color:#666;margin-top:6px}
+.conout{height:130px;overflow:auto;border:1px solid #000;padding:8px 10px;font-family:ui-monospace,Consolas,monospace;
+  font-size:12px;line-height:1.65;background:#fff}
+.conout div{white-space:pre-wrap;word-break:break-word}
+.conout .d{color:#777}
+.conrow{display:flex;align-items:center;gap:8px;border:1px solid #000;border-top:0;padding:0 10px;background:#fff}
+.conrow .ps{font-family:ui-monospace,Consolas,monospace;font-weight:700}
+.conrow input{border:0;padding:10px 0;font-family:ui-monospace,Consolas,monospace;font-size:13px;background:transparent}
+.conrow input:focus{outline:none}
+#concard{margin-bottom:84px}
+.conf{position:fixed;top:-16px;background:#000;z-index:70;pointer-events:none;animation:confdrop linear forwards}
+@keyframes confdrop{to{transform:translateY(106vh) rotate(560deg)}}
+body.ghost{filter:invert(1)}
+@media(max-width:520px){#krsay{max-width:168px}}
 </style><script>/* Krillion · page guard — turns off right-click and the usual inspect shortcuts. */
 (function () {
   var toastShown = false;
@@ -208,6 +236,11 @@ td.n{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12
     <div class="stats" id="stats"></div>
     <div id="emptywarn" hidden style="margin-top:12px;border:2px solid #000;padding:10px 12px;font-size:12px;line-height:1.5"></div>
     <div class="me" id="me"></div>
+    <div class="rankbar" id="rankbar">
+      <div class="rk-top"><b id="rktitle">LEVEL 1 · KRILL</b><span id="rkxp">0 XP</span></div>
+      <div class="rk-track"><i id="rkfill"></i></div>
+      <div class="rk-sub" id="rksub">10 XP per question added · 6 per rewrite · 2 per delete</div>
+    </div>
     <div style="margin-top:14px">
       <button class="g" id="ref">REFRESH</button>
       <button class="g" id="rot">ROTATE TODAY NOW</button>
@@ -393,6 +426,24 @@ td.n{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12
     </div>
     <table><thead><tr><th>WHEN</th><th>WHO</th><th>WHAT</th><th>DETAIL</th></tr></thead><tbody id="log"></tbody></table>
   </div>
+
+  <div class="card" id="concard">
+    <h2>CONSOLE</h2>
+    <p class="hint">It takes orders. Type <b>help</b> for the list — <b>spin</b>, <b>stats</b>, <b>confetti</b>, <b>ghost</b>, <b>whoami</b>, <b>level</b>, <b>time</b>, <b>quote</b>.</p>
+    <div class="conout" id="conout"></div>
+    <div class="conrow"><span class="ps">&gt;</span><input id="conin" autocomplete="off" spellcheck="false" placeholder="help"></div>
+  </div>
+</div>
+<div id="krill" title="the krill">
+  <div id="krsay"></div>
+  <svg viewBox="0 0 64 64" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <ellipse cx="31" cy="38" rx="14" ry="8.5" transform="rotate(-15 31 38)" fill="#fff"/>
+    <path d="M18 43c-4 1-7 4-8 8l5-2 3 5 3-6h4"/>
+    <path d="M45 28c3-6 8-10 14-11M46 33c5-2 9-2 13 0"/>
+    <circle cx="42" cy="30" r="1.9" fill="#000" stroke="none"/>
+    <path d="M27 46l-1 5M33 47v5M39 45l1 5"/>
+    <path d="M25 34l2-1.4M31 32l2-1.4M37 31l2-1.4"/>
+  </svg>
 </div>
 </main>
 <script>
@@ -401,7 +452,7 @@ const SB_KEY='sb_publishable_phEgvH6Jz_EfFpWZxt-C-g_cgABFXn7';
 const $=id=>document.getElementById(id);
 let JWT=null,CYCLE='on',PROMPTS=[],PEOPLE=[],ROLE='none';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const say=(id,t,cls)=>{const el=$(id);if(!el)return;el.textContent=t;el.className='msg'+(cls?' '+cls:'')};
+const say=(id,t,cls)=>{const el=$(id);if(!el)return;el.textContent=t;el.className='msg'+(cls?' '+cls:'');try{krillReact(t,cls)}catch(e){}};
 
 function authH(extra){const h={apikey:SB_KEY};if(JWT)h.Authorization='Bearer '+JWT;return Object.assign(h,extra||{})}
 async function api(path,opt,retried){
@@ -505,7 +556,7 @@ async function signIn(){
 }
 function open(){
   $('login').classList.add('hide');$('panel').classList.remove('hide');
-  applyRole();armIdle();loadAccount();loadAll();
+  applyRole();armIdle();loadAccount();loadAll();funBoot();
 }
 
 /* ---------- data ---------- */
@@ -592,7 +643,7 @@ async function bulkDelete(){
     ids.forEach(i=>{const ix=PROMPTS.findIndex(x=>x.id===i);if(ix>=0)PROMPTS.splice(ix,1)});
     SEL.clear();paintPrompts();
     note('prompt.bulk_delete',n+' questions · #'+ids.join(', #'));
-    say('qmsg',n+' QUESTION'+(n>1?'S':'')+' DELETED','ok');
+    say('qmsg',n+' QUESTION'+(n>1?'S':'')+' DELETED','ok');xp(n*2,'bulk delete');confetti(24);
   }catch(e){say('qmsg','BULK DELETE FAILED: '+e.message,'bad')}
   finally{btn.textContent='DELETE SELECTED';updateSelBar()}
 }
@@ -665,7 +716,7 @@ function offerUndo(p){
   clearTimeout(UNDO_T);
   const el=$('qmsg'); if(!el||!p)return;
   el.className='msg ok';
-  el.innerHTML='DELETED #'+p.id+' <button class="d" id="undobtn" style="margin-left:10px">UNDO</button>';
+  el.innerHTML='DELETED #'+p.id+' <button class="d" id="undobtn" style="margin-left:10px">UNDO</button>';xp(2,'delete');
   $('undobtn').onclick=async()=>{
     clearTimeout(UNDO_T);UNDO_ROW=null;
     el.textContent='RESTORING…';
@@ -802,7 +853,7 @@ async function addQuestion(){
       body:JSON.stringify({subject:subject,question:q,answers:answers,metres:metres,points:pts,qtype:qtype,modes:modes})});
     if(!r.ok){const t=await r.text();throw new Error(t.slice(0,160))}
     $('q').value='';$('ans').value='';$('ans').style.height='';if($('qkm'))$('qkm').value='';if($('qpts'))$('qpts').value='';paintAdd();
-    say('amsg','ADDED “'+q+'” · '+answers.length+' ANSWERS. SUBJECT KEPT — TYPE THE NEXT ONE.','ok');
+    say('amsg','ADDED “'+q+'” · '+answers.length+' ANSWERS. SUBJECT KEPT — TYPE THE NEXT ONE.','ok');xp(10,'question added');confetti(34);
     note('prompt.add',q);
     HIGHLIGHT=q.toLowerCase();
     await loadPrompts();
@@ -1037,7 +1088,7 @@ async function savePrompt(id){
   try{
     await api('/rest/v1/prompts?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({question:q,answers:answers,metres:metres,points:pts,qtype:qtype,modes:modes})});
     EDIT_ID=null;
-    say('qmsg','SAVED #'+id+' · '+answers.length+' ANSWERS.','ok');
+    say('qmsg','SAVED #'+id+' · '+answers.length+' ANSWERS.','ok');xp(6,'rewrite');
     note('prompt.update','#'+id+' '+q);
     HIGHLIGHT=q.toLowerCase();
     await loadPrompts();
@@ -1073,7 +1124,7 @@ async function saveScoring(){
   try{
     await api('/rest/v1/rpc/admin_set_scoring',{method:'POST',body:JSON.stringify({p_points:p,p_bonus:b})});
     SC_PTS=p;SC_BONUS=b;paintScoring();
-    say('scmsg','SAVED · '+p+' m per right answer, +'+b+' m per streak step · perfect run '+scFmt(scMax())+'.','ok');
+    say('scmsg','SAVED · '+p+' m per right answer, +'+b+' m per streak step · perfect run '+scFmt(scMax())+'.','ok');xp(5,'scoring');
   }catch(e){say('scmsg','SAVE FAILED: '+e.message,'bad')}
   finally{$('scsave').disabled=false}
 }
@@ -1233,11 +1284,193 @@ async function sendReset(em,msgId){
   }catch(e){say(msgId||'acvMsg',mailErr(e),'bad')}
 }
 
+
+/* ---------- fun layer ---------- */
+const RANKS=[{x:0,t:'KRILL'},{x:100,t:'SHRIMP'},{x:250,t:'PRAWN'},{x:500,t:'LANTERN'},{x:900,t:'KRAKEN'},{x:1500,t:'LEVIATHAN'}];
+function xpGet(){return Number(localStorage.getItem('kr-xp')||0)||0}
+function xpRank(n){let i=0;RANKS.forEach((r,k)=>{if(n>=r.x)i=k});return i}
+function paintRank(){
+  const t=$('rktitle');if(!t)return;
+  const n=xpGet(),i=xpRank(n),cur=RANKS[i],nx=RANKS[i+1];
+  t.textContent='LEVEL '+(i+1)+' · '+cur.t;
+  $('rkxp').textContent=n+' XP';
+  $('rkfill').style.width=(nx?Math.min(100,Math.round((n-cur.x)/(nx.x-cur.x)*100)):100)+'%';
+  $('rksub').textContent=nx?((nx.x-n)+' XP TO '+nx.t):'TOP RANK. GO OUTSIDE.';
+}
+function xp(n,why){
+  if(!canEdit())return;
+  const before=xpGet(),after=before+Math.max(0,n|0);
+  localStorage.setItem('kr-xp',String(after));
+  paintRank();
+  if(xpRank(after)>xpRank(before)){
+    const i=xpRank(after);
+    confetti(80);
+    krillSay('PROMOTED. LEVEL '+(i+1)+' · '+RANKS[i].t+'. don’t let it go to your head.',9000);
+  }
+}
+const KRILL_LINES=[
+ 'i count the questions. someone has to.',
+ 'the library refills itself. allegedly.',
+ 'i have seen things. mostly typos.',
+ 'click me again. i dare you.',
+ 'very black and white in here. like my soul.',
+ 'rank is earned, not given.',
+ 'i once swam past 97 questions. never again.',
+ 'tip: delete has an undo button. use it.',
+ 'the krill remembers.',
+ 'i am not a shrimp. never call me a shrimp.'
+];
+let KRILL_T=null;
+function krillSay(t,ms){
+  const b=$('krsay');if(!b)return;
+  b.textContent=String(t);b.classList.add('on');
+  clearTimeout(KRILL_T);KRILL_T=setTimeout(()=>b.classList.remove('on'),ms||5200);
+}
+function krillDance(){
+  const k=$('krill');if(!k)return;
+  k.classList.remove('dance');void k.offsetWidth;k.classList.add('dance');
+  setTimeout(()=>k.classList.remove('dance'),2800);
+}
+function krillReact(t,cls){
+  const s=String(t||'');if(!s)return;
+  if(cls==='bad'){
+    if(/LOCKED|TOO MANY/.test(s))return krillSay('sit in the corner for a minute.',4000);
+    return krillSay('hm. that did not take.');
+  }
+  if(/DELETED|REMOVED/.test(s))return krillSay('cold. but logged.');
+  if(/ADDED|CREATED|SAVED|ROTATED|RESTORED|EXPORTED|SENT/.test(s))return krillSay('logged. the board will notice.');
+  if(/SIGNING IN/.test(s))return krillSay('checking your badge…',3000);
+  if(/SIGNED OUT|LOCKED/.test(s))return krillSay('door’s shut. fine.',3000);
+}
+function confetti(n){
+  n=n||40;
+  for(let i=0;i<n;i++){
+    const d=document.createElement('i');d.className='conf';
+    const w=4+Math.random()*7;
+    d.style.left=(Math.random()*100)+'vw';
+    d.style.width=w+'px';d.style.height=w+'px';
+    d.style.animationDuration=(1.05+Math.random()*1.1)+'s';
+    d.style.animationDelay=(Math.random()*.35)+'s';
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(),2700);
+  }
+}
+/* console */
+function conLine(html,cls){
+  const o=$('conout');if(!o)return;
+  const d=document.createElement('div');if(cls)d.className=cls;
+  d.innerHTML=html;o.appendChild(d);o.scrollTop=o.scrollHeight;
+}
+const CON_HELP=[
+ ['help','this list'],
+ ['stats','live counts from the database'],
+ ['whoami','who you are in here'],
+ ['level','your rank and XP'],
+ ['spin','pick a random question from the library'],
+ ['modes','question split across the five runs'],
+ ['confetti','celebrate nothing'],
+ ['krill','talk to the krill'],
+ ['ghost','invert the room for a second'],
+ ['quote','a line from the krill'],
+ ['time','local clock'],
+ ['clear','wipe the console']
+];
+async function runCmd(raw){
+  const line=String(raw||'').trim();if(!line)return;
+  conLine('<span class="d">&gt; </span>'+esc(line));
+  const parts=line.split(/\s+/),c=parts[0].toLowerCase();
+  switch(c){
+    case 'help':{
+      conLine('COMMANDS');
+      CON_HELP.forEach(([k,v])=>conLine('  '+k.padEnd(10,' ')+' '+v));
+      break;
+    }
+    case 'clear': $('conout').innerHTML='';break;
+    case 'stats':{
+      try{
+        const s=await api('/rest/v1/rpc/admin_stats',{method:'POST',body:'{}'});
+        Object.entries(s).forEach(([k,v])=>conLine('  '+k.padEnd(12,' ')+' '+v));
+      }catch(e){conLine('  '+esc(e.message),'d')}
+      break;
+    }
+    case 'whoami':{
+      const n=xpGet(),i=xpRank(n);
+      conLine('  '+esc(localStorage.getItem('kr-em')||'—')+' · '+ROLE.toUpperCase()+' · LEVEL '+(i+1)+' '+RANKS[i].t);
+      break;
+    }
+    case 'level':case 'rank':{
+      const n=xpGet(),i=xpRank(n),nx=RANKS[i+1];
+      conLine('  LEVEL '+(i+1)+' · '+RANKS[i].t+' · '+n+' XP'+(nx?' · '+(nx.x-n)+' to '+nx.t:' · top rank'));
+      break;
+    }
+    case 'spin':{
+      if(!PROMPTS.length){conLine('  nothing to spin. the library is empty.','d');break}
+      const p=PROMPTS[Math.floor(Math.random()*PROMPTS.length)];
+      const row=Array.from(document.querySelectorAll('#qlist .qrow')).find(r=>{
+        const id=r.querySelector('.qid');return id&&id.textContent.trim()==='#'+p.id;
+      });
+      if(row){
+        row.scrollIntoView({block:'center',behavior:'smooth'});
+        row.style.transition='background .18s,color .18s';
+        row.style.background='#000';row.style.color='#fff';
+        setTimeout(()=>{row.style.background='';row.style.color=''},1700);
+      }else conLine('  #'+p.id+' is filtered out of the list right now.','d');
+      conLine('  #'+p.id+' · '+esc(p.question||'—'));
+      krillDance();
+      break;
+    }
+    case 'modes':{
+      const m={classic:0,blitz:0,marathon:0,zen:0,stride:0,all:0};
+      PROMPTS.forEach(p=>{
+        const set=(p.modes&&p.modes.length)?p.modes:['all'];
+        set.forEach(k=>{if(k in m)m[k]++});
+      });
+      conLine('  '+Object.entries(m).map(([k,v])=>k.toUpperCase()+' '+v).join(' · '));
+      break;
+    }
+    case 'confetti': confetti(90);krillSay('what are we celebrating?',3000);break;
+    case 'krill': krillDance();krillSay(KRILL_LINES[Math.floor(Math.random()*KRILL_LINES.length)],6000);break;
+    case 'quote': conLine('  “'+esc(KRILL_LINES[Math.floor(Math.random()*KRILL_LINES.length)])+'”');break;
+    case 'ghost':{
+      document.body.classList.add('ghost');
+      setTimeout(()=>document.body.classList.remove('ghost'),1300);
+      conLine('  for a second there, everything was black on white. or the other way.','d');
+      break;
+    }
+    case 'time': conLine('  '+new Date().toLocaleString());break;
+    default: conLine('  no such command: '+esc(c)+'. type help.','d');
+  }
+}
+const CON_HIST=[];let CON_HI=-1;
+function funBoot(){
+  paintRank();
+  setTimeout(()=>{
+    const i=xpRank(xpGet());
+    krillSay('room is awake. level '+(i+1)+' · '+RANKS[i].t+'. '+PROMPTS.length+' question'+(PROMPTS.length===1?'':'s')+' in the library.',6000);
+  },1600);
+}
+
 /* ---------- boot additions ---------- */
 $('exjson').onclick=exportLibrary;
 $('excsv').onclick=exportBoard;
 $('prref').onclick=loadPlayers;
 $('logref').onclick=loadLog;
+$('krill').onclick=()=>{krillDance();krillSay(KRILL_LINES[Math.floor(Math.random()*KRILL_LINES.length)],6000)};
+$('conin').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    const v=e.target.value.trim();e.target.value='';
+    if(v){CON_HIST.push(v);CON_HI=CON_HIST.length}
+    runCmd(v);
+  }else if(e.key==='ArrowUp'){
+    if(!CON_HIST.length)return;
+    CON_HI=Math.max(0,(CON_HI<0?CON_HIST.length:CON_HI)-1);
+    e.target.value=CON_HIST[CON_HI]||'';e.preventDefault();
+  }else if(e.key==='ArrowDown'){
+    if(!CON_HIST.length)return;
+    CON_HI=Math.min(CON_HIST.length,CON_HI+1);
+    e.target.value=CON_HIST[CON_HI]||'';e.preventDefault();
+  }
+});
 $('psearch').oninput=paintPlayers;
 $('lbref').onclick=loadBoard;
 $('lbsearch').oninput=renderBoard;
