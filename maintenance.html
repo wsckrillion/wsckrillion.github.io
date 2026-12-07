@@ -255,7 +255,7 @@ body.boot #wordWrap{opacity:0}
       /* scheduled opening: once the minute arrives, the site opens itself */
       var autoOn=m.auto_open==='on',autoAt=m.open_at||'',autoT=ts(autoAt);
       if(shut&&autoOn&&!isNaN(autoT)&&Date.now()>=autoT){
-        try{fetch(SB+'/rest/v1/rpc/public_auto_open',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:'{}',cache:'no-store'})}catch(e){}
+        try{fetch(SB+'/rest/v1/rpc/public_auto_open',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:'{}',cache:'no-store',keepalive:true})}catch(e){}
         shut=false;
       }
       if(!shut){
