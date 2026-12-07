@@ -104,6 +104,7 @@ h1 em{font-style:normal;color:var(--cyan);text-shadow:0 0 24px rgba(63,211,255,.
     <div class="head"><span>#</span><span>PLAYER</span><span id="unit">METRES</span></div>
     <div id="rows"></div>
   </div>
+  <p class="note" id="capnote"></p>
 
   <div id="mine"></div>
   <p class="note" id="note">DEEP · DIVE MODE ONLY</p>
@@ -150,13 +151,15 @@ function paint(){
     const k=String(r.name||'').toLowerCase(); if(!k||seen[k])return; seen[k]=1; rows.push(r);
   });
 
-  $('rows').innerHTML=rows.length?rows.slice(0,30).map((r,i)=>{
+  const TOP=100, shown=rows.slice(0,TOP);
+  $('rows').innerHTML=shown.length?shown.map((r,i)=>{
     const me=USER&&String(r.name).toLowerCase()===USER.toLowerCase();
     return '<div class="row'+(i===0?' top':'')+(me?' me':'')+'">'+
       '<span class="r">'+(i+1)+'</span>'+
       '<span class="n">'+esc(r.name)+'</span>'+
       '<span class="s">'+(+r.score).toLocaleString()+'</span></div>';
   }).join(''):'<p class="empty">Nobody on this board yet. Be the first.</p>';
+  if($('capnote'))$('capnote').textContent=rows.length>TOP?'TOP '+TOP+' OF '+rows.length+' RUNS':'';
 
   const b=BEST[TAB];
   $('mine').innerHTML=b>0?'<div class="mine">YOUR BEST ON THIS BOARD · <b>'+b.toLocaleString()+' m</b>'+
@@ -165,7 +168,7 @@ function paint(){
 }
 
 function load(mode,cb){
-  fetch(SB_URL+'/rest/v1/scores?select=name,score,mode&mode=eq.'+mode+'&order=score.desc&limit=80',
+  fetch(SB_URL+'/rest/v1/scores?select=name,score,mode&mode=eq.'+mode+'&order=score.desc&limit=500',
     {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
    .then(r=>r.ok?r.json():[])
    .then(rows=>{BOARD[mode]=Array.isArray(rows)?rows:[];if(cb)cb()})
