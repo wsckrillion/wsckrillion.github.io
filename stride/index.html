@@ -923,7 +923,7 @@ fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
        r.answers.length>=(r.qtype==='choice'?2:5))
      .filter(r=>{const md=Array.isArray(r.modes)?r.modes:[];return !md.length||md.indexOf('stride')>=0})
      .map(r=>({s:r.subject,q:r.question,a:r.answers,d:r.play_date,m:r.metres,p:r.points,t:(r.qtype==='choice'?'choice':'list')}));
-   if(P.length<1)return;
+   if(P.length<1){LOADED=true;SETS.list=[];if(S.scr==='boat')render();return}
    return fetch(SB_URL+'/rest/v1/app_state?select=key,value&key=in.(auto_cycle,points_per_hit,streak_bonus)',
      {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
     .then(r=>r.ok?r.json():[]).catch(()=>[])
