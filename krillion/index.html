@@ -382,11 +382,12 @@ const SET={sound:true,timer:true,motion:false};
 if(!M.timed)SET.timer=false;
 try{Object.assign(SET,JSON.parse(localStorage.getItem('kr-set')||'{}'))}catch(e){}
 const saveSet=()=>{try{localStorage.setItem('kr-set',JSON.stringify(SET))}catch(e){}};
+function nWords(n){return n===7?'seven':n===14?'fourteen':n===1?'one':String(n)}
 function blurbLine(){
   if(!SETS.length||SETS.length===M.n)return M.blurb;
   var n=SETS.length;
-  if(!M.timed)return n+(n===1?' prompt':' prompts')+' · no clock';
-  return n+(n===1?' prompt':' prompts')+' · '+M.secs+' seconds each';
+  if(!M.timed)return nWords(n)+(n===1?' prompt':' prompts')+' · no clock';
+  return nWords(n)+(n===1?' prompt':' prompts')+' · '+M.secs+' seconds each';
 }
 function paintSet(){
   $('swSound').textContent=SET.sound?'ON':'OFF'; $('swSound').className=SET.sound?'':'off';
@@ -575,7 +576,7 @@ function viewBoat(){
   return '<div class="screen">'+
     '<p class="kicker">World Scholar’s Cup <span class="sep">·</span> '+d+'</p>'+
     '<h1 class="wordmark">KRILLION</h1>'+
-    '<p class="sub">'+SETS.length+' prompts <em>·</em> '+(SET.timer?TIER_SECS+' seconds each':'no clock')+' <em>·</em> rarer answers sink deeper</p>'+
+    '<p class="sub">'+nWords(SETS.length).toUpperCase()+' PROMPTS <em>·</em> '+(SET.timer?TIER_SECS+' seconds each':'no clock')+' <em>·</em> rarer answers sink deeper</p>'+
     '<p class="modeline"><span class="modename">'+M.name+'</span> <span class="modesep">·</span> '+blurbLine().toUpperCase()+'</p>'+
     '<details class="howto"><summary>▸ HOW TO PLAY</summary><div>Type one answer to each prompt before the clock runs out. Only answers on this game’s list count, so if yours is not there you can try again. Spelling does not have to be perfect — a slip of a letter or two, a swapped pair, a missing accent or a stray “the” still counts as the answer you meant. The rarer the answer, the more points you score and the deeper you sink. Every point is ten metres.</div></details>'+
     tierLegend()+
