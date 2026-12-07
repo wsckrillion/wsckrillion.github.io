@@ -231,7 +231,7 @@ body.boot #wordWrap{opacity:0}
       var t=Date.parse(dateStr);
       if(!isNaN(t))runCd(t,'T-MINUS');
     }
-    if(mode==='down'&&autoStr){
+    if(autoStr){
       var t2=Date.parse(autoStr);
       if(!isNaN(t2)&&t2>Date.now())runCd(t2,'OPENS IN');
     }
