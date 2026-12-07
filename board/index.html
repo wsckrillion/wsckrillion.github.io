@@ -3,7 +3,7 @@
 <script>/* site gate — per-page close switch; the control room sets it */
 (function(){var p=location.pathname,ok=false;
 try{var v=Number(sessionStorage.getItem('kr-ok:'+p)||0);ok=v&&(Date.now()-v<1800000)}catch(e){}
-if(!ok)location.replace('/maintenance.html?from='+encodeURIComponent(p+location.search));})();</script>
+if(!ok)location.replace('/maintenance.html?t='+(+new Date())+'&from='+encodeURIComponent(p+location.search));})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Krillion leaderboards — one board per cabinet. Deep is metres sunk, Stride is metres walked.">
