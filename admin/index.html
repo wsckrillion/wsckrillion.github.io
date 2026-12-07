@@ -229,6 +229,11 @@ td.n{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12
     <label>Answers — one per line, or paste them comma-separated · most common first · “alias1|alias2” · min 5</label>
     <textarea id="ans" placeholder="China&#10;India&#10;…&#10;Nauru"></textarea>
     <div id="ansbar"><span id="ansinfo">0 ANSWERS</span><span id="anstier"></span></div>
+    <div class="grid2">
+      <div><label>Kilometres this question carries · blank = global</label><input id="qkm" type="number" min="0" max="10" step="0.1" placeholder="e.g. 0.25"></div>
+      <div><label>Points this question is worth · blank = automatic</label><input id="qpts" type="number" min="0" max="10000" step="10" placeholder="e.g. 250"></div>
+    </div>
+    <p class="hint">Blank means the question follows the SCORING card above. Set a value to make one question pay more: the kilometres apply to STRIDE, the points apply to DEEP.</p>
     <button id="add">ADD QUESTION</button>
     <div id="addhint">QUESTION + 5 ANSWERS</div>
     <div id="amsg" class="msg"></div>
@@ -459,10 +464,14 @@ async function toggleCycle(){
 
 async function loadPrompts(){
   try{
-    const rows=await api('/rest/v1/prompts?select=id,subject,question,answers,play_date&order=id');
+    const rows=await api('/rest/v1/prompts?select=id,subject,question,answers,play_date,points,metres&order=id');
     PROMPTS=Array.isArray(rows)?rows:[];
     paintPrompts();
   }catch(e){say('qmsg','COULD NOT LOAD QUESTIONS: '+e.message,'bad')}
+}
+function fmtKm(m){
+  const km=m/1000;
+  return (km>=1?km.toFixed(2).replace(/\.?0+$/,''):km.toFixed(2))+' KM';
 }
 function paintPrompts(){
   const q=$('search').value.trim().toLowerCase();
@@ -470,12 +479,17 @@ function paintPrompts(){
   $('qcount').textContent=rows.length+' / '+PROMPTS.length+' QUESTIONS';
   $('qlist').innerHTML=rows.map(p=>{
     const today=p.play_date?' <span class="today">· IN TODAY’S SET</span>':'';
+    const reward=(p.metres?' · '+fmtKm(p.metres):'')+(p.points?' · '+p.points+' PTS':'');
     if(EDIT_ID===p.id){
       return '<div class="qrow editing"><div class="qid">#'+p.id+'</div><div class="qbody">'+
         '<label class="lbl">QUESTION</label>'+
         '<input id="eq" value="'+esc(p.question)+'">'+
         '<label class="lbl">ANSWERS — one per line, most likely first</label>'+
         '<textarea id="ea">'+esc((p.answers||[]).join('\n'))+'</textarea>'+
+        '<div class="grid2">'+
+          '<div><label class="lbl">KILOMETRES · BLANK = GLOBAL</label><input id="ekm" type="number" min="0" max="10" step="0.1" value="'+(p.metres?(p.metres/1000):'')+'"></div>'+
+          '<div><label class="lbl">POINTS · BLANK = AUTOMATIC</label><input id="epts" type="number" min="0" max="10000" step="10" value="'+(p.points||'')+'"></div>'+
+        '</div>'+
         '<div class="toolbar"><button class="g" data-save="'+p.id+'">SAVE CHANGES</button>'+
         '<button class="g" data-cancel="1">CANCEL</button></div>'+
         '<div class="msg" id="emsg"></div>'+
@@ -483,7 +497,7 @@ function paintPrompts(){
     }
     return '<div class="qrow"><div class="qid">#'+p.id+'</div><div class="qbody">'+
       '<div class="qq">'+esc(p.question)+'</div>'+
-      '<div class="qmeta">'+esc(p.subject).toUpperCase()+' · '+(p.answers||[]).length+' ANSWERS'+today+'</div>'+
+      '<div class="qmeta">'+esc(p.subject).toUpperCase()+' · '+(p.answers||[]).length+' ANSWERS'+today+reward+'</div>'+
       '<div class="qans">'+(p.answers||[]).map(a=>esc(a)).join(' · ')+'</div>'+
     '</div>'+(canEdit()?'<button class="g" data-edit="'+p.id+'">EDIT</button><button class="d" data-del="'+p.id+'">DELETE</button>':'')+'</div>';
   }).join('')||'<p class="hint">Nothing matches.</p>';
@@ -505,7 +519,7 @@ function offerUndo(p){
     try{
       const r=await fetch(SB_URL+'/rest/v1/prompts',{method:'POST',
         headers:authH({'Content-Type':'application/json',Prefer:'return=minimal'}),
-        body:JSON.stringify({subject:p.subject,question:p.question,answers:p.answers,play_date:p.play_date})});
+        body:JSON.stringify({subject:p.subject,question:p.question,answers:p.answers,play_date:p.play_date,metres:p.metres,points:p.points})});
       if(!r.ok)throw new Error((await r.text()).slice(0,140));
       say('qmsg','RESTORED.','ok');loadPrompts();
     }catch(e){say('qmsg','RESTORE FAILED: '+e.message,'bad')}
@@ -593,15 +607,20 @@ async function addQuestion(){
   const subject=$('subj').value,q=$('q').value.trim(),{list:answers}=parseAns();
   if(q.length<3){say('amsg','THE QUESTION IS TOO SHORT.','bad');return}
   if(!answers.length){say('amsg','ADD AT LEAST ONE ANSWER.','bad');return}
+  const kmRaw=($('qkm')&&$('qkm').value.trim())||'',ptsRaw=($('qpts')&&$('qpts').value.trim())||'';
+  const km=kmRaw===''?null:Number(kmRaw),pts=ptsRaw===''?null:Number(ptsRaw);
+  if(km!==null&&(!isFinite(km)||km<0||km>10)){say('amsg','KILOMETRES MUST BE BETWEEN 0 AND 10.','bad');return}
+  if(pts!==null&&(!isFinite(pts)||pts<0||pts>10000)){say('amsg','POINTS MUST BE BETWEEN 0 AND 10000.','bad');return}
+  const metres=km===null?null:Math.round(km*1000);
   const dup=PROMPTS.find(x=>String(x.question).trim().toLowerCase()===q.toLowerCase());
   if(dup&&!confirm('This already exists as #'+dup.id+':\n“'+dup.question+'”\n\nAdd it again anyway?'))return;
   say('amsg','ADDING…');
   try{
     const r=await fetch(SB_URL+'/rest/v1/prompts',{method:'POST',
       headers:authH({'Content-Type':'application/json',Prefer:'return=minimal'}),
-      body:JSON.stringify({subject:subject,question:q,answers:answers})});
+      body:JSON.stringify({subject:subject,question:q,answers:answers,metres:metres,points:pts})});
     if(!r.ok){const t=await r.text();throw new Error(t.slice(0,160))}
-    $('q').value='';$('ans').value='';$('ans').style.height='';paintAdd();
+    $('q').value='';$('ans').value='';$('ans').style.height='';if($('qkm'))$('qkm').value='';if($('qpts'))$('qpts').value='';paintAdd();
     say('amsg','ADDED “'+q+'” · '+answers.length+' ANSWERS. SUBJECT KEPT — TYPE THE NEXT ONE.','ok');
     note('prompt.add',q);
     HIGHLIGHT=q.toLowerCase();
@@ -825,9 +844,14 @@ async function savePrompt(id){
   const answers=$('ea').value.split(/[\n;]+/).map(x=>x.trim()).filter(Boolean);
   if(q.length<3){say('emsg','THE QUESTION IS TOO SHORT.','bad');return}
   if(answers.length<2){say('emsg','KEEP AT LEAST 2 ANSWERS.','bad');return}
+  const kmRaw=$('ekm').value.trim(),ptsRaw=$('epts').value.trim();
+  const km=kmRaw===''?null:Number(kmRaw),pts=ptsRaw===''?null:Number(ptsRaw);
+  if(km!==null&&(!isFinite(km)||km<0||km>10)){say('emsg','KILOMETRES MUST BE BETWEEN 0 AND 10.','bad');return}
+  if(pts!==null&&(!isFinite(pts)||pts<0||pts>10000)){say('emsg','POINTS MUST BE BETWEEN 0 AND 10000.','bad');return}
+  const metres=km===null?null:Math.round(km*1000);
   say('emsg','SAVING…');
   try{
-    await api('/rest/v1/prompts?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({question:q,answers:answers})});
+    await api('/rest/v1/prompts?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({question:q,answers:answers,metres:metres,points:pts})});
     EDIT_ID=null;
     say('qmsg','SAVED #'+id+' · '+answers.length+' ANSWERS.','ok');
     note('prompt.update','#'+id+' '+q);
