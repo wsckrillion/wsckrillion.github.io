@@ -416,6 +416,7 @@ body{counter-reset:card}
       <button class="g" id="wlref">REFRESH</button>
       <button class="g" id="wlcopy">COPY ALL</button>
       <button class="g" id="wlcsv">DOWNLOAD CSV</button>
+      <button class="g" id="wlmail">MAIL THEM</button>
     </div>
     <table><thead><tr><th>EMAIL</th><th>JOINED</th><th></th></tr></thead><tbody id="wllist"></tbody></table>
     <div id="wlms" class="msg"></div>
@@ -1916,6 +1917,25 @@ $('wlcsv').onclick=function(){
   a.download='krillion-launch-list-'+new Date().toISOString().slice(0,10)+'.csv';
   document.body.appendChild(a);a.click();a.remove();
   say('wlms','CSV DOWNLOADED · '+WL.length+' ROWS.','ok');
+};
+$('wlmail').onclick=function(){
+  if(!WL.length){say('wlms','THE LIST IS EMPTY.','bad');return}
+  var sub='KRILLION IS OPEN — 20 MARCH';
+  var body='The trench is open.\n\n'
+    +'Two cabinets are live: KRILLION DEEP (name the thing, the rarer your answer the deeper you go) '
+    +'and KRILLION STRIDE (answer to walk, seven questions, keep the streak).\n\n'
+    +'Ranks are on the board. Accounts are free. It is 20 March, 19:00.\n\n'
+    +'https://wsckrillion.github.io\n\n'
+    +'— you asked to be told. That is this.';
+  var size=40,part=0,total=Math.ceil(WL.length/size);
+  var chunk=WL.slice(0,size).map(function(r){return r.email});
+  part=1;
+  var url='mailto:?bcc='+encodeURIComponent(chunk.join(','))+'&subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
+  if(url.length>1900){
+    url='mailto:?bcc='+encodeURIComponent(chunk.slice(0,12).join(','))+'&subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
+  }
+  window.location.href=url;
+  say('wlms',(total>1?'BATCH 1 OF '+total+' · ':'')+WL.length+' ADDRESSES · SEND IT FROM YOUR OWN MAILBOX.','ok');
 };
 $('scsave').onclick=saveScoring;
 if($('pvcopy'))$('pvcopy').onclick=function(){
