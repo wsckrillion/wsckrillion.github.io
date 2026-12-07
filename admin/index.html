@@ -424,9 +424,9 @@ body{counter-reset:card}
     <div id="ansbar"><span id="ansinfo">0 ANSWERS</span><span id="anstier"></span></div>
     <div class="grid2">
       <div><label>Kilometres this question carries · blank = global</label><input id="qkm" type="number" min="0" max="10" step="0.1" placeholder="e.g. 0.25"></div>
-      <div><label>Points for a strong answer · commons pay less</label><input id="qpts" type="number" min="0" max="10000" step="10" placeholder="e.g. 250"></div>
+      <div><label>Points for the rarest answer · commons pay less</label><input id="qpts" type="number" min="0" max="10000" step="10" placeholder="e.g. 250"></div>
     </div>
-    <p class="hint">Blank means the question follows the SCORING card above. A value here sets what a solid answer pays: the answer everyone knows pays about a sixth of it, the rarest answer on the list about double. Kilometres apply to STRIDE, points apply to DEEP.</p>
+    <p class="hint">Blank means the question follows the SCORING card above. A value here sets what the rarest answer on the list pays: the answer everyone knows pays about a twelfth of it, the middle of the list about half. Kilometres apply to STRIDE, points apply to DEEP.</p>
     <button id="add">ADD QUESTION</button>
     <div id="addhint">QUESTION + 5 ANSWERS</div>
     <div id="amsg" class="msg"></div>
@@ -769,7 +769,7 @@ function paintPrompts(){
         '<textarea id="ea">'+esc((p.answers||[]).join('\n'))+'</textarea>'+
         '<div class="grid2">'+
           '<div><label class="lbl">KILOMETRES · BLANK = GLOBAL</label><input id="ekm" type="number" min="0" max="10" step="0.1" value="'+(p.metres?(p.metres/1000):'')+'"></div>'+
-          '<div><label class="lbl">POINTS FOR A STRONG ANSWER · BLANK = AUTOMATIC</label><input id="epts" type="number" min="0" max="10000" step="10" value="'+(p.points||'')+'"></div>'+
+          '<div><label class="lbl">POINTS FOR THE RAREST ANSWER · BLANK = AUTOMATIC</label><input id="epts" type="number" min="0" max="10000" step="10" value="'+(p.points||'')+'"></div>'+
         '</div>'+
         '<div class="toolbar"><button class="g" data-save="'+p.id+'">SAVE CHANGES</button>'+
         '<button class="g" data-cancel="1">CANCEL</button></div>'+
