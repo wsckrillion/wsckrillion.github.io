@@ -13,8 +13,8 @@ body{background:#fff;color:#000;font-family:system-ui,-apple-system,"Segoe UI",R
 main{max-width:960px;margin:0 auto;padding:26px 16px 70px}
 h1{margin:0;font-size:clamp(22px,4.6vw,30px);font-weight:700;letter-spacing:-.01em;color:#000}
 .sub{font-size:12px;color:#555;margin:6px 0 0;letter-spacing:.02em}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;padding-bottom:10px;
-  border-bottom:2px solid #000;font-size:12px;color:#000}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px;padding:9px 0 10px;
+  border-bottom:2px solid #000;font-size:12px;color:#000;position:sticky;top:0;z-index:40;background:#fff;flex-wrap:wrap}
 .bar .brand{display:inline-flex;align-items:center;gap:8px;font-weight:600}
 .bar .dot{width:8px;height:8px;background:#000;border-radius:50%}
 .bar a{color:#000;text-decoration:none;border-bottom:1px solid #000;padding:2px 0}
@@ -154,6 +154,31 @@ td.n{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12
 @keyframes confdrop{to{transform:translateY(106vh) rotate(560deg)}}
 body.ghost{filter:invert(1)}
 @media(max-width:520px){#krsay{max-width:168px}}
+/* ---------- cooler shell ---------- */
+body{counter-reset:card}
+.card{counter-increment:card;transition:transform .16s ease,box-shadow .16s ease}
+.card:hover{transform:translateY(-1px);box-shadow:5px 5px 0 #000}
+.card>h2:before{content:counter(card,decimal-leading-zero);font-family:ui-monospace,Consolas,monospace;
+  font-size:10px;letter-spacing:.06em;color:#999;margin-right:8px;vertical-align:1px}
+.topbar{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:#fff;border-bottom:2px solid #000;padding:9px 0;margin:0 0 6px;font-size:10px;letter-spacing:.16em;font-weight:700}
+.topbar .tl{display:inline-flex;align-items:center;gap:8px}
+.topbar .blip{width:7px;height:7px;border-radius:50%;background:#000;display:inline-block}
+.topbar .blip.off{background:#fff;border:1px solid #000}
+.topbar .tr{display:inline-flex;align-items:center;gap:10px}
+#clock{font-variant-numeric:tabular-nums;letter-spacing:.08em;color:#666}
+.tb-btn{font-size:9px;padding:6px 10px;margin:0;letter-spacing:.14em}
+.sparkwrap{margin-top:16px;border:1px solid #000;padding:10px 12px}
+.sparkhead{display:flex;justify-content:space-between;font-size:9px;letter-spacing:.18em;font-weight:700}
+.sparkhead b{font-size:11px}
+.spark{display:flex;align-items:flex-end;gap:3px;height:44px;margin-top:9px;border-bottom:1px solid #000}
+.spark i{flex:1;background:#000;min-height:1px}
+.spark i.z{background:#ddd}
+.keystrap{position:fixed;inset:0;z-index:80;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center;padding:20px}
+.keysbox{border:2px solid #000;background:#fff;padding:20px 22px;max-width:420px;width:100%;box-shadow:8px 8px 0 #000}
+.keysbox table{width:100%;border-collapse:collapse;font-size:12px}
+.keysbox td{padding:6px 0;border-bottom:1px solid #eee}
+.keysbox kbd{font-family:ui-monospace,Consolas,monospace;font-size:11px;border:1px solid #000;padding:1px 6px;font-weight:700}
 </style><script>/* Krillion · page guard — turns off right-click and the usual inspect shortcuts. */
 (function () {
   var toastShown = false;
@@ -210,7 +235,14 @@ body.ghost{filter:invert(1)}
 })();
 </script></head>
 <body><main>
-<div class="bar"><span class="brand"><i class="dot"></i>WSCKRILLION.GITHUB.IO</span><span><a href="/">◂ ARCADE</a> &nbsp; <a href="/krillion/">KRILLION</a> &nbsp; <a href="/stride/">STRIDE</a></span></div>
+<div class="bar"><span class="brand"><i class="dot"></i>WSCKRILLION.GITHUB.IO</span><span style="display:inline-flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <a href="/">◂ ARCADE</a> &nbsp; <a href="/krillion/">KRILLION</a> &nbsp; <a href="/stride/">STRIDE</a>
+    <span id="tbgroup" style="display:none;align-items:center;gap:9px;padding-left:10px;border-left:1px solid #000">
+      <i class="blip" id="siteBlip"></i><span id="siteWord">SITE OFFLINE</span>
+      <span id="clock">--:--:--</span>
+      <button class="g tb-btn" id="maintBtn">REOPEN SITE</button>
+    </span>
+  </span></div>
 <h1>KRILLION · CONTROL ROOM</h1>
 <div class="sub">WORLD SCHOLAR’S CUP · QUESTIONS · ROTATION · LEADERBOARD · PEOPLE</div>
 
@@ -234,6 +266,10 @@ body.ghost{filter:invert(1)}
   <div class="card">
     <h2>OVERVIEW</h2>
     <div class="stats" id="stats"></div>
+    <div class="sparkwrap">
+      <div class="sparkhead"><span>RUNS · LAST 14 DAYS</span><b id="sparktotal">0</b></div>
+      <div class="spark" id="spark"></div>
+    </div>
     <div id="emptywarn" hidden style="margin-top:12px;border:2px solid #000;padding:10px 12px;font-size:12px;line-height:1.5"></div>
     <div class="me" id="me"></div>
     <div class="rankbar" id="rankbar">
@@ -242,6 +278,7 @@ body.ghost{filter:invert(1)}
       <div class="rk-sub" id="rksub">10 XP per question added · 6 per rewrite · 2 per delete</div>
     </div>
     <div style="margin-top:14px">
+      <span class="pill" id="sitePill" style="margin-right:8px">SITE</span>
       <button class="g" id="ref">REFRESH</button>
       <button class="g" id="rot">ROTATE TODAY NOW</button>
       <button class="g" id="gen">GENERATE 2 QUESTIONS</button>
@@ -434,6 +471,21 @@ body.ghost{filter:invert(1)}
     <div class="conrow"><span class="ps">&gt;</span><input id="conin" autocomplete="off" spellcheck="false" placeholder="help"></div>
   </div>
 </div>
+<div class="keystrap hide" id="keystrap">
+  <div class="keysbox">
+    <h2 style="margin-bottom:12px">KEYBOARD</h2>
+    <table>
+      <tr><td><kbd>?</kbd></td><td>this card</td></tr>
+      <tr><td><kbd>R</kbd></td><td>refresh everything</td></tr>
+      <tr><td><kbd>/</kbd></td><td>search the question library</td></tr>
+      <tr><td><kbd>Q</kbd></td><td>jump to ADD A QUESTION</td></tr>
+      <tr><td><kbd>S</kbd></td><td>jump to SCORING</td></tr>
+      <tr><td><kbd>B</kbd></td><td>jump to LEADERBOARD</td></tr>
+      <tr><td><kbd>ESC</kbd></td><td>close this / leave a field</td></tr>
+    </table>
+    <button class="g" id="keysclose" style="margin-top:16px">CLOSE</button>
+  </div>
+</div>
 <div id="krill" title="the krill">
   <div id="krsay"></div>
   <svg viewBox="0 0 64 64" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -508,6 +560,7 @@ function applyRole(){
   $('addcard').classList.toggle('hide',!canEdit());
   $('playerscard').classList.toggle('hide',!canManage());
   $('logcard').classList.toggle('hide',!canManage());
+  $('tbgroup').style.display=canEdit()?'inline-flex':'none';
   $('gen').classList.toggle('hide',!canEdit());
   const adm=$('nrole').querySelector('option[value="admin"]');
   if(adm){adm.disabled=ROLE!=='owner';if(adm.disabled&&$('nrole').value==='admin')$('nrole').value='viewer'}
@@ -569,6 +622,8 @@ async function loadAll(){
       .filter(x=>x[1]!==''&&x[1]!=null)
       .map(([k,v])=>'<div class="stat"><b>'+v+'</b><span>'+k+'</span></div>').join('');
   }catch(e){say('msg','STATS FAILED: '+e.message,'bad')}
+  if(canEdit())await loadMaint();
+  loadSpark();
   if(canManage())await loadCycle();
   if(canManage())await loadScoring();
   await loadPrompts();
@@ -1450,11 +1505,97 @@ function funBoot(){
   },1600);
 }
 
+
+/* ---------- site switch, clock, sparkline, keys ---------- */
+let MAINT=true;
+async function loadMaint(){
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/app_state?select=value&key=eq.maintenance',{headers:{apikey:SB_KEY},cache:'no-store'})
+      .then(x=>x.ok?x.json():[]);
+    MAINT=!(r&&r[0]&&r[0].value==='off');
+    paintMaint();
+  }catch(e){paintMaint()}
+}
+function paintMaint(){
+  const alive=!MAINT;
+  if($('siteWord'))$('siteWord').textContent=alive?'SITE LIVE':'SITE OFFLINE';
+  if($('siteBlip'))$('siteBlip').classList.toggle('off',alive);
+  if($('sitePill')){
+    $('sitePill').textContent=alive?'PUBLIC: LIVE':'PUBLIC: DOWN';
+    $('sitePill').style.background=alive?'#fff':'#000';
+    $('sitePill').style.color=alive?'#000':'#fff';
+  }
+  if($('maintBtn'))$('maintBtn').textContent=alive?'TAKE SITE OFFLINE':'REOPEN SITE';
+}
+async function toggleMaint(){
+  const next=!MAINT;
+  if(!confirm(next
+    ? 'Take the whole site offline?\n\nEvery public page — arcade, DEEP, STRIDE, ranks, changes — will show the maintenance screen until you reopen it here. The control room stays reachable.'
+    : 'Reopen the site to the public?'))return;
+  $('maintBtn').disabled=true;
+  try{
+    const v=await api('/rest/v1/rpc/set_maintenance',{method:'POST',body:JSON.stringify({p_on:next})});
+    MAINT=v!=='off';
+    paintMaint();
+    say('msg',MAINT?'SITE OFFLINE — THE PUBLIC SEES THE MAINTENANCE SCREEN.':'SITE LIVE AGAIN.','ok');
+    try{loadLog() }catch(e){}
+  }catch(e){say('msg','SITE SWITCH FAILED: '+e.message,'bad')}
+  $('maintBtn').disabled=false;
+}
+function clockTick(){
+  const c=$('clock');if(!c)return;
+  c.textContent=new Date().toLocaleTimeString('en-GB',{hour12:false});
+}
+async function loadSpark(){
+  const box=$('spark');if(!box)return;
+  const days=14,now=new Date();now.setHours(0,0,0,0);
+  const from=new Date(now.getTime()-days*864e5);
+  try{
+    const rows=await api('/rest/v1/scores?select=created_at&created_at=gte.'+from.toISOString()+'&limit=1000');
+    const counts=new Array(days).fill(0);
+    (Array.isArray(rows)?rows:[]).forEach(r=>{
+      const d=new Date(r.created_at);d.setHours(0,0,0,0);
+      const i=Math.round((d-now)/864e5)+days;   /* today = last bar */
+      if(i>=0&&i<days)counts[i]++;
+    });
+    const max=Math.max(1,...counts);
+    box.innerHTML=counts.map((n,i)=>{
+      const h=n?Math.max(4,Math.round(n/max*100)):2;
+      const label=new Date(now.getTime()-(days-1-i)*864e5).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+      return '<i class="'+(n?'':'z')+'" style="height:'+h+'%" title="'+label+': '+n+' run'+(n===1?'':'s')+'"></i>';
+    }).join('');
+    $('sparktotal').textContent=counts.reduce((a,b)=>a+b,0)+' RUNS';
+  }catch(e){box.innerHTML='<i class="z" style="height:2%"></i>';$('sparktotal').textContent='—'}
+}
+function showKeys(on){const k=$('keystrap');if(k)k.classList.toggle('hide',!on)}
+document.addEventListener('keydown',e=>{
+  if(!JWT)return;
+  const t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT')){
+    if(e.key==='Escape')t.blur();
+    return;
+  }
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key;
+  if(k==='?'){e.preventDefault();showKeys($('keystrap').classList.contains('hide'));return}
+  if(k==='Escape'){showKeys(false);return}
+  const low=k.toLowerCase();
+  if(low==='r'&&canEdit()){e.preventDefault();loadAll();loadSpark();return}
+  if(low==='/'&&canEdit()){e.preventDefault();const q=$('search');if(q){q.focus();q.scrollIntoView({block:'center'})}return}
+  if(low==='q'&&canEdit()){e.preventDefault();const el=$('q');if(el){el.focus();el.scrollIntoView({block:'center'})}return}
+  if(low==='s'&&canEdit()){e.preventDefault();const c=$('scmsg');if(c)c.closest('.card').scrollIntoView({block:'center'}) ;return}
+  if(low==='b'){e.preventDefault();const c=$('lb');if(c)c.closest('.card').scrollIntoView({block:'center'});return}
+});
+
 /* ---------- boot additions ---------- */
 $('exjson').onclick=exportLibrary;
 $('excsv').onclick=exportBoard;
 $('prref').onclick=loadPlayers;
 $('logref').onclick=loadLog;
+$('maintBtn').onclick=toggleMaint;
+$('keysclose').onclick=()=>showKeys(false);
+$('keystrap').onclick=e=>{if(e.target.id==='keystrap')showKeys(false)};
+setInterval(clockTick,1000);clockTick();
 $('krill').onclick=()=>{krillDance();krillSay(KRILL_LINES[Math.floor(Math.random()*KRILL_LINES.length)],6000)};
 $('conin').addEventListener('keydown',e=>{
   if(e.key==='Enter'){
