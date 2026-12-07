@@ -613,7 +613,7 @@ function viewReveal(){
     '<p class="kicker">'+(r.timeout?'out of time':'answer locked')+'</p>'+
     '<div class="reveal-ans" style="color:'+col+'">'+esc(r.ans)+'</div>'+
     (r.said&&norm(r.said)!==norm(r.ans)?'<p class="said">you typed “'+esc(r.said)+'” · read as “'+esc(r.ans)+'”</p>':'')+
-    '<div><span class="tchips" style="color:'+col+'">'+(t?t.n:'NO ANSWER')+(t?' · '+t.p:' · 0')+'</span></div>'+
+    '<div><span class="tchips" style="color:'+col+'">'+(t?t.n:'NO ANSWER')+(t?' · '+r.pts+' pts':' · 0')+'</span></div>'+
     '<p class="plus">+'+depthOf(r.pts).toLocaleString()+' m<small>'+r.pts+' points · total '+depthOf(S.score).toLocaleString()+' m</small></p>'+
     (S.run>=3?'<p class="said">×'+S.run+' in a row</p>':'')+
     '<button class="btn" id="nxt">'+(S.i>=SETS.length-1?'SEE MY DIVE LOG':'SINK DEEPER ▼')+'</button>'+
