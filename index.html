@@ -10,231 +10,117 @@ if(!ok){try{var w=Number(sessionStorage.getItem('kr-pv')||0);ok=w&&(Date.now()-w
 if(!ok)location.replace('/maintenance.html?t='+(+new Date())+'&from='+encodeURIComponent(p+location.search));})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="wsckrillion.github.io — two question cabinets: KRILLION DEEP (sink by answering) and KRILLION STRIDE (walk by answering).">
-<meta name="theme-color" content="#03080f">
+<meta name="description" content="KRILLION — World Scholar’s Cup question sets. Seven prompts per run, answers scored by rarity.">
+<meta name="theme-color" content="#050d18">
 <link rel="canonical" href="https://wsckrillion.github.io/">
-<title>wsckrillion.github.io</title>
+<title>KRILLION · World Scholar’s Cup question sets</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="KRILLION">
 <meta property="og:title" content="KRILLION · World Scholar’s Cup question sets">
-<meta property="og:description" content="Two World Scholar’s Cup question sets. In Deep, rarer answers score more. In Stride, each correct answer advances the run.">
+<meta property="og:description" content="Seven prompts per run. Answers scored by rarity. Free, no account.">
 <meta property="og:url" content="https://wsckrillion.github.io/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="KRILLION · World Scholar’s Cup question sets">
-<meta name="twitter:description" content="World Scholar’s Cup practice sets. Free, no sign-up.">
+<meta name="twitter:description" content="Seven prompts per run. Answers scored by rarity. Free, no account.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Tiny5&family=Pixelify+Sans:wght@400;500;600&display=swap');
 :root{
-  --ink:#e8f4ff;--dim:#7d9cbc;--dimmer:#4f6f91;
-  --cyan:#3fd3ff;--pink:#ff4f8b;--gold:#ffcf4a;--green:#8ef5b4;
-  --panel:rgba(12,26,51,.96);--panel2:#0a1529;--line:#1f3a66;--line2:#2a4f85;
-  --step:5px;
-  --notch:polygon(var(--step) 0,100% 0,100% calc(100% - var(--step)),calc(100% - var(--step)) 100%,0 100%,0 var(--step));
+  --ink:#e8f4ff;--dim:#93b0cc;--dimmer:#5d7a97;
+  --cyan:#3fd3ff;--gold:#ffcf4a;--line:#1e3a60;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:#071428;color:var(--ink);font-family:"Pixelify Sans",system-ui,sans-serif;font-size:17px;line-height:1.5;
-  min-height:100dvh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
-/* sea + scanlines, same as the game */
-.sea{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
-  background:
-    radial-gradient(120% 70% at 50% -18%,rgba(63,211,255,.16),transparent 58%),
-    linear-gradient(180deg,#0b2748 0%,#08182f 42%,#071428 70%,#040b16 100%)}
-.ray{display:block;position:absolute;top:-35%;width:20vw;height:150%;
-  background:linear-gradient(180deg,rgba(130,220,255,.18),rgba(130,220,255,0) 74%);
-  filter:blur(16px);transform-origin:top center;animation:sway 15s ease-in-out infinite alternate;opacity:.8}
-@keyframes sway{from{transform:rotate(-8deg) translateX(-2vw)}to{transform:rotate(8deg) translateX(2vw)}}
-body:after{content:"";position:fixed;inset:0;z-index:99;pointer-events:none;
-  background:repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 1px,transparent 1px 3px),
-             radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.38) 100%)}
-
-.wrap{position:relative;z-index:2;max-width:1000px;margin:0 auto;
-  padding:calc(env(safe-area-inset-top,0px) + 22px) 18px calc(env(safe-area-inset-bottom,0px) + 46px)}
-
-/* top bar = the game's bar */
-.bar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
-  font-family:"Tiny5",monospace;font-size:10.5px;letter-spacing:.26em;color:var(--dim)}
-.brand{display:flex;align-items:center;gap:9px;color:var(--ink)}
-.brand b{font-family:"Tiny5",monospace;font-weight:400;font-size:12px;letter-spacing:.28em}
-.dot{width:7px;height:7px;background:var(--cyan);box-shadow:0 0 12px var(--cyan);animation:pulse 2.2s infinite}
-@keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
-.bar nav{display:flex;gap:16px;flex-wrap:wrap}
-.bar a{color:var(--dim);text-decoration:none;transition:.18s;padding:6px 0}
-.bar a:hover,.bar a:focus-visible{color:var(--cyan);outline:none}
-
-/* hero, in the same glitch-wordmark language */
-.hero{padding:clamp(26px,5vh,52px) 0 0}
-.kicker{margin:0 0 12px;font-family:"Tiny5",monospace;font-size:10.5px;letter-spacing:.34em;color:var(--pink)}
-h1.wordmark{margin:0;font-family:"Tiny5",monospace;font-weight:400;line-height:.9;letter-spacing:.02em;
-  font-size:clamp(44px,11.5vw,104px);color:#fff6ff;animation:glitch 8s steps(1) infinite;
-  text-shadow:-4px 0 0 rgba(255,79,139,.95),4px 0 0 rgba(63,211,255,.95),0 10px 34px rgba(10,40,80,.45)}
-h1.wordmark em{font-style:normal;color:var(--cyan);text-shadow:0 0 26px rgba(63,211,255,.7)}
-@keyframes glitch{
-  0%,90%,100%{text-shadow:-4px 0 0 rgba(255,79,139,.95),4px 0 0 rgba(63,211,255,.95),0 10px 34px rgba(10,40,80,.45);transform:none}
-  91%{text-shadow:-9px 0 0 rgba(255,79,139,.9),9px 0 0 rgba(63,211,255,.9);transform:translateX(2px) skewX(-1.2deg)}
-  93%{text-shadow:-2px 0 0 rgba(255,79,139,.9),2px 0 0 rgba(63,211,255,.9);transform:translateX(-3px)}
-  95%{text-shadow:-10px 0 0 rgba(255,79,139,.85),10px 0 0 rgba(63,211,255,.85);transform:translateX(1px)}
+body{
+  background:#050d18;color:var(--ink);
+  font-family:"Pixelify Sans",system-ui,sans-serif;font-size:17px;line-height:1.6;
+  min-height:100dvh;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top,0px) + 20px) 22px calc(env(safe-area-inset-bottom,0px) + 28px);
 }
-.lede{margin:18px 0 0;max-width:62ch;font-size:clamp(14.5px,1.9vw,17px);color:#a9c6e2}
-.lede b{color:var(--ink);font-weight:600}
+a{color:inherit}
 
-/* ticker */
-.ticker{margin:26px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
-  overflow:hidden;padding:9px 0;background:rgba(6,16,32,.5)}
-.ticker div{display:flex;gap:34px;white-space:nowrap;width:max-content;animation:slide 26s linear infinite;
-  font-family:"Tiny5",monospace;font-size:11px;letter-spacing:.26em;color:var(--dimmer)}
-.ticker b{color:var(--cyan);font-weight:400}
-@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dimmer)}
+.top .site{color:var(--ink)}
+.top nav{display:flex;gap:18px;flex-wrap:wrap}
+.top nav a{text-decoration:none;padding:4px 0}
+.top nav a:hover{color:var(--cyan)}
 
-/* section head — same as the game's kicker row */
-.sec{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin:34px 0 14px;
-  font-family:"Tiny5",monospace;font-size:11px;letter-spacing:.3em;color:var(--cyan)}
-.sec span{font-size:9px;letter-spacing:.22em;color:var(--dimmer);text-align:right}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  text-align:center;max-width:760px;margin:0 auto;width:100%;padding:40px 0}
+.kicker{margin:0 0 18px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--dimmer)}
+h1{margin:0;font-family:"Tiny5",monospace;font-weight:400;font-size:clamp(54px,13vw,120px);
+  line-height:.94;letter-spacing:.02em;color:#fff}
+.tagline{margin:20px 0 0;font-size:clamp(16px,2.1vw,19px);color:var(--dim);max-width:34ch}
+.tagline b{color:var(--ink);font-weight:600}
 
-/* cabinets: notched panels with corner brackets, exactly the game's card */
-.cabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
-.cab{position:relative;display:flex;flex-direction:column;gap:10px;padding:20px 20px 18px;
-  text-decoration:none;color:inherit;background:linear-gradient(180deg,rgba(14,32,60,.96),rgba(7,16,32,.97));
-  --step:9px;clip-path:var(--notch);
-  box-shadow:inset 0 0 0 1px rgba(96,158,220,.26),0 30px 70px -38px rgba(0,190,255,.7);
-  transition:transform .22s,box-shadow .22s}
-.cab:before,.cab:after{content:"";position:absolute;width:16px;height:16px;pointer-events:none;
-  border:2px solid rgba(63,211,255,.7);transition:.22s}
-.cab:before{top:7px;left:7px;border-right:0;border-bottom:0}
-.cab:after{bottom:7px;right:7px;border-left:0;border-top:0}
-.cab:hover,.cab:focus-visible{transform:translateY(-3px);outline:none;
-  box-shadow:inset 0 0 0 1px var(--cyan),0 36px 80px -36px rgba(0,200,255,.85)}
-.cab:hover:before,.cab:hover:after{border-color:#fff}
-.cabhead{display:flex;align-items:flex-start;gap:12px;justify-content:space-between}
-.num{font-family:"Tiny5",monospace;font-size:12px;letter-spacing:.14em;color:var(--dimmer);padding-top:6px}
-.cab:hover .num{color:var(--cyan)}
-.cname{font-family:"Tiny5",monospace;font-size:clamp(22px,4.6vw,32px);line-height:1;color:#dff1ff;letter-spacing:.02em}
-.cab:hover .cname{color:#fff;text-shadow:0 0 24px rgba(63,211,255,.5)}
-.tag{display:inline-block;margin-left:9px;padding:3px 7px;font-family:"Tiny5",monospace;font-size:9px;letter-spacing:.18em;
-  color:#062438;background:var(--gold);--step:3px;clip-path:var(--notch);vertical-align:middle}
-.blurb{margin:0;font-size:14.5px;color:var(--dim);line-height:1.55}
-.meta{display:flex;flex-wrap:wrap;gap:8px 14px;font-family:"Tiny5",monospace;font-size:9.5px;letter-spacing:.18em;
-  color:var(--dimmer);margin-top:2px}
-.meta .hot{color:var(--gold)}
-.go{align-self:flex-start;margin-top:6px;display:inline-flex;align-items:center;gap:9px;
-  padding:11px 18px;--step:4px;clip-path:var(--notch);background:var(--cyan);color:#062438;
-  font-family:"Tiny5",monospace;font-size:11px;letter-spacing:.24em;transition:filter .16s,transform .16s}
-.cab:hover .go{filter:brightness(1.1);transform:translateX(3px)}
+.acts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:34px 0 0}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 26px;text-decoration:none;
+  font-family:"Tiny5",monospace;font-size:15px;letter-spacing:.10em;text-transform:uppercase;
+  border:1px solid var(--line);color:var(--ink);background:#0b1b30;transition:.16s}
+.btn:hover{border-color:var(--cyan);color:#fff}
+.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#04121d;font-weight:600}
+.btn.primary:hover{filter:brightness(1.06);color:#04121d}
+.spec{margin:18px 0 0;font-size:13px;letter-spacing:.10em;text-transform:uppercase;color:var(--dimmer)}
 
-/* footer */
-.foot{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center;justify-content:space-between;
-  margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
-.ghost{display:inline-block;margin-right:10px;padding:11px 16px;font-family:"Tiny5",monospace;font-size:10.5px;letter-spacing:.22em;
-  color:var(--ink);text-decoration:none;background:rgba(10,22,44,.9);--step:4px;clip-path:var(--notch);
-  box-shadow:inset 0 0 0 1px var(--line2);transition:.18s}
-.ghost:hover{color:var(--cyan);box-shadow:inset 0 0 0 1px var(--cyan)}
-.hintrow{font-family:"Tiny5",monospace;font-size:9.5px;letter-spacing:.2em;color:var(--dimmer)}
-.hintrow kbd{font-family:"Tiny5",monospace;color:var(--cyan);padding:2px 6px;box-shadow:inset 0 0 0 1px var(--line2)}
-.footline{margin:22px 0 0;text-align:center;font-family:"Tiny5",monospace;font-size:9.5px;letter-spacing:.4em;color:var(--dimmer)}
+.rules{width:100%;max-width:760px;margin:56px auto 0;display:grid;gap:18px;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));text-align:left}
+.rules div{border-top:1px solid var(--line);padding-top:14px}
+.rules dt{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin:0 0 6px}
+.rules dd{margin:0;font-size:15px;color:var(--dim)}
 
-@media(max-width:640px){
-  .wrap{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}
-  .bar{font-size:9.5px;letter-spacing:.2em;gap:8px}
-  .brand b{font-size:11px}
-  .cabs{grid-template-columns:1fr}
-  .cab{padding:18px 16px 16px}
-  .sec span{display:none}
-  .foot{justify-content:flex-start}
+.foot{max-width:760px;margin:48px auto 0;padding-top:18px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dimmer)}
+.foot a{text-decoration:none}
+.foot a:hover{color:var(--cyan)}
+
+@media(max-width:560px){
+  body{font-size:16px;padding-left:18px;padding-right:18px}
+  h1{font-size:clamp(48px,15vw,80px)}
+  .acts{flex-direction:column;align-items:stretch}
+  .btn{justify-content:center}
 }
-@media(hover:none){.cab:hover{transform:none}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style><script src="/guard.js" defer></script></head>
 <body>
-<div class="sea">
-  <div class="ray" style="left:22%"></div>
-  <div class="ray" style="left:58%;animation-delay:-4s"></div>
-  <div class="ray" style="left:78%;animation-delay:-8s"></div>
-</div>
-
-<div class="wrap">
-  <div class="bar">
-    <div class="brand"><span class="dot"></span><b>WSCKRILLION.GITHUB.IO</b></div>
+  <div class="top">
+    <span class="site">wsckrillion.github.io</span>
     <nav>
-      <a href="/krillion/">KRILLION DEEP</a>
-      <a href="/stride/">KRILLION STRIDE</a>
-      <a href="/board/">LEADERBOARD</a>
-      <a href="/changes/">CHANGES</a>
+      <a href="/krillion/">Deep</a>
+      <a href="/stride/">Stride</a>
+      <a href="/board/">Rankings</a>
+      <a href="/changes/">Changes</a>
     </nav>
   </div>
 
-  <header class="hero">
-    <p class="kicker">WORLD SCHOLAR’S CUP · TWO QUESTION SETS</p>
-    <h1 class="wordmark">ANSWER<br><em>TO MOVE.</em></h1>
-    <p class="lede">Two practice sets built from the World Scholar’s Cup curriculum. <b>Deep</b> scores by rarity: the less common your answer, the more it is worth. <b>Stride</b> is a sequence of seven prompts where each correct answer advances the run; three incorrect or expired answers end it.</p>
-  </header>
+  <main>
+    <p class="kicker">World Scholar’s Cup</p>
+    <h1>KRILLION</h1>
+    <p class="tagline">Seven prompts a run. <b>Answers are scored by rarity</b> — the less obvious the answer, the more it is worth.</p>
 
-  <div class="ticker"><div id="tk"></div></div>
+    <div class="acts">
+      <a class="btn primary" href="/krillion/">Play Deep ▸</a>
+      <a class="btn" href="/stride/">Play Stride ▸</a>
+    </div>
+    <p class="spec">7 prompts · 25–45 seconds · no account</p>
 
-  <div class="sec">QUESTION SETS <span>FREE · NO ACCOUNT REQUIRED</span></div>
-  <main class="cabs" id="games"></main>
+    <div class="rules">
+      <div><dt>Deep</dt><dd>Type an answer. Common answers score 10, the rarest 120. Points become depth in metres.</dd></div>
+      <div><dt>Stride</dt><dd>One question at a time. Each correct answer moves the run forward 100 m; three misses end it.</dd></div>
+      <div><dt>Questions</dt><dd>Written from the World Scholar’s Cup curriculum across six subjects.</dd></div>
+    </div>
+  </main>
 
   <div class="foot">
-    <div>
-      <a class="ghost" href="/krillion/">◂ KRILLION DEEP</a>
-      <a class="ghost" href="/stride/">KRILLION STRIDE ▸</a>
-      <a class="ghost" href="/board/">RANKS</a>
-      <a class="ghost" href="/changes/">CHANGES ▸</a>
-    </div>
-    <div class="hintrow">PRESS <kbd>1</kbd> OR <kbd>2</kbd> TO OPEN A SET · <kbd>ESC</kbd> TO CLOSE</div>
+    <span>KRILLION · World Scholar’s Cup</span>
+    <span><a href="/krillion/">Deep</a> · <a href="/stride/">Stride</a> · <a href="/board/">Rankings</a> · <a href="/changes/">Changes</a></span>
   </div>
-  <p class="footline">KRILLION · WORLD SCHOLAR’S CUP</p>
-</div>
 
 <script>
-"use strict";
-const GAMES=[
-  {k:'deep', i:'01', n:'KRILLION DEEP', href:'/krillion/', tag:'',
-   b:'Seven prompts, four set lengths, typed answers. Spelling is forgiving; rare answers score highest.',
-   meta:['TYPING','WORLD SCHOLAR’S CUP','4 MODES']},
-  {k:'stride', i:'02', n:'KRILLION STRIDE', href:'/stride/', tag:'NEW',
-   b:'Seven prompts at 25 seconds each. Every correct answer advances the run; three incorrect or expired answers end it.',
-   meta:['QUESTIONS','7 PROMPTS','25S EACH']}
-];
-const $=id=>document.getElementById(id);
-
-/* ticker */
-(()=>{
-  const line=GAMES.map(m=>'<span>'+m.i+' '+m.n+'</span><b>◆</b>').join('')+
-    '<span>ANSWER TO ADVANCE</span><b>◆</b><span>MINOR SPELLING ERRORS ARE ACCEPTED</span><b>◆</b>'+
-    '<span>RARER ANSWERS SCORE HIGHER</span><b>◆</b><span>EACH CORRECT ANSWER ADDS 100 M IN STRIDE</span><b>◆</b>';
-  $('tk').innerHTML=line+line;
-})();
-
-/* cabinets */
-$('games').innerHTML=GAMES.map(m=>
-  '<a class="cab" href="'+m.href+'" data-g="'+m.k+'">'+
-    '<span class="cabhead"><span class="num">'+m.i+'</span>'+
-      '<span class="cname">'+m.n+(m.tag?'<span class="tag">'+m.tag+'</span>':'')+'</span></span>'+
-    '<p class="blurb">'+m.b+'</p>'+
-    '<span class="meta">'+m.meta.map(x=>'<span>'+x+'</span>').join('')+'</span>'+
-    '<span class="go">PLAY ▸</span>'+
-  '</a>').join('');
-
-/* personal best from the games' shared storage */
-try{
-  const best=+(localStorage.getItem('kr-best')||0);
-  if(best>0){
-    const deep=document.querySelector('[data-g="deep"] .meta');
-    if(deep)deep.insertAdjacentHTML('beforeend','<span class="hot">YOUR DEEPEST · '+(best*10).toLocaleString()+' m</span>');
-  }
-  const sbest=+(localStorage.getItem('kr-stride-best')||0);
-  if(sbest>0){
-    const st=document.querySelector('[data-g="stride"] .meta');
-    if(st)st.insertAdjacentHTML('beforeend','<span class="hot">YOUR FURTHEST · '+sbest.toLocaleString()+' m</span>');
-  }
-}catch(e){}
-
-/* keyboard teleport */
-document.addEventListener('keydown',e=>{
-  const n=parseInt(e.key,10);
-  if(n===1)location.href=GAMES[0].href;
-  if(n===2)location.href=GAMES[1].href;
+document.addEventListener('keydown',function(e){
+  if(e.key==='1')location.href='/krillion/';
+  if(e.key==='2')location.href='/stride/';
   if(e.key==='Escape')location.href='/';
 });
 </script>
