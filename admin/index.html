@@ -65,6 +65,15 @@ button:disabled{opacity:.4;cursor:not-allowed;background:#fff;color:#000}
 .qrow{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #ccc}
 #qlist{max-height:48vh;overflow:auto;padding-right:6px}
 .qrow:last-child{border-bottom:0}
+.qsel{flex:none;padding-top:1px}
+.qsel input{width:16px;height:16px;margin:0;accent-color:#000;cursor:pointer}
+#qbar{align-items:center;gap:10px;margin-top:8px}
+#qbar label.selall{display:flex;align-items:center;gap:7px;font-size:11px;letter-spacing:.08em;cursor:pointer;white-space:nowrap}
+#qbar label.selall input{width:16px;height:16px;margin:0;accent-color:#000;cursor:pointer}
+#qbar .pill{font-variant-numeric:tabular-nums}
+#qbar button{margin:0;padding:7px 12px;font-size:11px}
+#qbar button:disabled{opacity:.35;cursor:not-allowed}
+.qrow.picked{background:#f0f0f0}
 .qid{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#777;padding-top:4px;min-width:34px}
 .qbody{flex:1;min-width:0}
 .qbody .qq{font-size:16px;color:#000;word-break:break-word}
@@ -212,6 +221,12 @@ td.n{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12
     <div class="toolbar">
       <input id="search" placeholder="search questions or subjects…">
       <span class="pill" id="qcount">0</span>
+    </div>
+    <div class="toolbar" id="qbar" hidden>
+      <label class="selall"><input type="checkbox" id="selall"> SELECT ALL</label>
+      <button class="g" id="selnone">CLEAR</button>
+      <span class="pill" id="selcount">0 SELECTED</span>
+      <button class="d" id="seldel">DELETE SELECTED</button>
     </div>
     <div id="qlist" style="margin-top:6px"></div>
     <div id="qmsg" class="msg"></div>
@@ -473,6 +488,42 @@ function fmtKm(m){
   const km=m/1000;
   return (km>=1?km.toFixed(2).replace(/\.?0+$/,''):km.toFixed(2))+' KM';
 }
+const SEL=new Set();
+function updateSelBar(){
+  const bar=$('qbar');if(!bar)return;
+  bar.hidden=!canEdit();
+  if(bar.hidden){SEL.clear();return}
+  const boxes=Array.from(document.querySelectorAll('[data-check]'));
+  const vis=boxes.map(b=>Number(b.getAttribute('data-check')));
+  const all=vis.length&&vis.every(i=>SEL.has(i));
+  const some=vis.some(i=>SEL.has(i));
+  const sa=$('selall');sa.checked=!!all;sa.indeterminate=!all&&some;
+  $('selcount').textContent=SEL.size+' SELECTED';
+  $('seldel').disabled=!SEL.size;
+  $('selnone').disabled=!SEL.size;
+  $('selall').onchange=()=>{
+    const ids=Array.from(document.querySelectorAll('[data-check]')).map(b=>Number(b.getAttribute('data-check')));
+    ids.forEach(i=>{$('selall').checked?SEL.add(i):SEL.delete(i)});
+    paintPrompts();
+  };
+  $('selnone').onclick=()=>{SEL.clear();paintPrompts()};
+  $('seldel').onclick=bulkDelete;
+}
+async function bulkDelete(){
+  const ids=Array.from(SEL);
+  if(!ids.length)return;
+  if(!confirm('Delete '+ids.length+' question'+(ids.length>1?'s':'')+'?\n\nThey vanish from the library and from both games straight away.'))return;
+  const btn=$('seldel');btn.disabled=true;btn.textContent='DELETING…';
+  try{
+    const gone=await api('/rest/v1/prompts?id=in.('+ids.join(',')+')',{method:'DELETE',headers:{Prefer:'return=representation'}});
+    const n=(gone&&gone.length)||ids.length;
+    ids.forEach(i=>{const ix=PROMPTS.findIndex(x=>x.id===i);if(ix>=0)PROMPTS.splice(ix,1)});
+    SEL.clear();paintPrompts();
+    note('prompt.bulk_delete',n+' questions · #'+ids.join(', #'));
+    say('qmsg',n+' QUESTION'+(n>1?'S':'')+' DELETED','ok');
+  }catch(e){say('qmsg','BULK DELETE FAILED: '+e.message,'bad')}
+  finally{btn.textContent='DELETE SELECTED';updateSelBar()}
+}
 function paintPrompts(){
   const q=$('search').value.trim().toLowerCase();
   const rows=PROMPTS.filter(p=>!q||String(p.question).toLowerCase().includes(q)||String(p.subject).toLowerCase().includes(q));
@@ -495,12 +546,20 @@ function paintPrompts(){
         '<div class="msg" id="emsg"></div>'+
       '</div></div>';
     }
-    return '<div class="qrow"><div class="qid">#'+p.id+'</div><div class="qbody">'+
+    const cb=canEdit()?'<div class="qsel"><input type="checkbox" data-check="'+p.id+'"'+(SEL.has(p.id)?' checked':'')+'></div>':'';
+    return '<div class="qrow'+(SEL.has(p.id)?' picked':'')+'">'+cb+'<div class="qid">#'+p.id+'</div><div class="qbody">'+
       '<div class="qq">'+esc(p.question)+'</div>'+
       '<div class="qmeta">'+esc(p.subject).toUpperCase()+' · '+(p.answers||[]).length+' ANSWERS'+today+reward+'</div>'+
       '<div class="qans">'+(p.answers||[]).map(a=>esc(a)).join(' · ')+'</div>'+
     '</div>'+(canEdit()?'<button class="g" data-edit="'+p.id+'">EDIT</button><button class="d" data-del="'+p.id+'">DELETE</button>':'')+'</div>';
-  }).join('')||'<p class="hint">Nothing matches.</p>';
+  }).join('')||'<p class="hint">'+(PROMPTS.length?'Nothing matches.':'The library is empty. Add your first question with the form below.')+'</p>';
+  Array.from(document.querySelectorAll('[data-check]')).forEach(c=>c.onchange=()=>{
+    const id=Number(c.getAttribute('data-check'));
+    if(c.checked)SEL.add(id);else SEL.delete(id);
+    c.closest('.qrow').classList.toggle('picked',c.checked);
+    updateSelBar();
+  });
+  updateSelBar();
   Array.from(document.querySelectorAll('[data-del]')).forEach(b=>b.onclick=()=>delPrompt(b.getAttribute('data-del'),b));
   Array.from(document.querySelectorAll('[data-edit]')).forEach(b=>b.onclick=()=>startEdit(Number(b.getAttribute('data-edit'))));
   Array.from(document.querySelectorAll('[data-save]')).forEach(b=>b.onclick=()=>savePrompt(b.getAttribute('data-save')));
@@ -532,7 +591,7 @@ async function delPrompt(id,btn){
   btn.disabled=true;
   try{
     await api('/rest/v1/prompts?id=eq.'+id,{method:'DELETE',headers:{Prefer:'return=minimal'}});
-    PROMPTS=PROMPTS.filter(x=>String(x.id)!==String(id));paintPrompts();
+    PROMPTS=PROMPTS.filter(x=>String(x.id)!==String(id));SEL.delete(Number(id));paintPrompts();
     note('prompt.delete','#'+id+' '+(p?p.question:''));
     offerUndo(p);
   }catch(e){btn.disabled=false;say('qmsg','DELETE FAILED: '+e.message,'bad')}
