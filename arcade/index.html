@@ -1,5 +1,15 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en"><head>
+<script>/* site gate — every public page stays dark while maintenance=on (toggle lives in the control room) */
+(function(){var d=document.documentElement,K='sb_publishable_phEgvH6Jz_EfFpWZxt-C-g_cgABFXn7',U='https://ohmjscjcfcuselgcrtna.supabase.co';
+if(/^\/admin\//.test(location.pathname))return;
+d.style.visibility='hidden';
+fetch(U+'/rest/v1/app_state?select=value&key=eq.maintenance',{headers:{apikey:K},cache:'no-store'})
+ .then(function(r){return r.ok?r.json():null})
+ .then(function(a){if(a&&a[0]&&a[0].value==='off'){d.style.visibility='';return}location.replace('/maintenance.html')})
+ .catch(function(){location.replace('/maintenance.html')});
+})();</script>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#03080f">
 <title>wsckrillion.github.io</title>
