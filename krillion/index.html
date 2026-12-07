@@ -192,11 +192,25 @@ body[data-screen="reveal"] #app{justify-content:flex-start;padding-top:calc(env(
 .specrow{margin:0 0 16px;text-align:left}
 .specrow h4{margin:0 0 7px;font-family:"Tiny5",monospace;font-size:10.5px;letter-spacing:.2em;color:#4f6f91;font-weight:400;text-transform:uppercase}
 .specrow p{margin:0;font-size:13px;line-height:1.85;color:#9fbdd8;letter-spacing:.02em}
+/* level */
+.lvbox{margin:18px 0 0;padding:14px;text-align:left;background:rgba(8,18,38,.72);--step:5px;clip-path:var(--notch);box-shadow:inset 0 0 0 2px var(--line)}
+.lvtop{display:flex;align-items:baseline;gap:10px;font-family:"Tiny5",monospace;letter-spacing:.2em}
+.lvtop .lvn{font-size:14px;color:#fff}
+.lvtop .lvr{font-size:11px;color:var(--cyan);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lvtop .lvx{font-size:11px;color:var(--dim);white-space:nowrap}
+.lvbar{margin-top:10px;height:8px;background:rgba(31,58,102,.6);overflow:hidden}
+.lvbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--green));box-shadow:0 0 12px rgba(63,211,255,.55);transition:width .7s}
+.lvsub{margin:9px 0 0;font-family:"Tiny5",monospace;font-size:10px;letter-spacing:.2em;color:var(--dim);line-height:1.8}
+.lvsub b{color:var(--cyan);font-weight:400}
+.lvup{margin:12px 0 0;font-family:"Tiny5",monospace;font-size:13px;letter-spacing:.22em;color:var(--green);animation:lvpulse .9s ease-in-out 3}
+@keyframes lvpulse{0%,100%{opacity:1}50%{opacity:.22}}
 /* forms + board */
 label.f{display:block;margin-top:14px;font-family:"Tiny5",monospace;font-size:10px;letter-spacing:.3em;color:var(--dim);text-align:left}
 .inp{width:100%;margin-top:7px;font-family:"Pixelify Sans",system-ui,sans-serif;font-size:15px;padding:13px;
   color:var(--ink);background:#0a1529;border:0;outline:none;--step:4px;clip-path:var(--notch);box-shadow:inset 0 0 0 2px var(--line)}
 .inp:focus{box-shadow:inset 0 0 0 2px var(--cyan)}
+.lbrow .nm .lvt{font-family:"Tiny5",monospace;font-size:9.5px;letter-spacing:.14em;color:var(--cyan);
+  margin-right:8px;padding:2px 5px;box-shadow:inset 0 0 0 1px rgba(63,211,255,.45);vertical-align:1px}
 .lbrow{display:flex;gap:12px;align-items:baseline;padding:11px 0;border-bottom:2px solid rgba(31,58,102,.55);font-size:16px}
 .lbrow .rank{width:30px;font-family:"Tiny5",monospace;font-size:12px;letter-spacing:.14em;color:#4f6f91}
 .lbrow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -646,6 +660,7 @@ function viewResult(){
     '<div class="big-score">'+depthOf(S.score).toLocaleString()+'<span>m</span></div>'+
     '<p class="secline"><span class="badge">'+rankName(S.score)+'</span></p>'+
     '<p class="secline">'+S.score+' points · DEEPER THAN '+pct+'% OF THE KRILLION</p>'+
+    '<div id="lvl"></div>'+
     (best===S.score&&S.score>0?'<p class="secline" style="color:#8ee6a4">NEW PERSONAL BEST</p>':'')+
     '<ul class="log">'+rows+'</ul>'+
     '<details class="allspec"><summary>▸ EVERY ANSWER ON THE LIST</summary><div class="wrap">'+spec+'</div></details>'+
@@ -659,7 +674,7 @@ function viewBoard(){
   const list=rows.slice(0,100).map((r,i)=>{
     const mine=USER&&String(r.name).toLowerCase()===String(USER).toLowerCase();
     return '<div class="lbrow'+(mine?' me':'')+'"><span class="rank">'+(i+1)+'</span>'+
-      '<span class="nm">'+esc(r.name)+'</span><span class="sc">'+(+r.score).toLocaleString()+(r.mode==='time'?' pts':' m')+'</span></div>';
+      '<span class="nm">'+(RK[String(r.name||'').toLowerCase()]?'<span class="lvt">LV '+RK[String(r.name||'').toLowerCase()].level+'</span>':'')+esc(r.name)+'</span><span class="sc">'+(+r.score).toLocaleString()+(r.mode==='time'?' pts':' m')+'</span></div>';
   }).join('')||'<p class="secline">No dives yet — be the first.</p>';
   return '<div class="screen">'+
     '<p class="kicker">Season one · Deep only</p>'+
@@ -703,6 +718,7 @@ function render(){
   else if(S.scr==='result')app.innerHTML=viewResult();
   else if(S.scr==='board')app.innerHTML=viewBoard();
   hud(); bind();
+  if(S.scr==='result')paintLvl();
 }
 function bind(){
   const b=$('begin'); if(b)b.onclick=beginDive;
@@ -794,8 +810,13 @@ const rpc=(fn,args)=>fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',
    if(!r.ok){const m=(j&&(j.message||j.hint||j.error_description||j.error))||'Something went wrong.';throw new Error(m)}
    if(j&&j.ok===false)throw new Error(j.error||'That did not work - try again.');
    return j});
+const RK={};
 function loadBoard(cb){sbGet('scores?select=name,score,mode&mode=eq.dive&order=score.desc&limit=500')
-  .then(r=>{LB=Array.isArray(r)?r:[];if(cb)cb()})
+  .then(r=>{LB=Array.isArray(r)?r:[];if(cb)cb();
+    return rpc('public_ranks',{p_limit:500}).then(list=>{
+      (Array.isArray(list)?list:[]).forEach(p=>{RK[String(p.username).toLowerCase()]=p});
+      if(cb)cb();
+    })})
   .catch(()=>{LB=[];if(cb)cb()})}
 function saveAuth(j){TOKEN=j.token;USER=j.username;
   try{localStorage.setItem('kr-token',TOKEN);localStorage.setItem('kr-user',USER)}catch(e){}}
@@ -834,12 +855,43 @@ function postScore(mode,silent){
   if(!TOKEN){if(!silent)paintAccount(mode);return}
   const m=$('amsg'); if(m&&!silent){m.textContent='Posting…';m.className='msg'}
   rpc('kr_submit_score',{p_token:TOKEN,p_score:Math.min(9999,depthOf(S.score)),p_mode:mode||'dive'})
-   .then(()=>{if(m){m.textContent='Posted to the leaderboard.';m.className='msg ok'}
+   .then(j=>{if(j&&j.xp!=null)levelUp(j);
+     if(m){m.textContent='Posted to the leaderboard.';m.className='msg ok'}
      loadBoard(()=>{if(S.scr==='board')render()}); if(!silent)toast('SCORE POSTED')})
    .catch(e=>{
      if(/sign in again|expired/i.test(e.message)){dropAuth();paintAccount(mode);return}
      if(m&&!silent){m.textContent=e.message;m.className='msg'}
    });
+}
+
+/* ------------ levels ------------ */
+let LV=null;try{LV=JSON.parse(localStorage.getItem('kr-lvl')||'null')}catch(e){}
+let JUST_UP=null,LASTGAIN=0;
+function lvSave(j){
+  LV={xp:+j.xp||0,level:+j.level||1,rank:j.rank||'',cur:+j.cur||0,next:+j.next||0,next_rank:j.next_rank||''};
+  try{localStorage.setItem('kr-lvl',JSON.stringify(LV))}catch(e){}
+}
+function levelUp(j){
+  lvSave(j); LASTGAIN=+j.gained||0;
+  if(j.leveled)JUST_UP={lvl:+j.level,rank:j.rank||''};
+  if(S.scr==='result')render();
+  if(j.leveled){[0,150,300].forEach((d,i)=>setTimeout(()=>beep(520+i*230,.22,.07),d))}
+}
+function paintLvl(){
+  const box=$('lvl'); if(!box)return;
+  if(!LV){box.innerHTML='<p class="secline">NO XP BANKED YET · SIGN IN AND POST A RUN TO START LEVELING</p>';return}
+  const cur=+LV.cur||0,nx=+LV.next||0,xp=+LV.xp||0;
+  const pct=nx>cur?Math.max(0,Math.min(100,Math.round((xp-cur)/(nx-cur)*100))):100;
+  const left=nx>cur?nx-xp:0;
+  const gain=LASTGAIN?'<b>+'+LASTGAIN+' XP</b> THIS RUN · ':'';
+  box.innerHTML='<div class="lvbox">'+
+    '<div class="lvtop"><span class="lvn">LV '+String(LV.level).padStart(2,'0')+'</span>'+
+    '<span class="lvr">'+esc(LV.rank||'')+'</span><span class="lvx">'+xp.toLocaleString()+' XP</span></div>'+
+    '<div class="lvbar"><i style="width:'+pct+'%"></i></div>'+
+    '<p class="lvsub">'+gain+(left?'<b>'+left.toLocaleString()+' XP</b> TO '+esc(LV.next_rank||'THE NEXT RANK'):'TOP RANK REACHED')+'</p>'+
+    (JUST_UP?'<p class="lvup">LEVEL UP · LV '+JUST_UP.lvl+' '+esc(JUST_UP.rank)+'</p>':'')+
+  '</div>';
+  JUST_UP=null; LASTGAIN=0;
 }
 
 /* ------------ boot ------------ */
