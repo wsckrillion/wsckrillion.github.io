@@ -16,12 +16,12 @@ if(!ok)location.replace('/maintenance.html?t='+(+new Date())+'&from='+encodeURIC
 <title>wsckrillion.github.io</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="KRILLION">
-<meta property="og:title" content="Answer to move · KRILLION">
-<meta property="og:description" content="Two cabinets, one rule: you only move by getting questions right. Sink the diver in DEEP, walk him down the trench in STRIDE.">
+<meta property="og:title" content="KRILLION · World Scholar’s Cup question sets">
+<meta property="og:description" content="Two World Scholar’s Cup question sets. In Deep, rarer answers score more. In Stride, each correct answer advances the run.">
 <meta property="og:url" content="https://wsckrillion.github.io/">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Answer to move · KRILLION">
-<meta name="twitter:description" content="World Scholar’s Cup questions. Answer right, move further. Free, no sign-up.">
+<meta name="twitter:title" content="KRILLION · World Scholar’s Cup question sets">
+<meta name="twitter:description" content="World Scholar’s Cup practice sets. Free, no sign-up.">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Tiny5&family=Pixelify+Sans:wght@400;500;600&display=swap');
 :root{
@@ -164,24 +164,24 @@ h1.wordmark em{font-style:normal;color:var(--cyan);text-shadow:0 0 26px rgba(63,
   </div>
 
   <header class="hero">
-    <p class="kicker">WORLD SCHOLAR’S CUP · TWO CABINETS · ONE RULE</p>
+    <p class="kicker">WORLD SCHOLAR’S CUP · TWO QUESTION SETS</p>
     <h1 class="wordmark">ANSWER<br><em>TO MOVE.</em></h1>
-    <p class="lede">Two cabinets, one rule: <b>you only move by getting questions right.</b> <b>Deep</b> sinks you with rare answers — the deeper the name, the more it's worth. <b>Stride</b> walks a diver down the trench, one correct answer at a time, with three lamps between him and the dark.</p>
+    <p class="lede">Two practice sets built from the World Scholar’s Cup curriculum. <b>Deep</b> scores by rarity: the less common your answer, the more it is worth. <b>Stride</b> is a sequence of seven prompts where each correct answer advances the run; three incorrect or expired answers end it.</p>
   </header>
 
   <div class="ticker"><div id="tk"></div></div>
 
-  <div class="sec">CABINETS <span>OPEN TO EVERYONE · NO SIGN UP TO PLAY</span></div>
+  <div class="sec">QUESTION SETS <span>FREE · NO ACCOUNT REQUIRED</span></div>
   <main class="cabs" id="games"></main>
 
   <div class="foot">
     <div>
-      <a class="ghost" href="/krillion/">◂ BACK TO THE BOAT</a>
+      <a class="ghost" href="/krillion/">◂ KRILLION DEEP</a>
       <a class="ghost" href="/stride/">KRILLION STRIDE ▸</a>
       <a class="ghost" href="/board/">RANKS</a>
       <a class="ghost" href="/changes/">CHANGES ▸</a>
     </div>
-    <div class="hintrow">PRESS <kbd>1</kbd> OR <kbd>2</kbd> TO PICK A GAME · <kbd>ESC</kbd> TO STAY PUT</div>
+    <div class="hintrow">PRESS <kbd>1</kbd> OR <kbd>2</kbd> TO OPEN A SET · <kbd>ESC</kbd> TO CLOSE</div>
   </div>
   <p class="footline">KRILLION · WORLD SCHOLAR’S CUP</p>
 </div>
@@ -190,10 +190,10 @@ h1.wordmark em{font-style:normal;color:var(--cyan);text-shadow:0 0 26px rgba(63,
 "use strict";
 const GAMES=[
   {k:'deep', i:'01', n:'KRILLION DEEP', href:'/krillion/', tag:'',
-   b:'The question game. Seven prompts, pick a tempo, type an answer — spelling is forgiven, and the deepest answers score most.',
+   b:'Seven prompts, four set lengths, typed answers. Spelling is forgiving; rare answers score highest.',
    meta:['TYPING','WORLD SCHOLAR’S CUP','4 MODES']},
   {k:'stride', i:'02', n:'KRILLION STRIDE', href:'/stride/', tag:'NEW',
-   b:'The walking game. Seven prompts, twenty-five seconds each — every correct answer walks the diver further down the trench. Three wrong, or three slow, and the lamps go out.',
+   b:'Seven prompts at 25 seconds each. Every correct answer advances the run; three incorrect or expired answers end it.',
    meta:['QUESTIONS','7 PROMPTS','25S EACH']}
 ];
 const $=id=>document.getElementById(id);
@@ -201,8 +201,8 @@ const $=id=>document.getElementById(id);
 /* ticker */
 (()=>{
   const line=GAMES.map(m=>'<span>'+m.i+' '+m.n+'</span><b>◆</b>').join('')+
-    '<span>EVERY GAME IS ANSWER-TO-MOVE</span><b>◆</b><span>SPELLING DOES NOT HAVE TO BE PERFECT</span><b>◆</b>'+
-    '<span>RARER ANSWERS SINK DEEPER</span><b>◆</b><span>RIGHT ANSWER = 100 METRES IN STRIDE</span><b>◆</b>';
+    '<span>ANSWER TO ADVANCE</span><b>◆</b><span>MINOR SPELLING ERRORS ARE ACCEPTED</span><b>◆</b>'+
+    '<span>RARER ANSWERS SCORE HIGHER</span><b>◆</b><span>EACH CORRECT ANSWER ADDS 100 M IN STRIDE</span><b>◆</b>';
   $('tk').innerHTML=line+line;
 })();
 
