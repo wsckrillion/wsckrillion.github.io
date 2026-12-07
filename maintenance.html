@@ -141,6 +141,7 @@ body.soon .grid{
 body.soon .scan{
   background:linear-gradient(180deg,rgba(255,207,74,0),rgba(255,207,74,.08) 45%,rgba(255,207,74,.18) 50%,rgba(255,207,74,.08) 55%,rgba(255,207,74,0));
 }
+.soon h1{font-size:clamp(32px,8.2vw,104px);letter-spacing:-.05em}
 body.soon::before{
   background:
     radial-gradient(30% 26% at 50% 38%,rgba(255,190,60,.18),rgba(255,190,60,0) 72%),
@@ -158,7 +159,7 @@ body.boot #wordWrap{opacity:0}
 <span class="scan" aria-hidden="true"></span>
 <span class="sweep" aria-hidden="true"></span>
 <div id="wordWrap">
-  <div id="sf"><h1><b class="a">OPENING</b><b class="b" data-t="SOON">SOON</b></h1></div>
+  <div id="sf"><h1><b class="a">COMING</b><b class="b" data-t="THIS SPRING">THIS SPRING</b></h1></div>
   <h1 id="hDown"><b class="a">DOWN FOR</b><b class="b" data-t="MAINTENANCE">MAINTENANCE</b></h1>
 </div>
 <div id="launchWrap" style="display:none;position:absolute;left:0;right:0;bottom:9vh;z-index:5">
@@ -179,7 +180,7 @@ body.boot #wordWrap{opacity:0}
     if(shown&&mode==='down')return; shown=true;
     document.body.classList.remove('boot');
     document.body.classList.toggle('soon',mode==='soon');
-    document.title=mode==='soon'?'Opening soon':'Down for maintenance';
+    document.title=mode==='soon'?'Coming this spring':'Down for maintenance';
     if(mode==='soon'){
       if(dateStr){
         var t=Date.parse(dateStr);
