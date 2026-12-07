@@ -74,6 +74,10 @@ button:disabled{opacity:.4;cursor:not-allowed;background:#fff;color:#000}
 #qbar button{margin:0;padding:7px 12px;font-size:11px}
 #qbar button:disabled{opacity:.35;cursor:not-allowed}
 .qrow.picked{background:#f0f0f0}
+.mo{padding:6px 10px;font-size:10px;letter-spacing:.08em;border:1px solid #000;background:#fff;color:#000;cursor:pointer;font-weight:600}
+.mo.on{background:#000;color:#fff}
+#qmodes,#eemodes{gap:6px;margin-top:4px}
+#eemodes .mo{padding:5px 8px;font-size:9px}
 .qid{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#777;padding-top:4px;min-width:34px}
 .qbody{flex:1;min-width:0}
 .qbody .qq{font-size:16px;color:#000;word-break:break-word}
@@ -296,7 +300,20 @@ td.n{white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:12
       <option>Literature</option><option>Arts</option><option>Special Area</option>
     </select>
     <label>Question</label><input id="q" placeholder="Name a …" autocomplete="off">
-    <label>Answers — one per line, or paste them comma-separated · most common first · “alias1|alias2” · min 5</label>
+    <div class="grid2">
+      <div>
+        <label>How they answer it</label>
+        <select id="qt">
+          <option value="list">LIST · they type as many answers as they can</option>
+          <option value="choice">MULTIPLE CHOICE · they pick one option</option>
+        </select>
+      </div>
+      <div>
+        <label>Runs that show it · none ticked = every mode</label>
+        <div class="toolbar" id="qmodes"></div>
+      </div>
+    </div>
+    <label id="anslab">Answers — one per line, or paste them comma-separated · most common first · “alias1|alias2” · min 5</label>
     <textarea id="ans" placeholder="China&#10;India&#10;…&#10;Nauru"></textarea>
     <div id="ansbar"><span id="ansinfo">0 ANSWERS</span><span id="anstier"></span></div>
     <div class="grid2">
@@ -534,7 +551,7 @@ async function toggleCycle(){
 
 async function loadPrompts(){
   try{
-    const rows=await api('/rest/v1/prompts?select=id,subject,question,answers,play_date,points,metres&order=id');
+    const rows=await api('/rest/v1/prompts?select=id,subject,question,answers,play_date,points,metres,qtype,modes&order=id');
     PROMPTS=Array.isArray(rows)?rows:[];
     paintPrompts();
   }catch(e){say('qmsg','COULD NOT LOAD QUESTIONS: '+e.message,'bad')}
@@ -592,11 +609,20 @@ function paintPrompts(){
   $('qlist').innerHTML=rows.map(p=>{
     const today=p.play_date?' <span class="today">· IN TODAY’S SET</span>':'';
     const reward=(p.metres?' · '+fmtKm(p.metres):'')+(p.points?' · '+p.points+' PTS':'');
+    const kind=(p.qtype==='choice'?' · MULTIPLE CHOICE':'');
+    const mds=(p.modes&&p.modes.length?' · '+p.modes.join(' / ').toUpperCase():'');
     if(EDIT_ID===p.id){
       return '<div class="qrow editing"><div class="qid">#'+p.id+'</div><div class="qbody">'+
         '<label class="lbl">QUESTION</label>'+
         '<input id="eq" value="'+esc(p.question)+'">'+
-        '<label class="lbl">ANSWERS — one per line, most likely first</label>'+
+        '<div class="grid2">'+
+          '<div><label class="lbl">HOW THEY ANSWER IT</label><select id="eet">'+
+            '<option value="list"'+(p.qtype==='choice'?'':' selected')+'>LIST · type as many as they can</option>'+
+            '<option value="choice"'+(p.qtype==='choice'?' selected':'')+'>MULTIPLE CHOICE · pick one</option>'+
+          '</select></div>'+
+          '<div><label class="lbl">RUNS · NONE TICKED = EVERY MODE</label><div class="toolbar" id="eemodes"></div></div>'+
+        '</div>'+
+        '<label class="lbl" id="eelab">'+(p.qtype==='choice'?'OPTIONS — FIRST ONE IS CORRECT':'ANSWERS — one per line, most likely first')+'</label>'+
         '<textarea id="ea">'+esc((p.answers||[]).join('\n'))+'</textarea>'+
         '<div class="grid2">'+
           '<div><label class="lbl">KILOMETRES · BLANK = GLOBAL</label><input id="ekm" type="number" min="0" max="10" step="0.1" value="'+(p.metres?(p.metres/1000):'')+'"></div>'+
@@ -610,7 +636,7 @@ function paintPrompts(){
     const cb=canEdit()?'<div class="qsel"><input type="checkbox" data-check="'+p.id+'"'+(SEL.has(p.id)?' checked':'')+'></div>':'';
     return '<div class="qrow'+(SEL.has(p.id)?' picked':'')+'">'+cb+'<div class="qid">#'+p.id+'</div><div class="qbody">'+
       '<div class="qq">'+esc(p.question)+'</div>'+
-      '<div class="qmeta">'+esc(p.subject).toUpperCase()+' · '+(p.answers||[]).length+' ANSWERS'+today+reward+'</div>'+
+      '<div class="qmeta">'+esc(p.subject).toUpperCase()+' · '+(p.answers||[]).length+((p.qtype==='choice')?' OPTIONS':' ANSWERS')+kind+today+reward+mds+'</div>'+
       '<div class="qans">'+(p.answers||[]).map(a=>esc(a)).join(' · ')+'</div>'+
     '</div>'+(canEdit()?'<button class="g" data-edit="'+p.id+'">EDIT</button><button class="d" data-del="'+p.id+'">DELETE</button>':'')+'</div>';
   }).join('')||'<p class="hint">'+(PROMPTS.length?'Nothing matches.':'The library is empty. Add your first question with the form below.')+'</p>';
@@ -624,6 +650,13 @@ function paintPrompts(){
   Array.from(document.querySelectorAll('[data-del]')).forEach(b=>b.onclick=()=>delPrompt(b.getAttribute('data-del'),b));
   Array.from(document.querySelectorAll('[data-edit]')).forEach(b=>b.onclick=()=>startEdit(Number(b.getAttribute('data-edit'))));
   Array.from(document.querySelectorAll('[data-save]')).forEach(b=>b.onclick=()=>savePrompt(b.getAttribute('data-save')));
+  fillModes(document.getElementById('eemodes'),(PROMPTS.find(x=>x.id===EDIT_ID)||{}).modes);
+  const eet=document.getElementById('eet');
+  if(eet)eet.onchange=function(){
+    const c=eet.value==='choice';
+    const lab=document.getElementById('eelab');
+    if(lab)lab.textContent=c?'OPTIONS — FIRST ONE IS CORRECT':'ANSWERS — one per line, most likely first';
+  };
   const cb=document.querySelector('[data-cancel]');if(cb)cb.onclick=cancelEdit;
   const ed=$('ea');if(ed)ed.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();savePrompt(EDIT_ID)}});
 }
@@ -639,7 +672,7 @@ function offerUndo(p){
     try{
       const r=await fetch(SB_URL+'/rest/v1/prompts',{method:'POST',
         headers:authH({'Content-Type':'application/json',Prefer:'return=minimal'}),
-        body:JSON.stringify({subject:p.subject,question:p.question,answers:p.answers,play_date:p.play_date,metres:p.metres,points:p.points})});
+        body:JSON.stringify({subject:p.subject,question:p.question,answers:p.answers,play_date:p.play_date,metres:p.metres,points:p.points,qtype:p.qtype||'list',modes:p.modes||null})});
       if(!r.ok)throw new Error((await r.text()).slice(0,140));
       say('qmsg','RESTORED.','ok');loadPrompts();
     }catch(e){say('qmsg','RESTORE FAILED: '+e.message,'bad')}
@@ -682,11 +715,26 @@ function parseAns(){
   });
   return {list:out,dups:dup};
 }
+const MODE_KEYS=[['classic','CLASSIC DIVE'],['blitz','BLITZ'],['marathon','MARATHON'],['zen','ZEN'],['stride','STRIDE']];
+function fillModes(el,sel){
+  if(!el)return;
+  el.innerHTML=MODE_KEYS.map(function(m){
+    return '<button type="button" class="g mo'+((sel||[]).indexOf(m[0])>=0?' on':'')+'" data-m="'+m[0]+'">'+m[1]+'</button>';
+  }).join('');
+  Array.from(el.children).forEach(function(b){b.onclick=function(){b.classList.toggle('on')}});
+}
+function readModes(el){
+  if(!el)return null;
+  const out=Array.from(el.querySelectorAll('.mo.on')).map(function(b){return b.dataset.m});
+  return out.length?out:null;
+}
 function paintAdd(){
   const q=$('q').value.trim(), {list,dups}=parseAns(), n=list.length;
   const info=$('ansinfo');
-  info.textContent=n+(n===1?' ANSWER':' ANSWERS')+(dups?' · '+dups+' DUPLICATE'+(dups>1?'S':'')+' REMOVED':'');
-  info.className=n>=5?'':'low';
+  const choice=$('qt').value==='choice';
+  const min=choice?2:5, max=choice?6:999;
+  info.textContent=n+(choice?(n===1?' OPTION':' OPTIONS'):(n===1?' ANSWER':' ANSWERS'))+(dups?' · '+dups+' DUPLICATE'+(dups>1?'S':'')+' REMOVED':'');
+  info.className=(n>=min&&n<=max)?'':'low';
   const PS=[10,15,30,60,90,120];
   let prev='';
   if(n>=2){
@@ -697,11 +745,13 @@ function paintAdd(){
     }
     prev=Object.keys(c).map(k=>'<b style="color:'+SUB_HEX[k]+'">'+c[k]+'×'+PS[k]+'</b>').join(' · ');
   }
-  $('anstier').innerHTML=prev||'';
-  const ok=q.length>2&&n>=5;
+  $('anstier').innerHTML=choice?(n?'<b>OPTION 1 IS THE CORRECT ONE</b>':''):(prev||'');
+  const ok=q.length>2&&n>=min&&n<=max;
   $('add').disabled=!ok;
   $('addhint').textContent=ok?'⌘ / Ctrl + Enter  ·  STAYS READY FOR THE NEXT ONE'
-    :(n<5&&n>0?'NEED '+(5-n)+' MORE ANSWER'+((5-n)>1?'S':''):'QUESTION + 5 ANSWERS');
+    :(n<min&&n>0?'NEED '+(min-n)+' MORE OPTION'+((min-n)>1?'S':'')
+      :(n>max?'ONLY '+max+' OPTIONS ALLOWED'
+      :'QUESTION + '+(choice?'2–6 OPTIONS':'5 ANSWERS')));
 }
 function growAns(){
   const t=$('ans');t.style.height='auto';
@@ -714,6 +764,15 @@ function growAns(){
   let last='Social Studies';try{last=localStorage.getItem('kr-subj')||last}catch(e){}
   if(SUBJECTS.indexOf(last)>=0)$('subj').value=last;
   paintSubj();paintAdd();
+  fillModes($('qmodes'),[]);
+  $('qt').addEventListener('change',function(){
+    const c=$('qt').value==='choice';
+    $('anslab').textContent=c
+      ?'Options — one per line · the FIRST one is the correct answer · 2 to 6 options'
+      :'Answers — one per line, or paste them comma-separated · most common first · “alias1|alias2” · min 5';
+    $('ans').placeholder=c?'Correct option\nWrong option\nWrong option':'China\nIndia\n…\nNauru';
+    paintAdd();
+  });
   $('q').addEventListener('input',paintAdd);
   $('ans').addEventListener('input',()=>{paintAdd();growAns()});
   $('ans').addEventListener('paste',()=>setTimeout(()=>{paintAdd();growAns()},0));
@@ -725,8 +784,10 @@ function growAns(){
 async function addQuestion(){
   if($('add').disabled)return;
   const subject=$('subj').value,q=$('q').value.trim(),{list:answers}=parseAns();
+  const qtype=$('qt').value==='choice'?'choice':'list', modes=readModes($('qmodes'));
   if(q.length<3){say('amsg','THE QUESTION IS TOO SHORT.','bad');return}
   if(!answers.length){say('amsg','ADD AT LEAST ONE ANSWER.','bad');return}
+  if(qtype==='choice'&&(answers.length<2||answers.length>6)){say('amsg','A MULTIPLE-CHOICE QUESTION NEEDS 2–6 OPTIONS.','bad');return}
   const kmRaw=($('qkm')&&$('qkm').value.trim())||'',ptsRaw=($('qpts')&&$('qpts').value.trim())||'';
   const km=kmRaw===''?null:Number(kmRaw),pts=ptsRaw===''?null:Number(ptsRaw);
   if(km!==null&&(!isFinite(km)||km<0||km>10)){say('amsg','KILOMETRES MUST BE BETWEEN 0 AND 10.','bad');return}
@@ -738,7 +799,7 @@ async function addQuestion(){
   try{
     const r=await fetch(SB_URL+'/rest/v1/prompts',{method:'POST',
       headers:authH({'Content-Type':'application/json',Prefer:'return=minimal'}),
-      body:JSON.stringify({subject:subject,question:q,answers:answers,metres:metres,points:pts})});
+      body:JSON.stringify({subject:subject,question:q,answers:answers,metres:metres,points:pts,qtype:qtype,modes:modes})});
     if(!r.ok){const t=await r.text();throw new Error(t.slice(0,160))}
     $('q').value='';$('ans').value='';$('ans').style.height='';if($('qkm'))$('qkm').value='';if($('qpts'))$('qpts').value='';paintAdd();
     say('amsg','ADDED “'+q+'” · '+answers.length+' ANSWERS. SUBJECT KEPT — TYPE THE NEXT ONE.','ok');
@@ -964,6 +1025,9 @@ async function savePrompt(id){
   const answers=$('ea').value.split(/[\n;]+/).map(x=>x.trim()).filter(Boolean);
   if(q.length<3){say('emsg','THE QUESTION IS TOO SHORT.','bad');return}
   if(answers.length<2){say('emsg','KEEP AT LEAST 2 ANSWERS.','bad');return}
+  const qtype=($('eet')&&$('eet').value)==='choice'?'choice':'list';
+  const modes=readModes($('eemodes'));
+  if(qtype==='choice'&&(answers.length<2||answers.length>6)){say('emsg','A MULTIPLE-CHOICE QUESTION NEEDS 2–6 OPTIONS.','bad');return}
   const kmRaw=$('ekm').value.trim(),ptsRaw=$('epts').value.trim();
   const km=kmRaw===''?null:Number(kmRaw),pts=ptsRaw===''?null:Number(ptsRaw);
   if(km!==null&&(!isFinite(km)||km<0||km>10)){say('emsg','KILOMETRES MUST BE BETWEEN 0 AND 10.','bad');return}
@@ -971,7 +1035,7 @@ async function savePrompt(id){
   const metres=km===null?null:Math.round(km*1000);
   say('emsg','SAVING…');
   try{
-    await api('/rest/v1/prompts?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({question:q,answers:answers,metres:metres,points:pts})});
+    await api('/rest/v1/prompts?id=eq.'+id,{method:'PATCH',headers:{Prefer:'return=minimal'},body:JSON.stringify({question:q,answers:answers,metres:metres,points:pts,qtype:qtype,modes:modes})});
     EDIT_ID=null;
     say('qmsg','SAVED #'+id+' · '+answers.length+' ANSWERS.','ok');
     note('prompt.update','#'+id+' '+q);
