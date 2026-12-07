@@ -377,17 +377,17 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 
 /* ------------ tiers ------------ */
 const TIERS=[
- {k:'plankton',n:'PLANKTON',p:10,c:'var(--p10)',hex:'#6fd7ff'},
- {k:'clever',  n:'TOO CLEVER',p:15,c:'var(--p15)',hex:'#8ee6a4'},
- {k:'schooler',n:'SCHOOLER',p:30,c:'var(--p30)',hex:'#ffe082'},
- {k:'rare',    n:'RARE',p:60,c:'var(--p60)',hex:'#ffab6b'},
- {k:'deep',    n:'DEEP CUT',p:90,c:'var(--p90)',hex:'#ff7a7a'},
- {k:'krillion',n:'ONE IN A KRILLION',p:120,c:'var(--p120)',hex:'#d9a7ff'}
+ {k:'plankton',n:'COMMON',p:10,c:'var(--p10)',hex:'#6fd7ff'},
+ {k:'clever',  n:'UNCOMMON',p:15,c:'var(--p15)',hex:'#8ee6a4'},
+ {k:'schooler',n:'RARE',p:30,c:'var(--p30)',hex:'#ffe082'},
+ {k:'rare',    n:'VERY RARE',p:60,c:'var(--p60)',hex:'#ffab6b'},
+ {k:'deep',    n:'ULTRA RARE',p:90,c:'var(--p90)',hex:'#ff7a7a'},
+ {k:'krillion',n:'MAXIMUM',p:120,c:'var(--p120)',hex:'#d9a7ff'}
 ];
 const tierOf=(i,L)=>{const x=L<2?1:i/(L-1);return x<.30?0:x<.50?1:x<.70?2:x<.85?3:x<.95?4:5};
 const MODES={
   classic :{name:'CLASSIC DIVE',secs:30,n:7 ,timed:true ,blurb:'seven prompts · thirty seconds each'},
-  blitz   :{name:'BLITZ',      secs:14,n:7 ,timed:true ,blurb:'seven prompts · fourteen seconds · no second thoughts'},
+  blitz   :{name:'BLITZ',      secs:14,n:7 ,timed:true ,blurb:'seven prompts · fourteen seconds'},
   marathon:{name:'MARATHON',   secs:45,n:14,timed:true ,blurb:'fourteen prompts · forty-five seconds each'},
   zen     :{name:'ZEN',        secs:0 ,n:7 ,timed:false,blurb:'no clock · think it through'}
 };
@@ -663,13 +663,13 @@ function viewResult(){
     '<p class="kicker">DIVE #'+dives+' COMPLETE</p>'+
     '<div class="big-score">'+depthOf(S.score).toLocaleString()+'<span>m</span></div>'+
     '<p class="secline"><span class="badge">'+rankName(S.score)+'</span></p>'+
-    '<p class="secline">'+S.score+' points · DEEPER THAN '+pct+'% OF THE KRILLION</p>'+
+    '<p class="secline">'+S.score+' points · DEEPER THAN '+pct+'% OF RUNS</p>'+
     '<div id="lvl"></div>'+
     (best===S.score&&S.score>0?'<p class="secline" style="color:#8ee6a4">NEW PERSONAL BEST</p>':'')+
     '<ul class="log">'+rows+'</ul>'+
     '<details class="allspec"><summary>▸ EVERY ANSWER ON THE LIST</summary><div class="wrap">'+spec+'</div></details>'+
     '<div id="acct"></div>'+
-    '<div class="btnrow"><button class="btn" id="again">DIVE AGAIN</button><button class="btn" id="share">SHARE</button><button class="btn ghost" id="boat" style="flex:0 0 40%">BOAT</button></div>'+
+    '<div class="btnrow"><button class="btn" id="again">DIVE AGAIN</button><button class="btn" id="share">SHARE</button><button class="btn ghost" id="boat" style="flex:0 0 40%">MENU</button></div>'+
   '</div>';
 }
 function viewBoard(){
@@ -690,7 +690,7 @@ function viewBoard(){
       '<a class="btn ghost" href="/stride/" style="flex:1 1 44%">STRIDE BOARD ▸</a>'+
       '<a class="btn ghost" href="/board/" style="flex:1 1 44%">ALL BOARDS ▸</a>'+
     '</div>'+
-    '<button class="btn ghost" id="boat" style="margin-top:10px">BACK TO THE BOAT</button>'+
+    '<button class="btn ghost" id="boat" style="margin-top:10px">BACK</button>'+
   '</div>';
 }
 async function shareResult(){
@@ -710,7 +710,7 @@ async function shareResult(){
   }
 }
 function rankName(s){const p=s/MAXPTS;
-  return p>=.9?'SURFACE LEGEND':p>=.7?'DEEP DIVER':p>=.5?'SCHOOLER':p>=.3?'SWIMMER':p>0?'PLANKTON':'DRY DOCK'}
+  return p>=.9?'TOP 10%':p>=.7?'TOP 30%':p>=.5?'TOP 50%':p>=.3?'TOP 70%':p>0?'ALL RUNS':'NO RUN'}
 
 /* ------------ render dispatch ------------ */
 function render(){
