@@ -408,6 +408,19 @@ body{counter-reset:card}
   </div>
 
 
+  <div class="card" id="wlcard">
+    <h2>LAUNCH LIST <a href="/maintenance.html" target="_blank" rel="noopener" style="float:right;font-size:10px;letter-spacing:.14em;font-weight:600;color:#000;text-decoration:none;border-bottom:1px solid #000;padding-bottom:1px">THE PAGE ↗</a></h2>
+    <p class="hint">Everyone who asked to be told when the site opens, straight off the coming-soon page. One row per address, duplicates folded, six per hour per IP. Copy them into your mailer when the gate comes down.</p>
+    <div class="toolbar">
+      <span class="pill" id="wlnum">0</span>
+      <button class="g" id="wlref">REFRESH</button>
+      <button class="g" id="wlcopy">COPY ALL</button>
+      <button class="g" id="wlcsv">DOWNLOAD CSV</button>
+    </div>
+    <table><thead><tr><th>EMAIL</th><th>JOINED</th><th></th></tr></thead><tbody id="wllist"></tbody></table>
+    <div id="wlms" class="msg"></div>
+  </div>
+
   <div class="card">
     <h2>QUESTION LIBRARY</h2>
     <div class="toolbar">
@@ -695,7 +708,7 @@ async function loadAll(){
   try{
     const s=await api('/rest/v1/rpc/admin_stats',{method:'POST',body:'{}'});
     $('stats').innerHTML=[['PROMPTS',s.prompts],['EVENTS',s.events],['SCORES',s.scores],['IN TODAY’S SET',s.today],
-        ['DEEP RUNS',s.dive_runs],['STRIDE RUNS',s.walk_runs],
+        ['ON LIVE LIST',s.waitlist],['DEEP RUNS',s.dive_runs],['STRIDE RUNS',s.walk_runs],
         [ROLE.toUpperCase(),'']]
       .filter(x=>x[1]!==''&&x[1]!=null)
       .map(([k,v])=>'<div class="stat"><b>'+v+'</b><span>'+k+'</span></div>').join('');
@@ -706,6 +719,7 @@ async function loadAll(){
   if(canManage())await loadCycle();
   if(canManage())await loadScoring();
   if(canManage())await loadLevels();
+  if(canManage())await loadWaitlist();
   await loadPrompts();
   if(canManage())await loadPeople();
   await loadBoard();
@@ -1245,6 +1259,35 @@ function paintScoring(){
   const max=vp*7+vb*6;
   $('scmax').textContent=max.toLocaleString()+' m ('+scFmt(max)+')';
 }
+/* ---------- launch list ---------- */
+let WL=[],WLTOTAL=0;
+async function loadWaitlist(){
+  if(!canManage())return;
+  try{
+    const j=await api('/rest/v1/rpc/admin_waitlist',{method:'POST',body:JSON.stringify({p_limit:300})});
+    WL=Array.isArray(j.rows)?j.rows:[];WLTOTAL=Number(j.total)||WL.length;
+    paintWaitlist();
+  }catch(e){say('wlms','COULD NOT READ THE LIST: '+e.message,'bad')}
+}
+function paintWaitlist(){
+  $('wlnum').textContent=WLTOTAL+(WLTOTAL===1?' EMAIL':' EMAILS');
+  $('wllist').innerHTML=WL.length?WL.map(r=>{
+    const when=r.created_at?new Date(r.created_at).toLocaleString():'—';
+    return '<tr><td><b>'+esc(r.email)+'</b></td><td class="n">'+esc(when)+'</td>'+
+      '<td style="white-space:nowrap"><button class="d" data-wdrop="'+esc(r.id)+'" data-em="'+esc(r.email)+'">DROP</button></td></tr>';
+  }).join(''):'<tr><td colspan="3" class="hint">Nobody on the list yet — the page is still collecting.</td></tr>';
+  Array.from(document.querySelectorAll('[data-wdrop]')).forEach(b=>b.onclick=()=>dropWait(b.getAttribute('data-wdrop'),b.getAttribute('data-em')));
+}
+async function dropWait(id,email){
+  if(!confirm('Remove '+email+' from the launch list?'))return;
+  try{
+    await api('/rest/v1/rpc/admin_waitlist_drop',{method:'POST',body:JSON.stringify({p_id:Number(id)})});
+    say('wlms',email.toUpperCase()+' REMOVED.','ok');
+    await loadWaitlist();
+  }catch(e){say('wlms','COULD NOT REMOVE: '+e.message,'bad')}
+}
+function wlEmails(){return WL.map(r=>r.email).join(', ')}
+
 /* ---------- player levels ---------- */
 let LADDER=[],LV_BASE=20,LV_DIV=8;
 async function loadLevels(){
@@ -1853,6 +1896,23 @@ $('lbfilter').onchange=renderBoard;
 $('loginForm').addEventListener('submit',e=>{e.preventDefault();signIn();});
 $('pw').onkeydown=e=>{if(e.key==='Enter')signIn()};
 $('sw').onclick=toggleCycle;
+$('wlref').onclick=loadWaitlist;
+$('wlcopy').onclick=function(){
+  var v=wlEmails();
+  if(!v){say('wlms','THE LIST IS EMPTY.','bad');return}
+  try{navigator.clipboard.writeText(v)}catch(e){}
+  say('wlms','COPIED '+WL.length+' ADDRESSES TO THE CLIPBOARD.','ok');
+};
+$('wlcsv').onclick=function(){
+  if(!WL.length){say('wlms','THE LIST IS EMPTY.','bad');return}
+  var rows=[['email','joined']].concat(WL.map(function(r){return [r.email,new Date(r.created_at).toISOString()]}));
+  var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  var blob=new Blob([csv],{type:'text/csv'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='krillion-launch-list-'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a);a.click();a.remove();
+  say('wlms','CSV DOWNLOADED · '+WL.length+' ROWS.','ok');
+};
 $('scsave').onclick=saveScoring;
 if($('pvcopy'))$('pvcopy').onclick=function(){
   var v=$('pvurl').value;
