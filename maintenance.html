@@ -156,6 +156,37 @@ body.boot #wordWrap{opacity:0}
 @media (prefers-reduced-motion:reduce){
   body::before,.grid,h1 .b,h1 .b::before,h1 .b::after,.sweep:before,#cdo:before{animation:none}
 }
+
+/* launch list */
+.notify{margin-top:18px;display:flex;flex-direction:column;align-items:center;gap:9px;z-index:6;position:relative}
+.notify p{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;letter-spacing:.22em;color:#7fa8c8}
+.notify .row{display:flex;gap:6px;align-items:stretch}
+.notify input{
+  width:min(64vw,268px);padding:11px 13px;font-size:14px;color:#eaf6ff;background:rgba(6,18,32,.86);
+  border:0;outline:none;border-radius:2px;font-family:inherit;letter-spacing:.03em;
+  box-shadow:inset 0 0 0 1px #25517c;transition:box-shadow .16s}
+.notify input::placeholder{color:#4c6c88}
+.notify input:focus{box-shadow:inset 0 0 0 1px #3fd3ff}
+.notify button{
+  padding:0 16px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;letter-spacing:.18em;
+  color:#03080f;background:#3fd3ff;border:0;border-radius:2px;cursor:pointer;white-space:nowrap;
+  box-shadow:0 0 18px rgba(63,211,255,.35);transition:filter .16s}
+.notify button:hover{filter:brightness(1.1)}
+.notify button[disabled]{opacity:.6;cursor:default}
+.notify .msg{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;letter-spacing:.16em;color:#57e39a;min-height:12px}
+.notify .msg.bad{color:#ff6f9c}
+.cabs2{margin:14px 0 0;display:flex;gap:12px;align-items:center;justify-content:center;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;letter-spacing:.26em;color:#6f93b4}
+.cabs2 i{font-style:normal;color:#2a4f85}
+.cabs2 span:first-child{color:#6fc7ef}
+@media (max-height:720px){
+  .notify{margin-top:12px;gap:7px}
+  .notify p{font-size:9px;letter-spacing:.18em}
+  .notify input{padding:9px 11px;font-size:13px;width:min(60vw,210px)}
+  .notify button{padding:0 12px;font-size:9.5px}
+  #cdo{padding:7px 12px}
+  .launch{gap:12px}
+}
 </style>
 </head><body class="boot">
 <span class="grid" aria-hidden="true"></span>
@@ -169,6 +200,15 @@ body.boot #wordWrap{opacity:0}
   <div class="launch">
     <p id="cdo">T-MINUS —</p>
     <p id="cdx"></p>
+  </div>
+  <p class="cabs2"><span>KRILLION DEEP</span><i>·</i><span>KRILLION STRIDE</span></p>
+  <div class="notify" id="notify">
+    <p>GET A NUDGE WHEN IT OPENS</p>
+    <div class="row">
+      <input id="wlmail" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="you@school.edu" aria-label="email">
+      <button id="wlgo">NOTIFY ME</button>
+    </div>
+    <p class="msg" id="wlmsg"></p>
   </div>
 </div>
 <script>
@@ -267,6 +307,33 @@ body.boot #wordWrap{opacity:0}
       var mode=m.maint_label==='soon'?'soon':(m.maint_label==='custom'?'custom':'down');
       reveal(mode,m.maint_date||'',m.maint_text||'',autoOn?autoAt:'');
     }).catch(function(){clearTimeout(fallback);reveal('down')});
+
+  /* launch list — one email, kept only until the site opens */
+  (function(){
+    var mail=document.getElementById('wlmail'),go=document.getElementById('wlgo'),msg=document.getElementById('wlmsg');
+    if(!go)return;
+    function done(total){
+      try{localStorage.setItem('kr-wl',mail.value.trim().toLowerCase())}catch(e){}
+      document.getElementById('notify').innerHTML='<p>ON THE LIST</p><p class="msg">#'+total+' · WE WILL EMAIL YOU WHEN THE TRENCH OPENS</p>';
+    }
+    var saved=null;try{saved=localStorage.getItem('kr-wl')}catch(e){}
+    if(saved){document.getElementById('notify').innerHTML='<p>ON THE LIST</p><p class="msg">'+saved.toUpperCase()+' · SEE YOU IN SPRING</p>';return}
+    function send(){
+      var v=(mail.value||'').trim();
+      msg.className='msg';msg.textContent='';
+      if(!v||v.indexOf('@')<1){msg.className='msg bad';msg.textContent='THAT ADDRESS LOOKS SHORT';return}
+      go.disabled=true;msg.textContent='SENDING…';
+      fetch(SB+'/rest/v1/rpc/join_waitlist',{method:'POST',
+        headers:{apikey:K,'Content-Type':'application/json'},
+        body:JSON.stringify({p_email:v}),cache:'no-store'})
+       .then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+         if(!r.ok){throw new Error((j&&j.message)||'that did not work')}return j})})
+       .then(function(j){done((j&&j.total)||'?')})
+       .catch(function(e){go.disabled=false;msg.className='msg bad';msg.textContent=e.message.toUpperCase().slice(0,48)});
+    }
+    go.addEventListener('click',send);
+    mail.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();send()}});
+  })();
 })();
 </script>
 </body></html>
