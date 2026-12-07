@@ -200,6 +200,12 @@ h1 em{font-style:normal;color:var(--cyan);text-shadow:0 0 26px rgba(63,211,255,.
 .qtext{margin:8px 0 0;font-family:"Pixelify Sans",system-ui,sans-serif;font-size:clamp(19px,4.6vw,25px);line-height:1.32;color:#f4fbff}
 .tl{margin:12px 0 0;height:3px;background:rgba(31,58,102,.9);overflow:hidden}
 .tl i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .3s linear}
+.opts{margin:12px 0 0;display:grid;gap:8px}
+.opt{appearance:none;text-align:left;font-family:"Pixelify Sans",system-ui,sans-serif;font-size:15px;padding:12px 14px;
+  color:var(--ink);background:rgba(6,16,32,.95);border:0;outline:none;--step:4px;clip-path:var(--notch);
+  box-shadow:inset 0 0 0 2px var(--line);cursor:pointer}
+.opt:hover{box-shadow:inset 0 0 0 2px var(--cyan)}
+.opt.no{opacity:.35;text-decoration:line-through;cursor:not-allowed}
 .answ{margin:12px 0 0;display:flex;gap:8px}
 .answ input{flex:1;min-width:0;font-family:"Pixelify Sans",system-ui,sans-serif;font-size:16px;padding:13px 14px;
   color:var(--ink);background:rgba(6,16,32,.95);border:0;outline:none;--step:4px;clip-path:var(--notch);
@@ -583,10 +589,12 @@ function viewWalk(){
         '<p class="qk">'+esc(set.s).toUpperCase()+' <span>PROMPT '+(S.i+1)+' OF '+SETS.list.length+'</span></p>'+
         '<h2 class="qtext" id="qtext">'+esc(set.q)+'</h2>'+
         '<div class="tl"><i id="tlbar"></i></div>'+
-        '<form class="answ" id="frm" autocomplete="off">'+
-          '<input id="ans" placeholder="type one answer…" autocomplete="off" autocapitalize="off" spellcheck="false">'+
-          '<button type="submit">WALK</button>'+
-        '</form>'+
+        (set.t==='choice'
+          ? '<div class="opts" id="opts">'+set.a.map(function(a,i){return '<button class="opt" data-i="'+i+'">'+esc(a)+'</button>'}).join('')+'</div>'
+          : '<form class="answ" id="frm" autocomplete="off">'+
+              '<input id="ans" placeholder="type one answer…" autocomplete="off" autocapitalize="off" spellcheck="false">'+
+              '<button type="submit">WALK</button>'+
+            '</form>')+
         '<p class="err" id="err"></p>'+
       '</div>'+
       lampsHTML()+
@@ -676,6 +684,9 @@ function bind(){
   const share=$('share'); if(share)share.onclick=shareRun;
   const board=$('board'); if(board)board.onclick=()=>{S.scr='board';render();loadBoard(()=>{if(S.scr==='board')render()})};
   const back=$('back'); if(back)back.onclick=()=>{S.scr='boat';render()};
+  Array.from(document.querySelectorAll('#opts .opt')).forEach(function(b){
+    b.onclick=function(){chooseOpt(Number(b.dataset.i))};
+  });
   const frm=$('frm'); if(frm){
     frm.onsubmit=e=>{e.preventDefault();submit()};
     const inp=$('ans');
@@ -707,8 +718,38 @@ function beginRun(){
   startClock();
 }
 
+function award(idx,said){
+  const set=SETS.list[S.i]; if(!set)return;
+  stopClock();
+  S.streak++;
+  const qm=Number(set.m);
+  const base=(isFinite(qm)&&qm>0)?qm:PTS;
+  const gain=base+BONUS*Math.min(6,S.streak-1);
+  S.prevDist=S.dist;
+  S.dist+=gain;
+  S.hits++;
+  S.tries=0;
+  S.log.push({s:set.s,q:set.q,said:said,ans:nm(set,idx),ok:true,gain:gain});
+  S.reveal={ok:true,ans:nm(set,idx),gain:gain};
+  beep(360+Math.min(4,S.streak)*90,.2,.06);
+  S.busy=true;
+  render();
+  setTimeout(function(){S.busy=false;S.reveal=null;nextQuestion()},1250);
+}
+function chooseOpt(i){
+  const set=SETS.list[S.i];
+  if(!set||set.t!=='choice'||S.busy||S.scr!=='walk')return;
+  if(i!==0){
+    const b=document.querySelector('#opts .opt[data-i="'+i+'"]');
+    if(b){b.classList.add('no');b.disabled=true}
+    wrongAnswer(set.a[i]); return;
+  }
+  award(0,set.a[0]);
+}
 function submit(){
   if(S.busy||S.scr!=='walk')return;
+  const cur=SETS.list[S.i];
+  if(cur&&cur.t==='choice')return;
   const inp=$('ans'), er=$('err'), set=SETS.list[S.i];
   if(!set)return;
   if(!inp.value.trim()){
@@ -726,26 +767,7 @@ function submit(){
     inp.select();
     return;
   }
-  const said=inp.value.trim();
-  stopClock();
-  S.streak++;
-  const qm=Number(set.m);
-  const base=(isFinite(qm)&&qm>0)?qm:PTS;
-  const gain=base+BONUS*Math.min(6,S.streak-1);
-  S.prevDist=S.dist;
-  S.dist+=gain;
-  S.hits++;
-  S.tries=0;
-  S.log.push({s:set.s,q:set.q,said,ans:nm(set,hit),ok:true,gain});
-  S.reveal={ok:true,ans:nm(set,hit),gain};
-  beep(360+Math.min(4,S.streak)*90,.2,.06);
-  S.busy=true;
-  render();
-  setTimeout(()=>{
-    S.busy=false;
-    S.reveal=null;
-    nextQuestion();
-  },1250);
+  award(hit,inp.value.trim());
 }
 
 function timeUp(){
@@ -891,8 +913,10 @@ fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
   {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
  .then(r=>r.ok?r.json():Promise.reject(new Error('net')))
  .then(rows=>{
-   const P=rows.filter(r=>r&&r.question&&r.subject&&Array.isArray(r.answers)&&r.answers.length>=5)
-     .map(r=>({s:r.subject,q:r.question,a:r.answers,d:r.play_date,m:r.metres,p:r.points}));
+   const P=rows.filter(r=>r&&r.question&&r.subject&&Array.isArray(r.answers)&&
+       r.answers.length>=(r.qtype==='choice'?2:5))
+     .filter(r=>{const md=Array.isArray(r.modes)?r.modes:[];return !md.length||md.indexOf('stride')>=0})
+     .map(r=>({s:r.subject,q:r.question,a:r.answers,d:r.play_date,m:r.metres,p:r.points,t:(r.qtype==='choice'?'choice':'list')}));
    if(P.length<1)return;
    return fetch(SB_URL+'/rest/v1/app_state?select=key,value&key=in.(auto_cycle,points_per_hit,streak_bonus)',
      {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
@@ -907,7 +931,7 @@ fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
       recalcScale();
       const mode=(map.auto_cycle!=='off')?'auto':'manual';
       const N=Math.min(PER_RUN,P.length);
-      const picked=(mode==='auto'?pickToday(P,N):pickLatest(P,N)).map(x=>({s:x.s,q:x.q,a:x.a,m:x.m,p:x.p}));
+      const picked=(mode==='auto'?pickToday(P,N):pickLatest(P,N)).map(x=>({s:x.s,q:x.q,a:x.a,m:x.m,p:x.p,t:x.t}));
       if(picked.length&&S.scr==='boat'){
         SETS.list=picked;
         recalcScale();
