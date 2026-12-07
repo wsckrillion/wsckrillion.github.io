@@ -451,7 +451,7 @@ let SETMODE='auto';
 
 let SETS=[];
 /* no demo prompts: the only questions that exist are the ones in the control room */
-SETS=[];let LOADED=false;
+SETS=[];let LOADED=false,LOADERR=false;
 
 /* ------------ matching ------------ */
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
@@ -587,9 +587,9 @@ function viewBoat(){
     return '<div class="screen">'+
       '<p class="kicker">World Scholar’s Cup <span class="sep">·</span> '+d+'</p>'+
       '<h1 class="wordmark">KRILLION</h1>'+
-      '<p class="sub">'+(LOADED?'LIBRARY EMPTY':'LOADING PROMPTS…')+'</p>'+
-      '<p class="modeline"><span class="modename">'+(LOADED?'NO PROMPTS YET':'ONE MOMENT')+'</span></p>'+
-      '<p class="free">'+(LOADED?'There are no questions in the control room, so there is nothing to dive on. Add them at <a href="/admin/">/admin/</a> and they appear here on the next load.':'Reading the library from the control room…')+'</p>'+
+      '<p class="sub">'+(LOADED?(LOADERR?'CANNOT REACH THE LIBRARY':'LIBRARY EMPTY'):'LOADING PROMPTS…')+'</p>'+
+      '<p class="modeline"><span class="modename">'+(LOADED?(LOADERR?'OFFLINE':'NO PROMPTS YET'):'ONE MOMENT')+'</span></p>'+
+      '<p class="free">'+(LOADED?(LOADERR?'No answer from the question library. Check the connection, then <a href="javascript:location.reload()">TRY AGAIN</a>.':'There are no questions in the control room, so there is nothing to dive on. Add them at <a href="/admin/">/admin/</a> and they appear here on the next load.'):'Reading the library from the control room…')+'</p>'+
       '<div class="teleports"><a class="teleport" href="/">⇄ ARCADE</a>'+
       '<a class="teleport" href="/stride/">◉ KRILLION STRIDE · WALK GAME</a>'+
       '</div>'+
@@ -914,35 +914,47 @@ function paintLvl(){
 })();
 paintSet();
 render();
-if(location.hash==='#dive')setTimeout(beginDive,60);
+let PEND_DIVE=(location.hash==='#dive');
 if(location.hash==='#board'){S.scr='board';render()}
 loadBoard(()=>{if(S.scr==='board')render()});
-fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
-  {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
- .then(r=>r.ok?r.json():Promise.reject())
- .then(rows=>{
-   const P=rows.filter(r=>r&&r.question&&r.subject&&Array.isArray(r.answers)&&
-       r.answers.length>=(r.qtype==='choice'?2:5))
-     .filter(r=>{const md=Array.isArray(r.modes)?r.modes:[];return !md.length||md.indexOf(MODE)>=0})
-     .map(r=>({s:r.subject,q:r.question,a:r.answers,d:r.play_date,p:r.points,m:r.metres,t:(r.qtype==='choice'?'choice':'list')}));
-   return fetch(SB_URL+'/rest/v1/app_state?select=value&key=eq.auto_cycle',
-     {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
-     .then(r=>r.ok?r.json():[]).catch(()=>[])
-     .then(st=>{
-       SETMODE=(!st||!st.length||st[0].value!=='off')?'auto':'manual';
-       document.body.dataset.mode=SETMODE;
-       const untouched=(S.scr==='dive'&&S.i===0&&S.score===0&&(!S.log||!S.log.length));
-       if(P.length>=1&&(S.scr==='boat'||untouched)){
-         /* play whatever the control room actually holds — a short set beats silently ignoring it */
-         PROMPTS=Math.min(M.n,P.length);
-         SETS=(SETMODE==='auto'?pickToday(P,PROMPTS):pickLatest(P,PROMPTS)).map(x=>({s:x.s,q:x.q,a:x.a,p:x.p,m:x.m,t:x.t}));
-         MAXPTS=SETS.reduce((a,x)=>a+((Number(x.p)>0)?Number(x.p):120),0)||PROMPTS*120;
-         LOADED=true;render();
-       }else if(P.length<1){
-         SETS=[];PROMPTS=0;LOADED=true;
-         render();
-       }else{LOADED=true}
-     });
- }).catch(()=>{LOADED=true;SETS=[];render()});
+function applyRows(rows){
+  const P=rows.filter(r=>r&&r.question&&r.subject&&Array.isArray(r.answers)&&
+      r.answers.length>=(r.qtype==='choice'?2:5))
+    .filter(r=>{const md=Array.isArray(r.modes)?r.modes:[];return !md.length||md.indexOf(MODE)>=0})
+    .map(r=>({s:r.subject,q:r.question,a:r.answers,d:r.play_date,p:r.points,m:r.metres,t:(r.qtype==='choice'?'choice':'list')}));
+  return fetch(SB_URL+'/rest/v1/app_state?select=value&key=eq.auto_cycle',
+    {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store'})
+    .then(r=>r.ok?r.json():[]).catch(()=>[])
+    .then(st=>{
+      SETMODE=(!st||!st.length||st[0].value!=='off')?'auto':'manual';
+      document.body.dataset.mode=SETMODE;
+      const untouched=(S.scr==='dive'&&S.i===0&&S.score===0&&(!S.log||!S.log.length));
+      if(P.length>=1&&(S.scr==='boat'||untouched)){
+        /* play whatever the control room actually holds — a short set beats silently ignoring it */
+        PROMPTS=Math.min(M.n,P.length);
+        SETS=(SETMODE==='auto'?pickToday(P,PROMPTS):pickLatest(P,PROMPTS)).map(x=>({s:x.s,q:x.q,a:x.a,p:x.p,m:x.m,t:x.t}));
+        MAXPTS=SETS.reduce((a,x)=>a+((Number(x.p)>0)?Number(x.p):120),0)||PROMPTS*120;
+        LOADED=true;render();
+        if(PEND_DIVE){PEND_DIVE=false;setTimeout(beginDive,80)}
+      }else if(P.length<1){
+        SETS=[];PROMPTS=0;LOADED=true;
+        render();
+      }else{LOADED=true}
+    });
+}
+function loadPrompts(tries){
+  const ctl=new AbortController();
+  const tm=setTimeout(()=>{try{ctl.abort()}catch(e){}},9000);
+  fetch(SB_URL+'/rest/v1/prompts?select=*&order=id',
+    {headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY},cache:'no-store',signal:ctl.signal})
+  .then(r=>{clearTimeout(tm);if(!r.ok)throw new Error(String(r.status));return r.json()})
+  .then(rows=>{clearTimeout(tm);return applyRows(rows)})
+  .catch(()=>{
+    clearTimeout(tm);
+    if(tries>1){setTimeout(()=>loadPrompts(tries-1),2500);return}
+    LOADED=true;LOADERR=true;SETS=[];render();
+  });
+}
+loadPrompts(2);
 </script></body></html>
 
