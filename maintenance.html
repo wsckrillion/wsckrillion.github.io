@@ -126,11 +126,15 @@ h1 .b::before,h1 .b::after{animation:flick 9s steps(1,end) infinite}
 (function(){
   var SB='https://ohmjscjcfcuselgcrtna.supabase.co',K='sb_publishable_phEgvH6Jz_EfFpWZxt-C-g_cgABFXn7';
   var from=(new URLSearchParams(location.search).get('from')||'/');
-  fetch(SB+'/rest/v1/app_state?select=value&key=eq.maintenance',{headers:{apikey:K},cache:'no-store'})
+  var page=from.split('?')[0]||'/';
+  fetch(SB+'/rest/v1/app_state?select=key,value&key=in.(maintenance,maintenance_scope)',{headers:{apikey:K},cache:'no-store'})
     .then(function(r){return r.ok?r.json():null}).then(function(rows){
-      var row=rows&&rows[0];
-      if(row&&row.value==='off'){try{sessionStorage.setItem('kr-ok',String(Date.now()))}catch(e){}location.replace(from)}
-      else{try{sessionStorage.removeItem('kr-ok')}catch(e){}}
+      var m={};(rows||[]).forEach(function(r){m[r.key]=r.value});
+      var on=m.maintenance==='on';
+      var scope=(m.maintenance_scope||'*').trim();
+      var shut=on&&(scope==='*'||scope.split(',').map(function(x){return x.trim()}).filter(Boolean).indexOf(page)>=0);
+      if(!shut){try{sessionStorage.setItem('kr-ok:'+page,String(Date.now()))}catch(e){}location.replace(from)}
+      else{try{sessionStorage.removeItem('kr-ok:'+page)}catch(e){}}
     }).catch(function(){});
 })();
 </script>
