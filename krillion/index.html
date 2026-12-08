@@ -51,6 +51,31 @@ body.reduce:after{background:radial-gradient(ellipse at center,transparent 60%,r
     radial-gradient(120% 70% at 50% -18%,rgba(63,211,255,.16),transparent 58%),
     linear-gradient(180deg,#0b2748 0%,#08182f 42%,#071428 70%,#040b16 100%)}
 .ray{display:none}
+
+/* ---------- descent rig: a submariner riding the depth gauge ---------- */
+.subrail{position:fixed;left:0;top:0;bottom:0;width:112px;pointer-events:none;z-index:2;
+  opacity:0;transition:opacity .55s ease}
+body[data-screen="dive"] .subrail,body[data-screen="reveal"] .subrail,body[data-screen="result"] .subrail{opacity:1}
+.subrail::before{content:'';position:absolute;left:56px;top:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,rgba(63,211,255,.30),rgba(63,211,255,.10) 55%,rgba(63,211,255,.02))}
+.subrail .tick{position:absolute;left:49px;width:14px;height:1px;background:rgba(63,211,255,.22)}
+.sub{position:absolute;left:6px;top:8%;width:100px;
+  transition:top 1.05s cubic-bezier(.33,.9,.28,1);will-change:top}
+.bubbles{position:absolute;right:-2px;top:-6px;width:26px;height:40px}
+.bubbles i{position:absolute;bottom:0;width:5px;height:5px;border-radius:50%;
+  background:rgba(165,228,255,.55);animation:bubble 3.4s linear infinite}
+.bubbles i:nth-child(1){left:2px;animation-delay:0s}
+.bubbles i:nth-child(2){left:11px;width:4px;height:4px;animation-delay:1.1s}
+.bubbles i:nth-child(3){left:18px;width:3px;height:3px;animation-delay:2.2s}
+@keyframes bubble{0%{transform:translateY(0);opacity:0}18%{opacity:.75}100%{transform:translateY(-46px);opacity:0}}
+.subsvg{width:100%;display:block;filter:drop-shadow(0 8px 20px rgba(0,0,0,.55))}
+.subsvg .hullbob{animation:hullbob 4.2s ease-in-out infinite}
+@keyframes hullbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.subsvg .prop{animation:prop .5s linear infinite;transform-box:view-box;transform-origin:0 0}
+@keyframes prop{to{transform:rotate(360deg)}}
+.subsvg .subLight{animation:subblink 2.4s steps(2,end) infinite}
+@keyframes subblink{0%,60%{opacity:1}61%,100%{opacity:.25}}
+@media(max-width:900px){.subrail{display:none}}
 .pt{position:absolute;width:3px;height:3px;background:rgba(150,220,255,.5);border-radius:0;
   animation:drift linear infinite;image-rendering:pixelated}
 @keyframes drift{from{transform:translateY(0)}to{transform:translateY(-115vh)}}
@@ -347,6 +372,35 @@ body.reduce *{animation-duration:0s!important;animation-iteration-count:1!import
 .opt.no{opacity:.35;text-decoration:line-through;cursor:not-allowed}
 .pickhint{font-size:12px;letter-spacing:.14em;opacity:.6;margin:12px 0 2px}
 </style><script src="/guard.js" defer></script></head><body data-screen="boat">
+<div class="subrail" id="subrail" aria-hidden="true">
+  <span class="tick" style="top:18%"></span><span class="tick" style="top:38%"></span>
+  <span class="tick" style="top:58%"></span><span class="tick" style="top:78%"></span>
+  <div class="sub" id="sub">
+    <div class="bubbles"><i></i><i></i><i></i></div>
+    <svg class="subsvg" viewBox="0 0 70 40">
+      <g class="hullbob">
+        <rect x="37" y="2" width="3" height="10" fill="#93aec4"/>
+        <rect x="37" y="2" width="12" height="3" fill="#93aec4"/>
+        <rect x="24" y="8" width="19" height="10" rx="4" fill="#c2d6e6"/>
+        <circle class="subLight" cx="33" cy="8" r="2" fill="#ff6a6a"/>
+        <rect x="3" y="15" width="59" height="17" rx="8.5" fill="#dceafa"/>
+        <rect x="3" y="26" width="59" height="6" rx="3" fill="#a3bacc"/>
+        <circle cx="19" cy="23.5" r="6.5" fill="#08182f" stroke="#7d95a9" stroke-width="2"/>
+        <circle cx="16.6" cy="22.4" r="1.6" fill="#ffd27a"/>
+        <circle cx="21.6" cy="22.4" r="1.6" fill="#ffd27a"/>
+        <path d="M16.4 26.4q2.6 1.9 5.4 0" stroke="#ffd27a" stroke-width="1.2" fill="none"/>
+        <rect x="52" y="30" width="11" height="3.2" rx="1.4" fill="#93aec4"/>
+        <g transform="translate(64,23.5)"><g class="prop">
+          <circle r="2.2" fill="#93aec4"/>
+          <rect x="-1.1" y="-7.5" width="2.2" height="6" fill="#c2d6e6"/>
+          <rect x="-1.1" y="1.5" width="2.2" height="6" fill="#c2d6e6"/>
+          <rect x="-7.5" y="-1.1" width="6" height="2.2" fill="#c2d6e6"/>
+          <rect x="1.5" y="-1.1" width="6" height="2.2" fill="#c2d6e6"/>
+        </g></g>
+      </g>
+    </svg>
+  </div>
+</div>
 <div class="sea" id="sea"><div class="ray" style="left:22%"></div><div class="ray" style="left:58%;animation-delay:-4s"></div><div class="ray" style="left:78%;animation-delay:-8s"></div></div>
 <div class="hud">
   <div class="hcell"><span>DEPTH</span><b id="hDepth">0 m</b></div>
@@ -575,6 +629,13 @@ function hud(){
   const t=Math.min(1,S.score/MAXPTS);
   document.getElementById('sea').style.filter='brightness('+(1-.45*t)+') saturate('+(1-.25*t)+')';
   document.body.style.background=(t>.5?'#01050a':'#03080f');
+  paintSub(t);
+}
+/* the boat rides the run: 0 m at the top of the rail, full score at the bottom */
+function paintSub(p){
+  const sub=$('sub');if(!sub)return;
+  const prog=(p==null)?Math.min(1,S.score/Math.max(MAXPTS||1,1)):Math.min(1,p);
+  sub.style.top=(9+prog*70).toFixed(2)+'%';
 }
 function tierLegend(){
   return '<ul class="tiers">'+TIERS.map(t=>'<li><i style="background:'+t.hex+'"></i>'+t.n+' <b>'+t.p+'</b></li>').join('')+'</ul>';
