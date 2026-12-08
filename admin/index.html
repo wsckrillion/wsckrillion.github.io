@@ -40,6 +40,11 @@ button:disabled{opacity:.4;cursor:not-allowed;background:#fff;color:#000}
 .stat b{display:block;font-size:26px;font-weight:700}
 .stat span{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#333}
 .msg{font-size:12px;margin-top:12px;min-height:16px;color:#000;font-weight:600}
+.pwrules{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:3px}
+.pwrules li{font-size:12px;color:#767676}
+.pwrules li.ok{color:#0a6b34}
+.pwrules li.no{color:#a8001c}
+.pwrules li::before{content:'·';margin-right:6px;font-weight:700}
 .msg.ok:before{content:"OK — "}
 .msg.bad:before{content:"ERROR — "}
 .msg.ok,.msg.bad{color:#000}
@@ -241,7 +246,7 @@ body{counter-reset:card}
   <h2>SIGN IN</h2>
   <p class="hint">Control room accounts only. The public game stays open to everyone.</p>
   <form id="loginForm" autocomplete="on">
-    <label for="em">Email</label><input id="em" name="email" type="email" placeholder="you@example.com" autocomplete="username" required>
+    <label for="em">Email or username</label><input id="em" name="username" type="text" placeholder="name  ·  you@example.com" autocomplete="username" required>
     <label for="pw">Password</label><input id="pw" name="password" type="password" autocomplete="current-password" placeholder="Password" required>
     <button id="si" type="submit">SIGN IN</button>
   </form>
@@ -348,8 +353,9 @@ body{counter-reset:card}
 
     <h2 style="margin-top:20px">CHANGE PASSWORD</h2>
     <div class="grid2">
-      <div><label>New password · 8+ characters</label><input id="acpw1" type="password" placeholder="new password" autocomplete="new-password"></div>
+      <div><label>New password · strong</label><input id="acpw1" type="password" placeholder="at least 10 characters" autocomplete="new-password"></div>
       <div><label>Repeat new password</label><input id="acpw2" type="password" placeholder="new password" autocomplete="new-password"></div>
+      <ul class="pwrules" id="acrule"></ul>
     </div>
     <button id="acpwBtn">CHANGE PASSWORD</button>
     <div id="acpwMsg" class="msg"></div>
@@ -468,11 +474,14 @@ body{counter-reset:card}
     <div id="pmsg" class="msg"></div>
 
     <h2 style="margin-top:20px">ADD AN ACCOUNT</h2>
-    <p class="hint">Creates a real login right here — sign-up stays closed to the public, so this is the only door in. Hand the person the email and password you set.</p>
+    <p class="hint">Creates a real login right here — sign-up stays closed to the public, so this is the only door in. Email can be left empty; that account then signs in with its username and has no recovery address, so keep a copy of the password. Passwords must clear the five rules below.</p>
     <div class="grid2">
-      <div><label>Email</label><input id="nem" type="email" placeholder="friend@example.com" autocomplete="off"></div>
-      <div><label>Password · 8+ characters</label><input id="npw" type="text" placeholder="temporary password" autocomplete="off"></div>
+      <div><label>Username · fills in for a username-only login</label><input id="nuser" placeholder="e.g. chiraav" autocomplete="off"></div>
+      <div><label>Email · optional</label><input id="nem" type="email" placeholder="blank = username alone" autocomplete="off"></div>
     </div>
+    <label>Password · strong</label>
+    <input id="npw" type="text" placeholder="at least 10 characters" autocomplete="off">
+    <ul class="pwrules" id="nrule"></ul>
     <label>Privileges</label>
     <select id="nrole">
       <option value="viewer">VIEWER — read the dashboard only</option>
@@ -561,6 +570,38 @@ let MAUTO='off',MAUTOAT='';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const say=(id,t,cls)=>{const el=$(id);if(!el)return;el.textContent=t;el.className='msg'+(cls?' '+cls:'');};
 
+/* ---------- password policy, one rule set for every door ---------- */
+const PW_MIN=10;
+const PW_WORDS=['password','passwd','krillion','admin','letmein','welcome','qwerty','abc123','iloveyou','monkey','dragon','secret','football','master','sunshine','princess','freedom','whatever','chiraav'];
+const PW_RULES=['At least '+PW_MIN+' characters','Three of: lower case, upper case, number, symbol','No common words such as “password”','Not the name or email itself','No four repeated characters'];
+function pwIssues(pw,extra){
+  pw=String(pw||'');extra=String(extra||'').toLowerCase();
+  const low=pw.toLowerCase(),out=[];
+  if(pw.length<PW_MIN)out.push(0);
+  let n=0;
+  if(/[a-z]/.test(pw))n++;
+  if(/[A-Z]/.test(pw))n++;
+  if(/[0-9]/.test(pw))n++;
+  if(/[^A-Za-z0-9]/.test(pw))n++;
+  if(n<3)out.push(1);
+  if(PW_WORDS.some(w=>low.includes(w)))out.push(2);
+  if(extra.length>2&&low.includes(extra))out.push(3);
+  if(/(.)\1{3,}/.test(pw))out.push(4);
+  return out;
+}
+function paintPwRules(box,pw,extra){
+  if(!box)return;
+  const bad=pwIssues(pw,extra);
+  box.innerHTML=PW_RULES.map((r,i)=>{
+    const st=!pw?'':(bad.indexOf(i)>=0?'no':'ok');
+    return '<li class="'+st+'">'+esc(r)+'</li>';
+  }).join('');
+}
+function pwVerdict(pw,extra){
+  const bad=pwIssues(pw,extra);
+  return bad.length?'WEAK · NEEDS: '+bad.map(i=>PW_RULES[i]).join(' · '):'';
+}
+
 function authH(extra){const h={apikey:SB_KEY};if(JWT)h.Authorization='Bearer '+JWT;return Object.assign(h,extra||{})}
 async function api(path,opt,retried){
   opt=opt||{};
@@ -640,8 +681,10 @@ async function signIn(){
   if(Date.now()<LOCK_UNTIL){
     say('lmsg','LOCKED — TRY AGAIN IN '+Math.ceil((LOCK_UNTIL-Date.now())/1000)+'s','bad');return;
   }
-  const em=$('em').value.trim(),pw=$('pw').value;
-  if(!em||!pw){say('lmsg','EMAIL AND PASSWORD REQUIRED.','bad');return}
+  const typed=$('em').value.trim(),pw=$('pw').value;
+  if(!typed||!pw){say('lmsg','EMAIL OR USERNAME, AND THE PASSWORD, ARE BOTH REQUIRED.','bad');return}
+  /* a name without @ is a username-only account; those live under <name>@players.local */
+  const em=typed.includes('@')?typed:typed.toLowerCase().replace(/[^a-z0-9._-]/g,'')+'@players.local';
   say('lmsg','SIGNING IN…');
   try{
     const r=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw})});
@@ -658,7 +701,7 @@ async function signIn(){
       say('lmsg','THIS ACCOUNT HAS NO CONTROL-ROOM ACCESS. ASK THE OWNER FOR A ROLE.','bad');
       return;
     }
-    FAILS=0;localStorage.setItem('kr-em',em);saveAccount(em);
+    FAILS=0;localStorage.setItem('kr-em',typed);saveAccount(typed);
     $('pw').value='';
     open();
   }catch(e){say('lmsg',e.message,'bad')}
@@ -1066,14 +1109,18 @@ async function setRole(id,role,sel){
 }
 async function createAccount(){
   if(!canManage())return;
-  const em=$('nem').value.trim(),pw=$('npw').value,role=$('nrole').value;
-  if(!em||!pw){say('nmsg','EMAIL AND PASSWORD ARE REQUIRED.','bad');return}
-  if(pw.length<8){say('nmsg','PASSWORD MUST BE AT LEAST 8 CHARACTERS.','bad');return}
+  const uname=$('nuser').value.trim(),em=$('nem').value.trim(),pw=$('npw').value,role=$('nrole').value;
+  paintPwRules($('nrule'),pw,uname||em.split('@')[0]||'');
+  if(!uname&&!em){say('nmsg','GIVE A USERNAME, AN EMAIL, OR BOTH.','bad');return}
+  const weak=pwVerdict(pw,uname||em.split('@')[0]||'');
+  if(weak){say('nmsg',weak,'bad');return}
   $('nadd').disabled=true;say('nmsg','CREATING…');
   try{
-    const r=await api('/rest/v1/rpc/admin_create_account',{method:'POST',body:JSON.stringify({p_email:em,p_password:pw,p_role:role})});
-    $('nem').value='';$('npw').value='';$('nrole').value='viewer';applyRole();
-    say('nmsg','CREATED '+r.email+' AS '+String(r.role||role).toUpperCase()+' — GIVE THEM THE PASSWORD YOU TYPED.','ok');
+    const r=await api('/rest/v1/rpc/admin_create_account',{method:'POST',body:JSON.stringify({
+      p_email:em||null,p_password:pw,p_role:role,p_username:uname||null})});
+    $('nuser').value='';$('nem').value='';$('npw').value='';$('nrole').value='viewer';paintPwRules($('nrule'),'','');applyRole();
+    const how=r.username?('SIGN IN AS “'+r.username+'”'):('SIGN IN AS '+r.email);
+    say('nmsg','CREATED'+((r.username)?(' · '+r.username):(' · '+r.email))+' AS '+String(r.role||role).toUpperCase()+' — '+how+'. '+(r.username&&!em?'NO EMAIL IS ATTACHED, SO TELL THEM THE PASSWORD IN PERSON.':'HAND THEM THE PASSWORD YOU TYPED.'),'ok');
     await loadPeople();
   }catch(e){say('nmsg','CREATE FAILED: '+e.message,'bad')}
   finally{$('nadd').disabled=false}
@@ -1154,9 +1201,10 @@ function paintPlayers(){
   if(typeof paintLevels==='function'&&document.getElementById('lvlist'))paintLevels();
 }
 async function resetPlayer(id,name){
-  const pw=prompt('New password for “'+name+'” — at least 6 characters.\nTheir old sessions are signed out.');
+  const pw=prompt('New password for “'+name+'” — at least '+PW_MIN+' characters, mixing letters, numbers and a symbol.\nTheir old sessions are signed out.');
   if(pw===null)return;
-  if(pw.length<6){say('plmsg','PASSWORD MUST BE AT LEAST 6 CHARACTERS.','bad');return}
+  const weak=pwVerdict(pw,name);
+  if(weak){say('plmsg',weak,'bad');return}
   say('plmsg','RESETTING…');
   try{
     await api('/rest/v1/rpc/admin_player_reset',{method:'POST',body:JSON.stringify({p_id:id,p_password:pw})});
@@ -1439,14 +1487,16 @@ async function changeEmail(mode){
 }
 async function changePassword(){
   const a=$('acpw1').value, b=$('acpw2').value;
-  if(a.length<8){say('acpwMsg','PASSWORD NEEDS AT LEAST 8 CHARACTERS.','bad');return}
+  paintPwRules($('acrule'),a,(ACCT&&ACCT.email?String(ACCT.email).split('@')[0]:''));
+  const weak=pwVerdict(a,(ACCT&&ACCT.email?String(ACCT.email).split('@')[0]:''));
+  if(weak){say('acpwMsg',weak,'bad');return}
   if(a!==b){say('acpwMsg','THE TWO PASSWORDS DO NOT MATCH.','bad');return}
   $('acpwBtn').disabled=true;say('acpwMsg','CHECKING PASSWORD…');
   try{
     await reauth();
     await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:a})});
     say('acpwMsg','PASSWORD CHANGED. USE THE NEW ONE THE NEXT TIME YOU SIGN IN.','ok');
-    $('acpw1').value='';$('acpw2').value='';$('acupw').value='';
+    $('acpw1').value='';$('acpw2').value='';$('acupw').value='';paintPwRules($('acrule'),'','');
   }catch(e){say('acpwMsg',e.message,'bad')}
   finally{$('acpwBtn').disabled=false}
 }
@@ -1838,6 +1888,10 @@ if($('autosave'))$('autosave').onclick=async()=>{
 ['scpts','scbonus'].forEach(id=>{const el=$(id);if(el)el.addEventListener('input',paintScoring)});
 $('ref').onclick=loadAll;$('rot').onclick=doRotate;$('gen').onclick=doGenerate;$('add').onclick=addQuestion;
 $('lbadd').onclick=addScore;$('nadd').onclick=createAccount;
+$('npw').oninput=()=>paintPwRules($('nrule'),$('npw').value,$('nuser').value.trim()||$('nem').value.split('@')[0]||'');
+$('nuser').oninput=$('npw').oninput;
+$('nem').oninput=$('npw').oninput;
+$('acpw1').oninput=()=>paintPwRules($('acrule'),$('acpw1').value,(ACCT&&ACCT.email?String(ACCT.email).split('@')[0]:''));
 $('acemBtn').onclick=()=>changeEmail('link');$('acemNow').onclick=()=>changeEmail('instant');$('acpwBtn').onclick=changePassword;$('acvBtn').onclick=sendVerify;$('acrBtn').onclick=()=>{if(ACCT)sendReset(ACCT.email,'acvMsg')};
 $('lbname').onkeydown=e=>{if(e.key==='Enter')addScore()};
 $('lbscore').onkeydown=e=>{if(e.key==='Enter')addScore()};
