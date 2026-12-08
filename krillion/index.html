@@ -53,13 +53,13 @@ body.reduce:after{background:radial-gradient(ellipse at center,transparent 60%,r
 .ray{display:none}
 
 /* ---------- descent rig: a submariner riding the depth gauge ---------- */
-.subrail{position:fixed;left:0;top:0;bottom:0;width:112px;pointer-events:none;z-index:2;
+.subrail{position:fixed;left:0;top:0;bottom:0;width:136px;pointer-events:none;z-index:2;
   opacity:0;transition:opacity .55s ease}
 body[data-screen="dive"] .subrail,body[data-screen="reveal"] .subrail,body[data-screen="result"] .subrail{opacity:1}
-.subrail::before{content:'';position:absolute;left:56px;top:0;bottom:0;width:1px;
+.subrail::before{content:'';position:absolute;left:64px;top:0;bottom:0;width:1px;
   background:linear-gradient(180deg,rgba(63,211,255,.30),rgba(63,211,255,.10) 55%,rgba(63,211,255,.02))}
-.subrail .tick{position:absolute;left:49px;width:14px;height:1px;background:rgba(63,211,255,.22)}
-.sub{position:absolute;left:6px;top:8%;width:100px;
+.subrail .tick{position:absolute;left:57px;width:14px;height:1px;background:rgba(63,211,255,.22)}
+.sub{position:absolute;left:2px;top:8%;width:124px;
   transition:top 1.05s cubic-bezier(.33,.9,.28,1);will-change:top}
 .bubbles{position:absolute;right:-2px;top:-6px;width:26px;height:40px}
 .bubbles i{position:absolute;bottom:0;width:5px;height:5px;border-radius:50%;
@@ -377,25 +377,33 @@ body.reduce *{animation-duration:0s!important;animation-iteration-count:1!import
   <span class="tick" style="top:58%"></span><span class="tick" style="top:78%"></span>
   <div class="sub" id="sub">
     <div class="bubbles"><i></i><i></i><i></i></div>
-    <svg class="subsvg" viewBox="0 0 70 40">
+    <svg class="subsvg" viewBox="0 0 78 44">
       <g class="hullbob">
-        <rect x="37" y="2" width="3" height="10" fill="#93aec4"/>
-        <rect x="37" y="2" width="12" height="3" fill="#93aec4"/>
-        <rect x="24" y="8" width="19" height="10" rx="4" fill="#c2d6e6"/>
-        <circle class="subLight" cx="33" cy="8" r="2" fill="#ff6a6a"/>
-        <rect x="3" y="15" width="59" height="17" rx="8.5" fill="#dceafa"/>
-        <rect x="3" y="26" width="59" height="6" rx="3" fill="#a3bacc"/>
-        <circle cx="19" cy="23.5" r="6.5" fill="#08182f" stroke="#7d95a9" stroke-width="2"/>
-        <circle cx="16.6" cy="22.4" r="1.6" fill="#ffd27a"/>
-        <circle cx="21.6" cy="22.4" r="1.6" fill="#ffd27a"/>
-        <path d="M16.4 26.4q2.6 1.9 5.4 0" stroke="#ffd27a" stroke-width="1.2" fill="none"/>
-        <rect x="52" y="30" width="11" height="3.2" rx="1.4" fill="#93aec4"/>
-        <g transform="translate(64,23.5)"><g class="prop">
-          <circle r="2.2" fill="#93aec4"/>
-          <rect x="-1.1" y="-7.5" width="2.2" height="6" fill="#c2d6e6"/>
-          <rect x="-1.1" y="1.5" width="2.2" height="6" fill="#c2d6e6"/>
-          <rect x="-7.5" y="-1.1" width="6" height="2.2" fill="#c2d6e6"/>
-          <rect x="1.5" y="-1.1" width="6" height="2.2" fill="#c2d6e6"/>
+        <!-- periscope + mast -->
+        <rect x="40" y="2" width="3" height="12" fill="#8fa8bd"/>
+        <rect x="40" y="2" width="13" height="3.4" rx="1" fill="#9fb8cc"/>
+        <!-- conning tower -->
+        <rect x="27" y="10" width="20" height="11" rx="4.5" fill="#c6dbec" stroke="#7d95a9" stroke-width="1.5"/>
+        <circle class="subLight" cx="36" cy="15" r="2.2" fill="#ff6a6a"/>
+        <!-- hull -->
+        <rect x="3" y="18" width="68" height="19" rx="9.5" fill="#dceafa" stroke="#7d95a9" stroke-width="1.5"/>
+        <rect x="4" y="30" width="66" height="6" rx="3" fill="#a9c0d2"/>
+        <!-- the pilot in the nose window -->
+        <circle cx="19" cy="27" r="7" fill="#08182f" stroke="#7d95a9" stroke-width="2.2"/>
+        <circle cx="16.2" cy="25.6" r="1.8" fill="#ffd27a"/>
+        <circle cx="21.8" cy="25.6" r="1.8" fill="#ffd27a"/>
+        <path d="M16 30q3 2.2 6 0" stroke="#ffd27a" stroke-width="1.3" fill="none"/>
+        <!-- aft windows -->
+        <circle cx="43" cy="27" r="4.2" fill="#0a2038" stroke="#8ea7bb" stroke-width="1.6"/>
+        <circle cx="56" cy="27" r="3.4" fill="#0a2038" stroke="#8ea7bb" stroke-width="1.6"/>
+        <!-- tail fin + prop -->
+        <path d="M67 22h9v4h-9z" fill="#8fa8bd"/>
+        <g transform="translate(72,27.5)"><g class="prop">
+          <circle r="2.4" fill="#8fa8bd"/>
+          <rect x="-1.2" y="-8" width="2.4" height="6.4" fill="#c6dbec"/>
+          <rect x="-1.2" y="1.6" width="2.4" height="6.4" fill="#c6dbec"/>
+          <rect x="-8" y="-1.2" width="6.4" height="2.4" fill="#c6dbec"/>
+          <rect x="1.6" y="-1.2" width="6.4" height="2.4" fill="#c6dbec"/>
         </g></g>
       </g>
     </svg>
